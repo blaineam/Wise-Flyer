@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="19529" targetRuntime="iOS.CocoaTouch.iPad" propertyAccessControl="none" useAutolayout="YES" colorMatched="YES" initialViewController="vXZ-lx-hvc">
+    <device id="ipad12_9rounded" orientation="portrait" layout="fullscreen" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="19519"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Game View Controller-->
+        <scene sceneID="ufC-wZ-h7g">
+            <objects>
+                <viewController id="vXZ-lx-hvc" customClass="GameViewController" customModule="WiseFlyer" customModuleProvider="target" sceneMemberID="viewController">
+                    <layoutGuides>
+                        <viewControllerLayoutGuide type="top" id="MaT-l1-2kX"/>
+                        <viewControllerLayoutGuide type="bottom" id="suH-NP-539"/>
+                    </layoutGuides>
+                    <view key="view" contentMode="scaleToFill" id="kh9-bI-dsS">
+                        <rect key="frame" x="0.0" y="0.0" width="1024" height="1366"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CH2-gm-LcR" userLabel="gameView" customClass="SKView">
+                                <rect key="frame" x="20" y="20" width="984" height="1326"/>
+                                <subviews>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="NiZ-lt-7NF" userLabel="getReadyView">
+                                        <rect key="frame" x="332" y="567" width="320" height="192"/>
+                                        <subviews>
+                                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="get_ready.png" translatesAutoresizingMaskIntoConstraints="NO" id="yG3-Wq-3CO">
+                                                <rect key="frame" x="30" y="0.0" width="260" height="45"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="260" id="jAT-tb-etb"/>
+                                                    <constraint firstAttribute="height" constant="45" id="m3b-vd-axh"/>
+                                                </constraints>
+                                            </imageView>
+                                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="taptap.png" translatesAutoresizingMaskIntoConstraints="NO" id="ha9-c0-ZRk">
+                                                <rect key="frame" x="40" y="62" width="240" height="110"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="110" id="Ar7-me-kd8"/>
+                                                    <constraint firstAttribute="width" constant="240" id="Whp-t7-7b0"/>
+                                                </constraints>
+                                            </imageView>
+                                        </subviews>
+                                        <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="0.0" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstItem="ha9-c0-ZRk" firstAttribute="top" secondItem="yG3-Wq-3CO" secondAttribute="bottom" constant="17" id="Hua-8h-Pgc"/>
+                                            <constraint firstItem="ha9-c0-ZRk" firstAttribute="centerX" secondItem="NiZ-lt-7NF" secondAttribute="centerX" id="Pa2-sl-gyj"/>
+                                            <constraint firstItem="yG3-Wq-3CO" firstAttribute="top" secondItem="NiZ-lt-7NF" secondAttribute="top" id="U5d-vg-Zse"/>
+                                            <constraint firstItem="ha9-c0-ZRk" firstAttribute="centerX" secondItem="yG3-Wq-3CO" secondAttribute="centerX" id="acE-3Y-AvR"/>
+                                            <constraint firstAttribute="width" constant="320" id="eo5-cZ-rft"/>
+                                            <constraint firstAttribute="height" constant="192" id="gMU-Ml-LvO"/>
+                                        </constraints>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="uj7-Pp-F25" userLabel="gameOverView">
+                                        <rect key="frame" x="332" y="553" width="320" height="220"/>
+                                        <subviews>
+                                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="game_over.png" translatesAutoresizingMaskIntoConstraints="NO" id="E9M-XD-v6x">
+                                                <rect key="frame" x="30" y="0.0" width="260" height="45"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="260" id="2bC-OI-cr0"/>
+                                                    <constraint firstAttribute="height" constant="45" id="aMz-wi-Sgt"/>
+                                                </constraints>
+                                            </imageView>
+                                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="medal_plate.png" translatesAutoresizingMaskIntoConstraints="NO" id="cqe-Le-Pco">
+                                                <rect key="frame" x="47" y="62" width="226" height="116"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="226" id="cUP-mO-iio"/>
+                                                    <constraint firstAttribute="height" constant="116" id="zcy-Pv-gax"/>
+                                                </constraints>
+                                            </imageView>
+                                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="medal_bronze.png" translatesAutoresizingMaskIntoConstraints="NO" id="M3R-fY-Sp5">
+                                                <rect key="frame" x="73" y="104" width="44" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="44" id="VbL-if-Q6A"/>
+                                                    <constraint firstAttribute="width" constant="44" id="ylz-hY-uXz"/>
+                                                </constraints>
+                                            </imageView>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="5" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hx9-qP-Lbk">
+                                                <rect key="frame" x="199" y="94" width="50" height="21"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="21" id="Uxv-Yo-b1v"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" name="CourierNewPS-BoldMT" family="Courier New" pointSize="20"/>
+                                                <color key="textColor" red="0.34275350765306123" green="0.19899377777041721" blue="0.18746079285708397" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="32" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Czi-Ai-JAO">
+                                                <rect key="frame" x="199" y="133" width="50" height="23"/>
+                                                <fontDescription key="fontDescription" name="CourierNewPS-BoldMT" family="Courier New" pointSize="20"/>
+                                                <color key="textColor" red="0.34275350770000002" green="0.19899377779999999" blue="0.18746079290000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <button opaque="NO" tag="1337" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" showsTouchWhenHighlighted="YES" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="T4E-Gf-Zn1">
+                                                <rect key="frame" x="47" y="175" width="226" height="53"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="53" id="c4c-J8-WCV"/>
+                                                </constraints>
+                                                <state key="normal" title="Button" image="wfrankings.png"/>
+                                                <connections>
+                                                    <action selector="openLeaderboard:" destination="vXZ-lx-hvc" eventType="touchUpInside" id="dTJ-KE-Ofp"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                        <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="0.0" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstItem="hx9-qP-Lbk" firstAttribute="leading" secondItem="M3R-fY-Sp5" secondAttribute="trailing" constant="82" id="3Lx-5Q-tZf"/>
+                                            <constraint firstItem="hx9-qP-Lbk" firstAttribute="leading" secondItem="Czi-Ai-JAO" secondAttribute="leading" id="8aH-0l-rGv"/>
+                                            <constraint firstAttribute="height" constant="220" id="HPq-kD-iH4"/>
+                                            <constraint firstItem="T4E-Gf-Zn1" firstAttribute="centerX" secondItem="E9M-XD-v6x" secondAttribute="centerX" id="IDk-HW-fSQ"/>
+                                            <constraint firstItem="T4E-Gf-Zn1" firstAttribute="top" secondItem="Czi-Ai-JAO" secondAttribute="bottom" constant="19" id="Jxk-Au-jKR"/>
+                                            <constraint firstItem="T4E-Gf-Zn1" firstAttribute="centerX" secondItem="uj7-Pp-F25" secondAttribute="centerX" id="KUq-Vz-MJk"/>
+                                            <constraint firstItem="T4E-Gf-Zn1" firstAttribute="leading" secondItem="cqe-Le-Pco" secondAttribute="leading" id="LtX-6H-4HM"/>
+                                            <constraint firstAttribute="width" constant="320" id="QLH-NL-386"/>
+                                            <constraint firstItem="E9M-XD-v6x" firstAttribute="top" secondItem="uj7-Pp-F25" secondAttribute="top" id="QVg-O5-FNb"/>
+                                            <constraint firstItem="T4E-Gf-Zn1" firstAttribute="leading" secondItem="uj7-Pp-F25" secondAttribute="leading" constant="47" id="Rjq-Sa-ndv"/>
+                                            <constraint firstAttribute="bottom" secondItem="T4E-Gf-Zn1" secondAttribute="bottom" constant="-8" id="Y3W-Sg-jlD"/>
+                                            <constraint firstAttribute="trailing" secondItem="hx9-qP-Lbk" secondAttribute="trailing" constant="71" id="Y4n-gS-SyO"/>
+                                            <constraint firstItem="M3R-fY-Sp5" firstAttribute="leading" secondItem="uj7-Pp-F25" secondAttribute="leading" constant="73" id="bUD-J5-bNy"/>
+                                            <constraint firstItem="cqe-Le-Pco" firstAttribute="top" secondItem="E9M-XD-v6x" secondAttribute="bottom" constant="17" id="i22-Gn-lMh"/>
+                                            <constraint firstItem="Czi-Ai-JAO" firstAttribute="top" secondItem="hx9-qP-Lbk" secondAttribute="bottom" constant="18" id="vBo-Bb-wT0"/>
+                                            <constraint firstItem="hx9-qP-Lbk" firstAttribute="trailing" secondItem="Czi-Ai-JAO" secondAttribute="trailing" id="xG0-Ay-CfN"/>
+                                            <constraint firstItem="M3R-fY-Sp5" firstAttribute="top" secondItem="E9M-XD-v6x" secondAttribute="bottom" constant="59" id="zCU-6K-rgZ"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="NiZ-lt-7NF" firstAttribute="centerX" secondItem="CH2-gm-LcR" secondAttribute="centerX" id="8RV-i5-rfN"/>
+                                    <constraint firstItem="NiZ-lt-7NF" firstAttribute="centerY" secondItem="CH2-gm-LcR" secondAttribute="centerY" id="R5E-8R-gBi"/>
+                                    <constraint firstItem="uj7-Pp-F25" firstAttribute="centerY" secondItem="CH2-gm-LcR" secondAttribute="centerY" id="RXt-xs-isT"/>
+                                    <constraint firstItem="uj7-Pp-F25" firstAttribute="centerX" secondItem="CH2-gm-LcR" secondAttribute="centerX" id="nHN-1J-4U3"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="CH2-gm-LcR" firstAttribute="bottom" secondItem="kh9-bI-dsS" secondAttribute="bottomMargin" id="bVP-hI-lDS"/>
+                            <constraint firstItem="CH2-gm-LcR" firstAttribute="centerX" secondItem="kh9-bI-dsS" secondAttribute="centerX" id="fo4-NU-cVa"/>
+                            <constraint firstItem="CH2-gm-LcR" firstAttribute="centerY" secondItem="kh9-bI-dsS" secondAttribute="centerY" id="kUD-RB-gdC"/>
+                            <constraint firstItem="CH2-gm-LcR" firstAttribute="leading" secondItem="kh9-bI-dsS" secondAttribute="leadingMargin" id="sbe-ho-lFN"/>
+                        </constraints>
+                    </view>
+                    <nil key="simulatedStatusBarMetrics"/>
+                    <connections>
+                        <outlet property="RankingsButton" destination="T4E-Gf-Zn1" id="cwK-z3-kZE"/>
+                        <outlet property="bestScoreLabel" destination="Czi-Ai-JAO" id="Ao2-Im-y2o"/>
+                        <outlet property="currentScore" destination="hx9-qP-Lbk" id="Dqg-jM-hQ6"/>
+                        <outlet property="gameOverView" destination="uj7-Pp-F25" id="bUg-BH-SB4"/>
+                        <outlet property="gameView" destination="CH2-gm-LcR" id="qKO-Rq-n79"/>
+                        <outlet property="getReadyView" destination="NiZ-lt-7NF" id="AJN-DY-6nS"/>
+                        <outlet property="medalImageView" destination="M3R-fY-Sp5" id="HgQ-jZ-BVo"/>
+                        <outlet property="view" destination="kh9-bI-dsS" id="FHi-9B-LmN"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="x5A-6p-PRh" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="80" y="45"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="game_over.png" width="198" height="38"/>
+        <image name="get_ready.png" width="130" height="40"/>
+        <image name="medal_bronze.png" width="44" height="44"/>
+        <image name="medal_plate.png" width="226" height="116"/>
+        <image name="taptap.png" width="120" height="100"/>
+        <image name="wfrankings.png" width="452" height="120"/>
+    </resources>
+</document>
