@@ -137,17 +137,21 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
             self.gameOverView.alpha = 1
             self.gameOverView.transform = CGAffineTransform(scaleX: 1, y: 1)
             
-            // Set medal
-            if(self.scene!.score >= 30){
-                self.medalImageView.image = UIImage(named: "medal_platinum")
-            }else if (self.scene!.score >= 20){
-                self.medalImageView.image = UIImage(named: "medal_gold")
-            }else if (self.scene!.score >= 10){
-                self.medalImageView.image = UIImage(named: "medal_silver")
-            }else if (self.scene!.score >= 0){
-                self.medalImageView.image = UIImage(named: "medal_bronze")
-            }else{
-                self.medalImageView.image = nil
+            // Set medal based on Game Center best score
+            Score.bestScore { (bestScore) in
+                DispatchQueue.main.async {
+                    if(bestScore >= 30){
+                        self.medalImageView.image = UIImage(named: "medal_platinum")
+                    }else if (bestScore >= 20){
+                        self.medalImageView.image = UIImage(named: "medal_gold")
+                    }else if (bestScore >= 10){
+                        self.medalImageView.image = UIImage(named: "medal_silver")
+                    }else if (bestScore >= 0){
+                        self.medalImageView.image = UIImage(named: "medal_bronze")
+                    }else{
+                        self.medalImageView.image = nil
+                    }
+                }
             }
             
             // Set scores
