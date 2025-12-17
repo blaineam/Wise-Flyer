@@ -130,14 +130,18 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         self.flash!.alpha = 0.9
 
         // Set medal BEFORE animation starts to prevent flashing
-        if(self.scene!.score >= 30){
-            self.medalImageView.image = UIImage(named: "medal_platinum")
-        }else if (self.scene!.score >= 20){
-            self.medalImageView.image = UIImage(named: "medal_gold")
-        }else if (self.scene!.score >= 10){
-            self.medalImageView.image = UIImage(named: "medal_silver")
-        }else if (self.scene!.score >= 0){
-            self.medalImageView.image = UIImage(named: "medal_bronze")
+        // Only award medal if score improved
+        let bestScore = Score.bestScoreCache()
+        if(self.scene!.score > bestScore){
+            if(self.scene!.score >= 30){
+                self.medalImageView.image = UIImage(named: "medal_platinum")
+            }else if (self.scene!.score >= 20){
+                self.medalImageView.image = UIImage(named: "medal_gold")
+            }else if (self.scene!.score >= 10){
+                self.medalImageView.image = UIImage(named: "medal_silver")
+            }else if (self.scene!.score >= 0){
+                self.medalImageView.image = UIImage(named: "medal_bronze")
+            }
         }else{
             self.medalImageView.image = nil
         }
