@@ -128,37 +128,39 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         self.flash = UIView(frame: self.view.frame)
         self.flash!.backgroundColor = UIColor.white
         self.flash!.alpha = 0.9
-        
+
+        // Set medal BEFORE animation starts to prevent flashing
+        if(self.scene!.score >= 30){
+            self.medalImageView.image = UIImage(named: "medal_platinum")
+        }else if (self.scene!.score >= 20){
+            self.medalImageView.image = UIImage(named: "medal_gold")
+        }else if (self.scene!.score >= 10){
+            self.medalImageView.image = UIImage(named: "medal_silver")
+        }else if (self.scene!.score >= 0){
+            self.medalImageView.image = UIImage(named: "medal_bronze")
+        }else{
+            self.medalImageView.image = nil
+        }
+
+        // Set scores BEFORE animation starts
+        self.currentScore.text = NSString(format: "%li", self.scene!.score) as String
+        self.bestScoreLabel.text = String(Score.bestScoreCache())
+
         // shakeFrame
-        
+
         UIView.animate(withDuration: 0.6, delay: 0.0, options: UIView.AnimationOptions.curveEaseIn, animations: {
             // Display game over
             self.flash!.alpha = 0.4
             self.gameOverView.alpha = 1
             self.gameOverView.transform = CGAffineTransform(scaleX: 1, y: 1)
-            
-            // Set medal
-            if(self.scene!.score >= 30){
-                self.medalImageView.image = UIImage(named: "medal_platinum")
-            }else if (self.scene!.score >= 20){
-                self.medalImageView.image = UIImage(named: "medal_gold")
-            }else if (self.scene!.score >= 10){
-                self.medalImageView.image = UIImage(named: "medal_silver")
-            }else if (self.scene!.score >= 0){
-                self.medalImageView.image = UIImage(named: "medal_bronze")
-            }else{
-                self.medalImageView.image = nil
-            }
-            
-            // Set scores
-            self.currentScore.text = NSString(format: "%li", self.scene!.score) as String
-            self.bestScoreLabel.text = String(Score.bestScoreCache())
-            self.scene?.isUserInteractionEnabled = false;
-            let tapGesture = UITapGestureRecognizer.init(target: self, action: #selector(self.handleTap));
-            tapGesture.cancelsTouchesInView = false
-            self.gameView.addGestureRecognizer(tapGesture)
             },
-            completion: {(Bool) -> Void in self.flash!.isUserInteractionEnabled = false})
+            completion: {(Bool) -> Void in
+                self.flash!.isUserInteractionEnabled = false
+                self.scene?.isUserInteractionEnabled = false;
+                let tapGesture = UITapGestureRecognizer.init(target: self, action: #selector(self.handleTap));
+                tapGesture.cancelsTouchesInView = false
+                self.gameView.addGestureRecognizer(tapGesture)
+            })
 
     }
     
