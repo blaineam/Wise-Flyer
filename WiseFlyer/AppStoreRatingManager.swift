@@ -115,19 +115,14 @@ public class AppStoreRatingManager {
         if #available(macOS 15.0, *) {
             Task { @MainActor in
                 // Use new AppStore API for macOS 15+
-                // On macOS, we need to get the current window's content view controller
                 if let window = NSApplication.shared.keyWindow,
                    let viewController = window.contentViewController {
                     AppStore.requestReview(in: viewController)
                     print("⭐️ AppStoreRating: Review requested (macOS 15+ AppStore API)")
-                } else {
-                    // Fallback if no view controller is available
-                    SKStoreReviewController.requestReview()
-                    print("⭐️ AppStoreRating: Review requested (macOS 15+ fallback)")
                 }
             }
         } else {
-            // Fallback for macOS 14 and earlier
+            // Use SKStoreReviewController for macOS 14 and earlier
             DispatchQueue.main.async {
                 SKStoreReviewController.requestReview()
                 print("⭐️ AppStoreRating: Review requested (macOS 14 and earlier)")
