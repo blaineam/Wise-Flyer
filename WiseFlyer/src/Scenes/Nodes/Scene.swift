@@ -218,10 +218,37 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         if(!self.birdDeath) {
             self.birdDeath = true;
             run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
-            Score.registerScore(self.score);
+
+            // Register score and trigger fireworks on new best
+            Score.registerScore(self.score) { [weak self] newBestScore in
+                guard let self = self else { return }
+                // Trigger fireworks celebration for new best score
+                self.triggerFireworks()
+            }
+
             if(self.sceneDelegate != nil) {
                 self.sceneDelegate!.eventBirdDeath();
             }
+        }
+    }
+
+    func triggerFireworks() {
+        // Create fireworks at multiple positions for a better effect
+        let positions: [CGPoint] = [
+            CGPoint(x: frame.midX, y: frame.maxY * 0.7),
+            CGPoint(x: frame.midX - 150, y: frame.maxY * 0.6),
+            CGPoint(x: frame.midX + 150, y: frame.maxY * 0.6),
+            CGPoint(x: frame.midX - 100, y: frame.maxY * 0.8),
+            CGPoint(x: frame.midX + 100, y: frame.maxY * 0.8)
+        ]
+
+        for (index, position) in positions.enumerated() {
+            run(SKAction.sequence([
+                SKAction.wait(forDuration: Double(index) * 0.3),
+                SKAction.run {
+                    FireworksNode.createFirework(at: position, in: self)
+                }
+            ]))
         }
     }
 }

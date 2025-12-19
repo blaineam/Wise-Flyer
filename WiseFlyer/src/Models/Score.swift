@@ -9,13 +9,20 @@
 import Foundation
 
 struct Score {
-    static func registerScore(_ score: Int) {
+    static func registerScore(_ score: Int, onNewBest: ((Int) -> Void)? = nil) {
         Score.bestScore { (bestScore) in
             if(score > bestScore) {
                 setBestScore(bestScore: score)
+
+                // Track new best score for app store rating
+                AppStoreRatingManager.shared.incrementSignificantActionCount()
+                AppStoreRatingManager.shared.requestReviewIfAppropriate()
+
+                // Notify caller of new best score
+                onNewBest?(score)
             }
         }
-       
+
     }
     
     static func setBestScore(bestScore: Int) {
