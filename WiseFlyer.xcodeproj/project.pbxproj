@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2946B097C8CD47B290B3B71F /* FireworksNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECECF2350484260B708CD20 /* FireworksNode.swift */; };
 		72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */; };
 		0D2791CC27996920000008C9 /* bird_1.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF37A279959490020D73E /* bird_1.png */; };
 		0D3EF371279957C40020D73E /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF370279957C40020D73E /* MusicPlayer.swift */; };
@@ -63,6 +64,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		FECECF2350484260B708CD20 /* FireworksNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FireworksNode.swift; sourceTree = "<group>"; };
 		12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRatingManager.swift; sourceTree = "<group>"; };
 		0D2791CD279969A1000008C9 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0D3EF370279957C40020D73E /* MusicPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
@@ -191,7 +193,8 @@
 				32EA229B1DB6A0D500573C54 /* BirdNode.swift */,
 				32EA229C1DB6A0D500573C54 /* Scene.swift */,
 				32EA229D1DB6A0D500573C54 /* SKScrollingNode.swift */,
-			);
+			
+				FECECF2350484260B708CD20 /* FireworksNode.swift */,);
 			path = Nodes;
 			sourceTree = "<group>";
 		};
@@ -433,6 +436,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2946B097C8CD47B290B3B71F /* FireworksNode.swift in Sources */,
 				72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */,
 				0D3EF371279957C40020D73E /* MusicPlayer.swift in Sources */,
 				32EA22A01DB6A0D500573C54 /* GameViewController.swift in Sources */,
