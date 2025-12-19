@@ -10,8 +10,11 @@ import Foundation
 
 struct Score {
     static func registerScore(_ score: Int, onNewBest: ((Int) -> Void)? = nil) {
+        print("📝 Registering score: \(score)")
         Score.bestScore { (bestScore) in
+            print("📊 Current best score: \(bestScore), New score: \(score)")
             if(score > bestScore) {
+                print("✨ New best score detected! Old: \(bestScore), New: \(score)")
                 setBestScore(bestScore: score)
 
                 // Track new best score for app store rating
@@ -19,7 +22,10 @@ struct Score {
                 AppStoreRatingManager.shared.requestReviewIfAppropriate()
 
                 // Notify caller of new best score
+                print("🔔 Calling onNewBest callback")
                 onNewBest?(score)
+            } else {
+                print("❌ Not a new best score. Best: \(bestScore), Current: \(score)")
             }
         }
 
