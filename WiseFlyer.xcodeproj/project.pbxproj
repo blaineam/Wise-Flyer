@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */; };
 		0D2791CC27996920000008C9 /* bird_1.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF37A279959490020D73E /* bird_1.png */; };
 		0D3EF371279957C40020D73E /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF370279957C40020D73E /* MusicPlayer.swift */; };
 		0D3EF373279957D10020D73E /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF372279957D10020D73E /* GameCenter.swift */; };
@@ -62,6 +63,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRatingManager.swift; sourceTree = "<group>"; };
 		0D2791CD279969A1000008C9 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0D3EF370279957C40020D73E /* MusicPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
 		0D3EF372279957D10020D73E /* GameCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 		6D00496119424141008F317A /* WiseFlyer */ = {
 			isa = PBXGroup;
 			children = (
+				12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */,
 				BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */,
 				0D3EF39F27995E8E0020D73E /* flap.mp3 */,
 				0D3EF39D27995E8E0020D73E /* TechyOwlFlyerEnd.mp3 */,
@@ -430,6 +433,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */,
 				0D3EF371279957C40020D73E /* MusicPlayer.swift in Sources */,
 				32EA22A01DB6A0D500573C54 /* GameViewController.swift in Sources */,
 				0D3EF373279957D10020D73E /* GameCenter.swift in Sources */,
