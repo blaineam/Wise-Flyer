@@ -219,9 +219,12 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             self.birdDeath = true;
             run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
 
+            print("🎮 Bird died with score: \(self.score)")
+
             // Register score and trigger fireworks on new best
             Score.registerScore(self.score) { [weak self] newBestScore in
                 guard let self = self else { return }
+                print("🏆 NEW BEST SCORE! \(newBestScore) - Triggering fireworks!")
                 // Trigger fireworks celebration for new best score
                 self.triggerFireworks()
             }
@@ -233,6 +236,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
 
     func triggerFireworks() {
+        print("🎆 triggerFireworks() called")
         // Create fireworks at multiple positions for a better effect
         let positions: [CGPoint] = [
             CGPoint(x: frame.midX, y: frame.maxY * 0.7),
