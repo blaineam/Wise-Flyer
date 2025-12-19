@@ -32,9 +32,10 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     var bottomPipes: [SKSpriteNode] = [];
     
     var score: Int = 0;
-    
+
     var lastScoreTime: Double = 0.0;
     var sceneDelegate: SceneDelegate?
+    var activeFireworks: [FireworksNode] = []
     
     required override init(size: CGSize) {
         super.init(size: size);
@@ -48,6 +49,13 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     
     func startGame() {
         self.birdDeath = false;
+
+        // Stop all active fireworks immediately
+        for firework in activeFireworks {
+            firework.stopImmediately()
+        }
+        activeFireworks.removeAll()
+
         self.removeAllChildren();
         
         self.createBackground();
