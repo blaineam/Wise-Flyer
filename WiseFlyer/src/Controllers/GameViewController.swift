@@ -52,7 +52,10 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         self.init(nibName: nil, bundle: nil)
     }
 
-    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     override func viewDidLoad()  {
         super.viewDidLoad()
         GameCenter().authenticateLocalPlayer()
@@ -65,7 +68,7 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         }
         self.scene!.scaleMode = .aspectFill
         self.scene!.sceneDelegate = self
-        
+
         // Present the scene
         self.gameOverView.alpha = 0
         self.gameOverView.transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
@@ -75,6 +78,10 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
             self.musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
             self.musicPlayer?.play()
         }catch {}
+
+        // Observe app background/foreground notifications to pause/resume music
+        NotificationCenter.default.addObserver(self, selector: #selector(appDidEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(appWillEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
     }
     
     override func viewDidDisappear(_ animated: Bool) {
@@ -84,7 +91,15 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
     override func viewWillAppear(_ animated: Bool) {
         self.musicPlayer?.play();
     }
-    
+
+    @objc func appDidEnterBackground() {
+        self.musicPlayer?.stop()
+    }
+
+    @objc func appWillEnterForeground() {
+        self.musicPlayer?.play()
+    }
+
     @IBAction func openLeaderboard(_ sender: Any) {
         print("ran")
         GameCenter().showLeaderboard(delegate: self);

@@ -7,6 +7,7 @@
 
 import Foundation
 import SpriteKit
+import AVFoundation
 
 struct FireworkColor {
     let inner: UIColor  // Lighter inner color
@@ -32,6 +33,7 @@ class FireworksNode: SKNode {
     let innerColor: UIColor
     let outerColor: UIColor
     let scale: CGFloat
+    private var audioPlayer: AVAudioPlayer?
 
     init(innerColor: UIColor, outerColor: UIColor, scale: CGFloat = 1.0) {
         self.innerColor = innerColor
@@ -97,11 +99,62 @@ class FireworksNode: SKNode {
 
         addChild(emitter)
 
+        // Play random section of fireworks sound
+        playFireworksSound()
+
         // Auto-remove after particles finish
         run(SKAction.sequence([
             SKAction.wait(forDuration: 2.5),
+            SKAction.run { [weak self] in
+                guard let self = self else { return }
+                self.stopSound()
+
+                // Remove from activeFireworks array if present
+                if let scene = self.scene as? Scene {
+                    scene.activeFireworks.removeAll { $0 === self }
+                }
+            },
             SKAction.removeFromParent()
         ]))
+    }
+
+    private func playFireworksSound() {
+        guard let path = Bundle.main.path(forResource: "fireworks", ofType: "mp3") else {
+            print("⚠️ Could not find fireworks.mp3")
+            return
+        }
+
+        do {
+            let url = URL(fileURLWithPath: path)
+            audioPlayer = try AVAudioPlayer(contentsOf: url)
+            guard let player = audioPlayer else { return }
+
+            // Get random start time (fireworks.mp3 duration varies, so we'll get a random section)
+            // Assuming the file is at least 2 seconds long
+            let duration = player.duration
+            let playDuration: TimeInterval = 2.5  // Match fireworks animation duration
+            let maxStartTime = max(0, duration - playDuration)
+            let randomStartTime = TimeInterval.random(in: 0...maxStartTime)
+
+            player.currentTime = randomStartTime
+            player.prepareToPlay()
+            player.play()
+
+            print("🎵 Playing fireworks sound from \(randomStartTime)s for \(playDuration)s")
+        } catch {
+            print("⚠️ Error playing fireworks sound: \(error)")
+        }
+    }
+
+    func stopSound() {
+        audioPlayer?.stop()
+        audioPlayer = nil
+    }
+
+    func stopImmediately() {
+        stopSound()
+        removeAllActions()
+        removeFromParent()
     }
 
     private func createParticleTexture() -> SKTexture {
@@ -119,7 +172,7 @@ class FireworksNode: SKNode {
         return SKTexture(image: image)
     }
 
-    static func createFireworksCelebration(for medal: MedalTier, in scene: SKScene) {
+    static func createFireworksCelebration(for medal: MedalTier, in scene: Scene) {
         print("🎆 Creating \(medal) tier fireworks celebration")
 
         // Define color palette
@@ -182,6 +235,7 @@ class FireworksNode: SKNode {
                         firework.position = position
                         firework.zPosition = 1000
                         scene.addChild(firework)
+                        scene.activeFireworks.append(firework)
 
                         print("🎆 Firework \(index + 1) of sequence \(sequence + 1) at \(position)")
                     }

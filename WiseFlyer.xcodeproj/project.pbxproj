@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0D2791CC27996920000008C9 /* bird_1.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF37A279959490020D73E /* bird_1.png */; };
+		0D3B1D202EF52A0F0033D9AE /* fireworks.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0D3B1D1F2EF52A0F0033D9AE /* fireworks.mp3 */; };
 		0D3EF371279957C40020D73E /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF370279957C40020D73E /* MusicPlayer.swift */; };
 		0D3EF373279957D10020D73E /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF372279957D10020D73E /* GameCenter.swift */; };
 		0D3EF38A279959490020D73E /* get_ready@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF376279959490020D73E /* get_ready@2x.png */; };
@@ -65,6 +66,7 @@
 
 /* Begin PBXFileReference section */
 		0D2791CD279969A1000008C9 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0D3B1D1F2EF52A0F0033D9AE /* fireworks.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = fireworks.mp3; sourceTree = "<group>"; };
 		0D3EF370279957C40020D73E /* MusicPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
 		0D3EF372279957D10020D73E /* GameCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		0D3EF374279959490020D73E /* taptap@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "taptap@2x.png"; sourceTree = "<group>"; };
@@ -222,6 +224,7 @@
 				12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */,
 				BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */,
 				0D3EF39F27995E8E0020D73E /* flap.mp3 */,
+				0D3B1D1F2EF52A0F0033D9AE /* fireworks.mp3 */,
 				0D3EF39D27995E8E0020D73E /* TechyOwlFlyerEnd.mp3 */,
 				0D3EF39E27995E8E0020D73E /* TechyOwlFlyerMusic.mp3 */,
 				0D3EF39C27995E8E0020D73E /* TechyOwlFlyerPassthough.mp3 */,
@@ -352,7 +355,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2620;
-				ORGANIZATIONNAME = "Frederick Siu";
+				ORGANIZATIONNAME = "Blaine Miller";
 				TargetAttributes = {
 					6D00495E19424141008F317A = {
 						CreatedOnToolsVersion = 6.0;
@@ -413,6 +416,7 @@
 				32EA228C1DB6A08300573C54 /* Main-iPad.storyboard in Resources */,
 				6DE9D7FA19429EB10090AC80 /* medal_plate@2x.png in Resources */,
 				0D3EF393279959490020D73E /* medal_gold@2x.png in Resources */,
+				0D3B1D202EF52A0F0033D9AE /* fireworks.mp3 in Resources */,
 				0D3EF395279959490020D73E /* LaunchImage-700@2x.png in Resources */,
 				6D00496C19424141008F317A /* Images.xcassets in Resources */,
 				0D3EF3A227995E8E0020D73E /* TechyOwlFlyerMusic.mp3 in Resources */,
