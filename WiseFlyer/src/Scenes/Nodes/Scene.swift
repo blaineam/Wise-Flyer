@@ -229,18 +229,15 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
             print("🎮 Bird died with score: \(self.score)")
 
-            // Register score and trigger fireworks on new best
-            Score.registerScore(self.score) { [weak self] newBestScore in
-                guard let self = self else { return }
-                print("🏆 NEW BEST SCORE! \(newBestScore) - Triggering fireworks!")
+            // Register score (for best score tracking)
+            Score.registerScore(self.score, onNewBest: nil)
 
-                // Determine medal tier based on score
-                let medal = MedalTier.fromScore(newBestScore)
-                print("🏅 Medal earned: \(medal)")
+            // Determine medal tier based on current score (not tied to best score)
+            let medal = MedalTier.fromScore(self.score)
+            print("🏅 Medal earned: \(medal) for score \(self.score)")
 
-                // Trigger medal-appropriate fireworks celebration
-                FireworksNode.createFireworksCelebration(for: medal, in: self)
-            }
+            // Trigger medal-appropriate fireworks celebration for any bracketed medal
+            FireworksNode.createFireworksCelebration(for: medal, in: self)
 
             if(self.sceneDelegate != nil) {
                 self.sceneDelegate!.eventBirdDeath();
