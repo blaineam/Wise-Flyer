@@ -152,8 +152,10 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
             self.medalImageView.image = UIImage(named: "medal_gold")
         }else if (self.scene!.score >= 15){
             self.medalImageView.image = UIImage(named: "medal_silver")
-        }else{
+        }else if (self.scene!.score >= 5){
             self.medalImageView.image = UIImage(named: "medal_bronze")
+        }else{
+            self.medalImageView.image = nil
         }
 
         // Set scores BEFORE animation starts

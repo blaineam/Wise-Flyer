@@ -14,12 +14,15 @@ class GameCenter: NSObject {
     // MARK: - AUTHENTICATE LOCAL PLAYER
     func authenticateLocalPlayer() {
         let localPlayer: GKLocalPlayer = GKLocalPlayer.local
-        
+
         localPlayer.authenticateHandler = {(ViewController, error) -> Void in
             if((ViewController) != nil) {
                 // 1. Show login if player is not logged in
-                let topViewController = UIApplication.shared.delegate!.window!!.rootViewController
-                topViewController?.present(ViewController!, animated: true, completion: nil)
+                guard let topViewController = self.getTopViewController() else {
+                    print("Could not find top view controller for Game Center authentication")
+                    return
+                }
+                topViewController.present(ViewController!, animated: true, completion: nil)
             } else if (localPlayer.isAuthenticated) {
                 // 2. Player is already authenticated & logged in, load game center
                 UserDefaults.standard.set(true, forKey: "gcEnabled")
@@ -48,31 +51,32 @@ class GameCenter: NSObject {
         if !self.gcEnabled() {
             return
         }
-        let gkScore = GKScore(leaderboardIdentifier: leaderboardIdentifier)
-        gkScore.value = Int64(score)
-        
-        GKScore.report([gkScore], withCompletionHandler: nil)
+
+        GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [leaderboardIdentifier]) { error in
+            if let error = error {
+                print("Error reporting score: \(error)")
+            }
+        }
     }
     
     @objc func getBestScore(completionHandler: @escaping (Int64) -> Void){
         if !self.gcEnabled() {
             completionHandler( 0 )
+            return
         }
-        GKLeaderboard.loadLeaderboards { (leaderboards, error) in
-            if leaderboards != nil {
-                for leaderboard in leaderboards ?? [] {
-                if(leaderboard.identifier == self.leaderboardIdentifier){
-                    leaderboard.loadScores(completionHandler: { (scores, err) in
-                        if leaderboard.localPlayerScore?.value != nil {
-                            completionHandler(leaderboard.localPlayerScore?.value ?? 0);
-                        } else{
-                            completionHandler(0)
-                        }
-                    })
-                }
-            }
-            }else{
+
+        GKLeaderboard.loadLeaderboards(IDs: [leaderboardIdentifier]) { leaderboards, error in
+            guard let leaderboard = leaderboards?.first else {
                 completionHandler(0)
+                return
+            }
+
+            leaderboard.loadEntries(for: .global, timeScope: .allTime, range: NSRange(location: 1, length: 1)) { local, entries, totalPlayerCount, error in
+                if let localEntry = local {
+                    completionHandler(Int64(localEntry.score))
+                } else {
+                    completionHandler(0)
+                }
             }
         }
     }
@@ -83,12 +87,30 @@ class GameCenter: NSObject {
             // TODO: inform user they are not signed into game center
             return
         }
-        
-        let topViewController = UIApplication.shared.delegate!.window!!.rootViewController
-        let gcVC = GKGameCenterViewController()
+
+        guard let topViewController = getTopViewController() else {
+            print("Could not find top view controller")
+            return
+        }
+
+        let gcVC = GKGameCenterViewController(leaderboardID: leaderboardIdentifier, playerScope: .global, timeScope: .allTime)
         gcVC.gameCenterDelegate = delegate
-        gcVC.viewState = .leaderboards
-        gcVC.leaderboardIdentifier = leaderboardIdentifier
-        topViewController?.present(gcVC, animated: true, completion: nil)
+        topViewController.present(gcVC, animated: true, completion: nil)
+    }
+
+    private func getTopViewController() -> UIViewController? {
+        // Try to get window from active window scene (iOS 13+)
+        if let windowScene = UIApplication.shared.connectedScenes
+            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
+           let window = windowScene.windows.first(where: { $0.isKeyWindow }) ?? windowScene.windows.first {
+            return window.rootViewController
+        }
+
+        // Fallback to app delegate window for older iOS versions
+        if let window = UIApplication.shared.delegate?.window as? UIWindow {
+            return window.rootViewController
+        }
+
+        return nil
     }
 }

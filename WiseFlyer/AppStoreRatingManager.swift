@@ -86,29 +86,17 @@ public class AppStoreRatingManager {
         // This will show the native iOS/macOS review prompt
         // Apple controls when/if the prompt actually appears
         #if os(iOS) && !targetEnvironment(appExtension)
-        if #available(iOS 13.0, *) {
-            Task { @MainActor in
-                if #available(iOS 18.0, *) {
-                    // Use new AppStore API for iOS 18+
-                    if let windowScene = getWindowScene() {
-                        AppStore.requestReview(in: windowScene)
-                        print("⭐️ AppStoreRating: Review requested (iOS 18+ AppStore API)")
-                    }
-                } else if #available(iOS 14.0, *), let windowScene = getWindowScene() {
-                    // Use SKStoreReviewController for iOS 14-17
-                    SKStoreReviewController.requestReview(in: windowScene)
-                    print("⭐️ AppStoreRating: Review requested (iOS 14-17)")
-                } else {
-                    // Fallback for iOS 13.x (no window scene)
-                    SKStoreReviewController.requestReview()
-                    print("⭐️ AppStoreRating: Review requested (iOS 13.x)")
+        Task { @MainActor in
+            if #available(iOS 18.0, *) {
+                // Use new AppStore API for iOS 18+
+                if let windowScene = getWindowScene() {
+                    AppStore.requestReview(in: windowScene)
+                    print("⭐️ AppStoreRating: Review requested (iOS 18+ AppStore API)")
                 }
-            }
-        } else if #available(iOS 10.3, *) {
-            // For iOS 10.3-12.x, call directly on main thread
-            DispatchQueue.main.async {
-                SKStoreReviewController.requestReview()
-                print("⭐️ AppStoreRating: Review requested (iOS 10.3-12.x)")
+            } else if let windowScene = getWindowScene() {
+                // Use SKStoreReviewController for iOS 14-17
+                SKStoreReviewController.requestReview(in: windowScene)
+                print("⭐️ AppStoreRating: Review requested (iOS 14+)")
             }
         }
         #elseif os(macOS)
@@ -185,7 +173,6 @@ public class AppStoreRatingManager {
     }
 
     #if os(iOS) && !targetEnvironment(appExtension)
-    @available(iOS 13.0, *)
     private func getWindowScene() -> UIWindowScene? {
         return UIApplication.shared.connectedScenes
             .first(where: { $0.activationState == .foregroundActive })

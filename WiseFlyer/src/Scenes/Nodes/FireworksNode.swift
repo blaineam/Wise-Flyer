@@ -15,6 +15,7 @@ struct FireworkColor {
 }
 
 enum MedalTier {
+    case none
     case bronze
     case silver
     case gold
@@ -24,7 +25,8 @@ enum MedalTier {
         if score >= 50 { return .platinum }
         if score >= 30 { return .gold }
         if score >= 15 { return .silver }
-        return .bronze
+        if score >= 5 { return .bronze }
+        return .none
     }
 }
 
@@ -190,6 +192,9 @@ class FireworksNode: SKNode {
         let baseScale: CGFloat
 
         switch medal {
+        case .none:
+            sequences = 0
+            baseScale = 0.0
         case .bronze:
             sequences = 1
             baseScale = 0.6
