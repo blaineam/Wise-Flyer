@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -27,9 +27,6 @@
 		0D3EF3A327995E8E0020D73E /* flap.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF39F27995E8E0020D73E /* flap.mp3 */; };
 		0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0DCF22B52EF36EF70084139B /* wise-flyer.icon */; };
 		2946B097C8CD47B290B3B71F /* FireworksNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECECF2350484260B708CD20 /* FireworksNode.swift */; };
-		32EA22881DB69F0100573C54 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 32EA22871DB69F0100573C54 /* LaunchScreen.storyboard */; };
-		32EA228B1DB6A08300573C54 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 32EA22891DB6A08300573C54 /* Main.storyboard */; };
-		32EA228C1DB6A08300573C54 /* Main-iPad.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 32EA228A1DB6A08300573C54 /* Main-iPad.storyboard */; };
 		32EA229F1DB6A0D500573C54 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EA22901DB6A0D500573C54 /* Constants.swift */; };
 		32EA22A01DB6A0D500573C54 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EA22921DB6A0D500573C54 /* GameViewController.swift */; };
 		32EA22A11DB6A0D500573C54 /* TestViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EA22931DB6A0D500573C54 /* TestViewController.swift */; };
@@ -52,7 +49,8 @@
 		6DE9D7FD19429EB10090AC80 /* pipe_bottom@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 6DE9D7F219429EB10090AC80 /* pipe_bottom@2x.png */; };
 		6DE9D7FF19429EB10090AC80 /* taptap@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 6DE9D7F419429EB10090AC80 /* taptap@2x.png */; };
 		72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */; };
-		A1B2C3D4E5F6789012345678 /* WindowSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F67890123456789A /* WindowSceneDelegate.swift */; };
+		ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */; };
+		ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF13 /* GameView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -96,9 +94,6 @@
 		0D3EF39F27995E8E0020D73E /* flap.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = flap.mp3; sourceTree = "<group>"; };
 		0DCF22B52EF36EF70084139B /* wise-flyer.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "wise-flyer.icon"; sourceTree = "<group>"; };
 		12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRatingManager.swift; sourceTree = "<group>"; };
-		32EA22871DB69F0100573C54 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		32EA22891DB6A08300573C54 /* Main.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
-		32EA228A1DB6A08300573C54 /* Main-iPad.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = "Main-iPad.storyboard"; sourceTree = "<group>"; };
 		32EA22901DB6A0D500573C54 /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		32EA22921DB6A0D500573C54 /* GameViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
 		32EA22931DB6A0D500573C54 /* TestViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TestViewController.swift; sourceTree = "<group>"; };
@@ -129,7 +124,8 @@
 		6DE9D7F219429EB10090AC80 /* pipe_bottom@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "pipe_bottom@2x.png"; sourceTree = "<group>"; };
 		6DE9D7F319429EB10090AC80 /* pipe_top@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "pipe_top@2x.png"; sourceTree = "<group>"; };
 		6DE9D7F419429EB10090AC80 /* taptap@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "taptap@2x.png"; sourceTree = "<group>"; };
-		B2C3D4E5F67890123456789A /* WindowSceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WindowSceneDelegate.swift; sourceTree = "<group>"; };
+		ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiseFlyerApp.swift; sourceTree = "<group>"; };
+		ABCDEF1234567890ABCDEF13 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
 		FECECF2350484260B708CD20 /* FireworksNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FireworksNode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -153,6 +149,7 @@
 				32EA22941DB6A0D500573C54 /* Helpers */,
 				32EA22971DB6A0D500573C54 /* Models */,
 				32EA22991DB6A0D500573C54 /* Scenes */,
+				ABCDEF1234567890ABCDEF15 /* Views */,
 			);
 			path = src;
 			sourceTree = "<group>";
@@ -233,10 +230,7 @@
 				0D3EF372279957D10020D73E /* GameCenter.swift */,
 				0D3EF370279957C40020D73E /* MusicPlayer.swift */,
 				32EA22A81DB6A37C00573C54 /* AppDelegate.swift */,
-				B2C3D4E5F67890123456789A /* WindowSceneDelegate.swift */,
-				32EA22891DB6A08300573C54 /* Main.storyboard */,
-				32EA228A1DB6A08300573C54 /* Main-iPad.storyboard */,
-				32EA22871DB69F0100573C54 /* LaunchScreen.storyboard */,
+				ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */,
 				6D00496B19424141008F317A /* Images.xcassets */,
 				0DCF22B52EF36EF70084139B /* wise-flyer.icon */,
 				32EA228F1DB6A0D500573C54 /* src */,
@@ -313,6 +307,14 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		ABCDEF1234567890ABCDEF15 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				ABCDEF1234567890ABCDEF13 /* GameView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -373,7 +375,6 @@
 				};
 			};
 			buildConfigurationList = 6D00495A19424141008F317A /* Build configuration list for PBXProject "WiseFlyer" */;
-			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -381,6 +382,7 @@
 				Base,
 			);
 			mainGroup = 6D00495619424141008F317A;
+			preferredProjectObjectVersion = 77;
 			productRefGroup = 6D00496019424141008F317A /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -407,7 +409,6 @@
 				0D3EF394279959490020D73E /* medal_silver@2x.png in Resources */,
 				0D3EF392279959490020D73E /* Launch4.png in Resources */,
 				6DE9D7FB19429EB10090AC80 /* medal_platinum@2x.png in Resources */,
-				32EA22881DB69F0100573C54 /* LaunchScreen.storyboard in Resources */,
 				6DE9D7FF19429EB10090AC80 /* taptap@2x.png in Resources */,
 				0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */,
 				0D3EF399279959490020D73E /* LaunchImage-700-568h@2x.png in Resources */,
@@ -416,7 +417,6 @@
 				0D3EF3A127995E8E0020D73E /* TechyOwlFlyerEnd.mp3 in Resources */,
 				6DE9D7F519429EB10090AC80 /* floor@2x.png in Resources */,
 				0D3EF3A327995E8E0020D73E /* flap.mp3 in Resources */,
-				32EA228C1DB6A08300573C54 /* Main-iPad.storyboard in Resources */,
 				6DE9D7FA19429EB10090AC80 /* medal_plate@2x.png in Resources */,
 				0D3EF393279959490020D73E /* medal_gold@2x.png in Resources */,
 				0D3B1D202EF52A0F0033D9AE /* fireworks.mp3 in Resources */,
@@ -425,7 +425,6 @@
 				0D3EF3A227995E8E0020D73E /* TechyOwlFlyerMusic.mp3 in Resources */,
 				0D3EF39B279959490020D73E /* wfrankings.png in Resources */,
 				0D3EF396279959490020D73E /* launchOld.png in Resources */,
-				32EA228B1DB6A08300573C54 /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -456,7 +455,8 @@
 				32EA22A51DB6A0D500573C54 /* Scene.swift in Sources */,
 				32EA22A21DB6A0D500573C54 /* Math.swift in Sources */,
 				32EA22A91DB6A37C00573C54 /* AppDelegate.swift in Sources */,
-				A1B2C3D4E5F6789012345678 /* WindowSceneDelegate.swift in Sources */,
+				ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */,
+				ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */,
 				32EA22A31DB6A0D500573C54 /* Score.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -530,7 +530,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				METAL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -583,7 +583,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				METAL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -598,12 +598,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.4;
+				CURRENT_PROJECT_VERSION = 1.0.5;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.arcade-games";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -621,12 +621,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.4;
+				CURRENT_PROJECT_VERSION = 1.0.5;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.arcade-games";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -652,6 +652,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = SprityBirdInSwiftTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -673,6 +674,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = SprityBirdInSwiftTests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

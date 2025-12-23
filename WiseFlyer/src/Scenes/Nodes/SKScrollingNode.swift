@@ -15,14 +15,19 @@ class SKScrollingNode: SKSpriteNode {
     
     class func scrollingNode(_ imageNamed: String, containerSize: CGSize) -> SKScrollingNode {
         let image = UIImage(named: imageNamed);
-        
+
         let result = SKScrollingNode(color: UIColor.clear, size: CGSize(width: CGFloat(containerSize.width), height: containerSize.height));
         result.scrollingSpeed = 1.0;
-        
+
+        // Calculate scale to fit height while maintaining aspect ratio
+        let imageAspectRatio = image!.size.width / image!.size.height
+        let scaledHeight = containerSize.height
+        let scaledWidth = scaledHeight * imageAspectRatio
+
         var total:CGFloat = 0.0;
-        while(total < CGFloat(containerSize.width) + image!.size.width) {
+        while(total < CGFloat(containerSize.width) + scaledWidth) {
             let child = SKSpriteNode(imageNamed: imageNamed);
-            child.size = containerSize
+            child.size = CGSize(width: scaledWidth, height: scaledHeight)
             child.anchorPoint = CGPoint.zero;
             child.position = CGPoint(x: total, y: 0);
             result.addChild(child);
