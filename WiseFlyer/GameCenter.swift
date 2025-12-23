@@ -82,6 +82,7 @@ class GameCenter: NSObject {
     }
     
     
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @objc func showLeaderboard(delegate: GKGameCenterControllerDelegate) {
         if !self.gcEnabled() {
             // TODO: inform user they are not signed into game center

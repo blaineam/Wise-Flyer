@@ -10,13 +10,10 @@ import UIKit
 import SpriteKit
 import QuartzCore
 import GameKit
-class GameViewController: UIViewController, SceneDelegate, GKGameCenterControllerDelegate {
+
+class GameViewController: UIViewController, SceneDelegate {
     func rankingsView() -> UIButton {
         return self.RankingsButton
-    }
-    
-    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController){
-        gameCenterViewController.dismiss(animated: true, completion: nil)
     }
     
     @IBOutlet
@@ -61,11 +58,7 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         GameCenter().authenticateLocalPlayer()
         // Create and configure the scene.
         let size = gameView.bounds.size
-        if(UIDevice.current.userInterfaceIdiom == .pad){
-            self.scene = Scene(size: CGSize(width: size.width/2, height: size.height/2))
-        } else {
-            self.scene = Scene(size: size)
-        }
+        self.scene = Scene(size: size)
         self.scene!.scaleMode = .aspectFill
         self.scene!.sceneDelegate = self
 
@@ -100,22 +93,24 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         self.musicPlayer?.play()
     }
 
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @IBAction func openLeaderboard(_ sender: Any) {
         print("ran")
-        GameCenter().showLeaderboard(delegate: self);
-        
+        GameCenter().showLeaderboard(delegate: self)
     }
-    
+
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     func openLeaderBoard(sender:UIButton) {
         print("ran")
-        GameCenter().showLeaderboard(delegate: self);
+        GameCenter().showLeaderboard(delegate: self)
     }
-    
+
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @objc func handleTap(gestureRecognizer: UIGestureRecognizer) {
         var point = gestureRecognizer.location(in: self.view)
         point = self.RankingsButton.convert(point, from:self.view)
         if self.RankingsButton.bounds.contains(point){
-            GameCenter().showLeaderboard(delegate: self);
+            GameCenter().showLeaderboard(delegate: self)
         }
         self.scene?.isUserInteractionEnabled = true;
         self.gameView.removeGestureRecognizer(gestureRecognizer)
@@ -139,6 +134,7 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
 		});
     }
     
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     func eventBirdDeath() {
         self.flash = UIView(frame: self.view.frame)
         self.flash!.backgroundColor = UIColor.white
@@ -194,5 +190,12 @@ class GameViewController: UIViewController, SceneDelegate, GKGameCenterControlle
         animation.toValue = toValue
         self.view.layer.add(animation, forKey: "position")
     }
-    
+}
+
+// MARK: - GKGameCenterControllerDelegate
+@available(iOS, deprecated: 26.0, message: "Using legacy Game Center delegate")
+extension GameViewController: GKGameCenterControllerDelegate {
+    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
+        gameCenterViewController.dismiss(animated: true, completion: nil)
+    }
 }

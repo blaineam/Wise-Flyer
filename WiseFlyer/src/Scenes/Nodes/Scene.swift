@@ -11,12 +11,13 @@ import SpriteKit
 
 class Scene : SKScene, SKPhysicsContactDelegate {
 
-    let BACK_SCROLLING_SPEED: CGFloat = 0.5
-    let FLOOR_SCROLLING_SPEED: CGFloat = 3.0
-    let VERTICAL_GAP_SIZE: CGFloat = 200
-    let FIRST_OBSTACLE_PADDING: CGFloat = 100
+    var BACK_SCROLLING_SPEED: CGFloat = 0.5
+    var FLOOR_SCROLLING_SPEED: CGFloat = 3.0
+    var VERTICAL_GAP_SIZE: CGFloat = 200
+    var FIRST_OBSTACLE_PADDING: CGFloat = 100
     var OBSTACLE_MIN_HEIGHT: CGFloat = 150
-    let OBSTACLE_INTERVAL_SPACE: CGFloat = 130
+    var OBSTACLE_INTERVAL_SPACE: CGFloat = 130
+    var deviceScale: CGFloat = 1.0
     //let OBSTACLE_MIN_HEIGHT: CGFloat = 100
     //let OBSTACLE_INTERVAL_SPACE: CGFloat = 175
     
@@ -36,11 +37,30 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     var lastScoreTime: Double = 0.0;
     var sceneDelegate: SceneDelegate?
     var activeFireworks: [FireworksNode] = []
+    var lastGapY: CGFloat? = nil  // Track last gap position for smooth variance
     
     required override init(size: CGSize) {
         super.init(size: size);
+
+        // Determine device scale (2x for iPad and Mac)
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            deviceScale = 3.0
+        } else if UIDevice.current.userInterfaceIdiom == .pad {
+            deviceScale = 2.0
+        } else {
+            deviceScale = 1.0
+        }
+
+        // Horizontal spacing will be calculated dynamically based on bird physics and vertical offset range
+        // This is set in createObstacles() after we know the gap positioning constraints
+
+        // Scale scrolling speeds for device
+        BACK_SCROLLING_SPEED = 0.5 * deviceScale
+        FLOOR_SCROLLING_SPEED = 3.0 * deviceScale
+        FIRST_OBSTACLE_PADDING = 100
+
         self.physicsWorld.contactDelegate = self;
-        self.startGame();
+        // Don't auto-start - let SwiftUI control when to start
     }
     
     required init?(coder aDecoder: NSCoder) {
@@ -55,6 +75,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             firework.stopImmediately()
         }
         activeFireworks.removeAll()
+
+        // Reset gap tracking for new game
+        lastGapY = nil
 
         self.removeAllChildren();
         
@@ -84,8 +107,17 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     func createScore() {
         self.score = 0;
         self.scoreLabel.text = "0";
-        self.scoreLabel.fontSize = 500;
-        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY-150);
+
+        // Adjust font size and position based on orientation
+        let isLandscape = self.frame.width > self.frame.height
+        if isLandscape {
+            self.scoreLabel.fontSize = min(600, self.frame.height * 0.5)
+            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 100)
+        } else {
+            self.scoreLabel.fontSize = 1000
+            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 300)
+        }
+
         self.scoreLabel.alpha = 0.2;
         self.addChild(self.scoreLabel);
     }
@@ -101,14 +133,63 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         self.addChild(floor!);
     }
     
+    func calculateOptimalPipeSpacing() -> CGFloat {
+        // Bird dimensions
+        let baseBirdHeight: CGFloat = 18.0
+        let scaledBirdHeight = baseBirdHeight * deviceScale
+
+        // Gap configuration
+        let gapSize = scaledBirdHeight * 9.0  // Same as in place()
+        let minPipeHeight = scaledBirdHeight  // Same as in place()
+
+        // Calculate playable space and maximum vertical offset
+        let floorHeight = self.floor?.frame.size.height ?? 0
+
+        // Maximum vertical offset = full range where gap can be positioned
+        // Gap can be positioned from (floor + minPipe) to (top - gap - minPipe)
+        let minGapY = floorHeight + minPipeHeight
+        let maxGapY = self.frame.size.height - gapSize - minPipeHeight
+        let maxVerticalOffset = maxGapY - minGapY
+
+        // Simplified formula: spacing should be proportional to the max vertical offset
+        // This accounts for reaction time, non-optimal play, and safety margin
+        let spacingRatio: CGFloat = 0.6  // 0.6:1 horizontal to vertical ratio for much tighter spacing
+        let baseSpacing = maxVerticalOffset * spacingRatio
+
+        // Ensure minimum spacing for visual clarity
+        let minimumSpacing: CGFloat = 180 * deviceScale
+
+        let finalSpacing = max(baseSpacing, minimumSpacing)
+
+        print("📏 Pipe Spacing Calculation:")
+        print("   Max vertical offset: \(maxVerticalOffset)")
+        print("   Base spacing (2:1 ratio): \(baseSpacing)")
+        print("   Final spacing: \(finalSpacing)")
+        print("   Device scale: \(deviceScale)")
+
+        return finalSpacing
+    }
+
     func createBird() {
         self.bird = BirdNode.instance();
-        self.bird!.position = CGPoint(x: 100, y: self.frame.midY);
+
+        // Scale bird size for iPad
+        if deviceScale > 1.0 {
+            self.bird!.setScale(deviceScale)
+        }
+
+        // Adjust bird position based on orientation
+        let isLandscape = self.frame.width > self.frame.height
+        let xPos: CGFloat = isLandscape ? self.frame.width * 0.15 : (100 * deviceScale)
+        self.bird!.position = CGPoint(x: xPos, y: self.frame.midY);
         self.bird!.name = "bird";
         self.addChild(bird!);
     }
     
     func createObstacles() {
+        // Calculate optimal spacing based on bird physics and vertical offset range
+        OBSTACLE_INTERVAL_SPACE = calculateOptimalPipeSpacing()
+
         self.nbObstacles = Int(ceil(Double(self.frame.size.width)/Double(OBSTACLE_INTERVAL_SPACE)));
         var lastBlockPos:CGFloat = 0.0;
         self.bottomPipes = [];
@@ -116,14 +197,22 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         for i in 0 ..< self.nbObstacles {
             let topPipe = SKSpriteNode(imageNamed: "pipe_top");
             topPipe.anchorPoint = CGPoint.zero;
+            // Scale pipes for iPad
+            if deviceScale > 1.0 {
+                topPipe.setScale(deviceScale)
+            }
             self.addChild(topPipe);
             self.topPipes.append(topPipe);
-            
+
             let bottomPipe = SKSpriteNode(imageNamed: "pipe_bottom");
             bottomPipe.anchorPoint = CGPoint.zero;
+            // Scale pipes for iPad
+            if deviceScale > 1.0 {
+                bottomPipe.setScale(deviceScale)
+            }
             self.addChild(bottomPipe);
             self.bottomPipes.append(bottomPipe);
-            
+
             if(i==0) {
                 place(bottomPipe, topPipe: topPipe, xPos: self.frame.size.width + FIRST_OBSTACLE_PADDING);
             } else {
@@ -174,33 +263,95 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
     
     func place(_ bottomPipe: SKSpriteNode, topPipe: SKSpriteNode, xPos: CGFloat) {
-        
-        
-        let availableSpace = self.frame.size.height - self.floor!.frame.size.height;
-        
-        OBSTACLE_MIN_HEIGHT = (availableSpace - VERTICAL_GAP_SIZE / 2)/4
-        //print(OBSTACLE_MIN_HEIGHT)
-        let maxVariance = availableSpace - (2 * OBSTACLE_MIN_HEIGHT) - VERTICAL_GAP_SIZE;
-        //let test = 0.0;
-        let variance = Math().randomFloatBetween(Float(0.0), max: Float(maxVariance));
-        
-        //let minBottomPosY = self.floor!.frame.size.height + OBSTACLE_MIN_HEIGHT - self.frame.size.height + 300;
+        // Get bird dimensions (accounting for scale on iPad)
+        let baseBirdHeight: CGFloat = 18.0  // Bird physics body height
+        let scaledBirdHeight = baseBirdHeight * deviceScale
 
-        let minBottomPosY = self.floor!.frame.size.height + OBSTACLE_MIN_HEIGHT - self.frame.size.height + (2 * OBSTACLE_MIN_HEIGHT) ;
-        let bottomPosY = Float(minBottomPosY) + variance;
-        
-        bottomPipe.position = CGPoint(x: xPos, y: CGFloat(bottomPosY));
-        bottomPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0,y: 0, width: bottomPipe.frame.size.width, height: bottomPipe.frame.size.height));
-    
-        bottomPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK;
-        bottomPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK;
-        
-        topPipe.position = CGPoint(x: xPos,y: CGFloat(bottomPosY)+bottomPipe.frame.size.height + VERTICAL_GAP_SIZE);
-        topPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0,y: 0, width: topPipe.frame.size.width, height: topPipe.frame.size.height));
-        
-        topPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK;
-        topPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK;
+        // Gap should be 9x bird height for easier gameplay
+        VERTICAL_GAP_SIZE = scaledBirdHeight * 9.0
 
+        // Minimum visible pipe height on each end = 1 bird height
+        OBSTACLE_MIN_HEIGHT = scaledBirdHeight
+
+        // Calculate available playable space (accounting for floor at bottom)
+        let floorHeight = self.floor!.frame.size.height
+        let playableHeight = self.frame.size.height - floorHeight
+
+        // Calculate the range where the gap can be positioned
+        // The gap start position (top of bottom pipe) can range from:
+        // - Minimum: floor top + min pipe height (ensures bottom pipe is visible above floor)
+        // - Maximum: screen top - gap - min pipe height (ensures top pipe is visible)
+        let minGapStartY = floorHeight + OBSTACLE_MIN_HEIGHT
+        let maxGapStartY = self.frame.size.height - VERTICAL_GAP_SIZE - OBSTACLE_MIN_HEIGHT
+
+        // Ensure we have enough space for the gap to vary
+        // Required: min pipe + gap + min pipe must fit in playable height
+        let requiredSpace = OBSTACLE_MIN_HEIGHT + VERTICAL_GAP_SIZE + OBSTACLE_MIN_HEIGHT
+        guard playableHeight >= requiredSpace else {
+            // Screen too small for current gap size, use fallback positioning
+            let centerY = floorHeight + (playableHeight / 2)
+            let gapStartY = centerY - (VERTICAL_GAP_SIZE / 2)
+            let bottomPosY = gapStartY - bottomPipe.frame.size.height
+
+            bottomPipe.position = CGPoint(x: xPos, y: bottomPosY)
+            bottomPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0, y: 0, width: bottomPipe.frame.size.width, height: bottomPipe.frame.size.height))
+            bottomPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK
+            bottomPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK
+
+            topPipe.position = CGPoint(x: xPos, y: gapStartY + VERTICAL_GAP_SIZE)
+            topPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0, y: 0, width: topPipe.frame.size.width, height: topPipe.frame.size.height))
+            topPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK
+            topPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK
+
+            // Store gap position even in fallback case
+            lastGapY = gapStartY
+            return
+        }
+
+        // Calculate gap position with limited variance from previous pipe
+        let gapStartY: CGFloat
+
+        if let previousGapY = lastGapY {
+            // Limit vertical variance to 5× bird height up or down from previous gap
+            let maxVariance = scaledBirdHeight * 5.0
+
+            // Calculate constrained range based on previous gap
+            let constrainedMinY = max(minGapStartY, previousGapY - maxVariance)
+            let constrainedMaxY = min(maxGapStartY, previousGapY + maxVariance)
+
+            // Random position within constrained range
+            let constrainedRange = constrainedMaxY - constrainedMinY
+            if constrainedRange > 0 {
+                let randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(constrainedRange)))
+                gapStartY = constrainedMinY + randomOffset
+            } else {
+                // If no range available, use previous position
+                gapStartY = previousGapY
+            }
+        } else {
+            // First pipe - use full range
+            let gapRange = maxGapStartY - minGapStartY
+            let randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(gapRange)))
+            gapStartY = minGapStartY + randomOffset
+        }
+
+        // Store this gap position for next pipe
+        lastGapY = gapStartY
+
+        // Position bottom pipe so its top edge is at gapStartY
+        // Bottom pipe extends down from gapStartY to below the screen
+        let bottomPosY = gapStartY - bottomPipe.frame.size.height
+
+        bottomPipe.position = CGPoint(x: xPos, y: bottomPosY)
+        bottomPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0, y: 0, width: bottomPipe.frame.size.width, height: bottomPipe.frame.size.height))
+        bottomPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK
+        bottomPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK
+
+        // Position top pipe starting at gap end
+        topPipe.position = CGPoint(x: xPos, y: gapStartY + VERTICAL_GAP_SIZE)
+        topPipe.physicsBody = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0, y: 0, width: topPipe.frame.size.width, height: topPipe.frame.size.height))
+        topPipe.physicsBody!.categoryBitMask = Constants.BLOCK_BIT_MASK
+        topPipe.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK
     }
     
     func updateScore(_ currentTime: TimeInterval) {
@@ -215,8 +366,14 @@ class Scene : SKScene, SKPhysicsContactDelegate {
                 run(SKAction.playSoundFileNamed("TechyOwlFlyerPassthough.mp3", waitForCompletion: false))
                 self.scoreLabel.text = NSString(format: "%lu", self.score) as String;
                 if(self.score>=10) {
-                    self.scoreLabel.fontSize = 340;
-                    self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY-150);
+                    let isLandscape = self.frame.width > self.frame.height
+                    if isLandscape {
+                        self.scoreLabel.fontSize = min(440, self.frame.height * 0.35)
+                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 100)
+                    } else {
+                        self.scoreLabel.fontSize = 680
+                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 300)
+                    }
                 }
             }
         }

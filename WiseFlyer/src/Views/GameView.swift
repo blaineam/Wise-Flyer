@@ -1,0 +1,317 @@
+//
+//  GameView.swift
+//  WiseFlyer
+//
+//  SwiftUI implementation replacing storyboards
+//
+
+import SwiftUI
+import SpriteKit
+import GameKit
+
+struct GameView: View {
+    @StateObject private var viewModel = GameViewModel()
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                // SpriteKit Scene
+                SpriteView(scene: viewModel.scene)
+                    .ignoresSafeArea()
+                    .onAppear {
+                        viewModel.updateSceneSize(geometry.size)
+                        viewModel.setup()
+                    }
+                    .onChange(of: geometry.size) { _, newSize in
+                        viewModel.updateSceneSize(newSize)
+                    }
+
+                // Get Ready overlay
+                if viewModel.showGetReady {
+                    GetReadyView()
+                        .transition(.opacity)
+                }
+
+                // Game Over overlay
+                if viewModel.showGameOver {
+                    GameOverView(
+                        currentScore: viewModel.currentScore,
+                        bestScore: viewModel.bestScore,
+                        medal: viewModel.medalImage,
+                        onLeaderboardTap: {
+                            viewModel.showLeaderboard = true
+                        },
+                        onTap: {
+                            viewModel.startGame()
+                        }
+                    )
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                }
+            }
+        }
+        .sheet(isPresented: $viewModel.showLeaderboard) {
+            GameCenterView(viewModel: viewModel)
+        }
+    }
+}
+
+struct GameCenterView: UIViewControllerRepresentable {
+    @ObservedObject var viewModel: GameViewModel
+
+    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
+    func makeUIViewController(context: Context) -> GKGameCenterViewController {
+        let viewController = GKGameCenterViewController(state: .leaderboards)
+        viewController.gameCenterDelegate = viewModel
+        return viewController
+    }
+
+    @available(iOS, deprecated: 26.0)
+    func updateUIViewController(_ uiViewController: GKGameCenterViewController, context: Context) {}
+}
+
+struct GetReadyView: View {
+    var body: some View {
+        VStack(spacing: 17) {
+            if let image = UIImage(named: "get_ready") {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 260, height: 45)
+            }
+
+            if let image = UIImage(named: "taptap") {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 240, height: 110)
+            }
+        }
+    }
+}
+
+struct GameOverView: View {
+    let currentScore: Int
+    let bestScore: Int
+    let medal: String?
+    let onLeaderboardTap: () -> Void
+    let onTap: () -> Void
+
+    @State private var flashOpacity: Double = 0.9
+
+    var body: some View {
+        ZStack {
+            // White flash that fades out
+            Color.white
+                .opacity(flashOpacity)
+                .ignoresSafeArea()
+                .onAppear {
+                    withAnimation(.easeOut(duration: 0.4)) {
+                        flashOpacity = 0
+                    }
+                }
+
+            // Tap area (invisible)
+            Color.clear
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    onTap()
+                }
+
+            // Game over content
+            VStack(spacing: 17) {
+                if let image = UIImage(named: "game_over") {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 260, height: 45)
+                }
+
+                ZStack {
+                    if let image = UIImage(named: "medal_plate") {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 226, height: 116)
+                    }
+
+                    HStack {
+                        if let medalName = medal, let image = UIImage(named: medalName) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 44, height: 44)
+                                .padding(.leading, 26)
+                        }
+
+                        Spacer()
+
+                        VStack(alignment: .trailing, spacing: 20) {
+                            Text("\(currentScore)")
+                                .font(.custom("Courier New", size: 20).bold())
+                                .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+
+                            Text("\(bestScore)")
+                                .font(.custom("Courier New", size: 20).bold())
+                                .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                        }
+                        .padding(.trailing, 24)
+                        .padding(.top, 18)
+                    }
+                    .frame(width: 226, height: 116)
+                }
+
+                Button(action: onLeaderboardTap) {
+                    if let image = UIImage(named: "wfrankings") {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 226, height: 53)
+                    }
+                }
+            }
+            .frame(width: 320)
+        }
+    }
+}
+
+class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Sendable {
+    @Published var showGetReady = false
+    @Published var showGameOver = false
+    @Published var showLeaderboard = false
+    @Published var currentScore = 0
+    @Published var bestScore = 0
+    @Published var medalImage: String? = nil
+
+    var scene: Scene!
+    private var musicPlayer: MusicPlayer?
+
+    override init() {
+        super.init()
+
+        // Create scene with initial size (will be updated when view appears)
+        scene = Scene(size: CGSize(width: 100, height: 100))
+        scene.scaleMode = .aspectFill
+        scene.sceneDelegate = self
+    }
+
+    func updateSceneSize(_ size: CGSize) {
+        // Update scene size when geometry changes (e.g., rotation)
+        let oldSize = scene.size
+        scene.size = size
+
+        // If size changed significantly (rotation), restart the game to rebuild layout
+        if abs(oldSize.width - size.width) > 10 || abs(oldSize.height - size.height) > 10 {
+            // Determine device scale (2x for iPad and Mac)
+            let deviceScale: CGFloat = ProcessInfo.processInfo.isiOSAppOnMac ? 3.0 : (UIDevice.current.userInterfaceIdiom == .pad ? 2.0 : 1.0)
+
+            // Horizontal spacing is calculated dynamically in createObstacles() based on bird physics
+            // Gap size is calculated dynamically in place() based on available space
+
+            // Scale scrolling speeds for device
+            scene.BACK_SCROLLING_SPEED = 0.5 * deviceScale
+            scene.FLOOR_SCROLLING_SPEED = 3.0 * deviceScale
+            scene.FIRST_OBSTACLE_PADDING = 100
+            scene.deviceScale = deviceScale
+
+            // Restart to rebuild all nodes with new dimensions
+            scene.startGame()
+        }
+    }
+
+    func setup() {
+        GameCenter().authenticateLocalPlayer()
+
+        do {
+            musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
+            musicPlayer?.play()
+        } catch {}
+
+        // Observe app background/foreground notifications
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appDidEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
+
+        // Start the game after setup
+        scene.startGame()
+    }
+
+    @objc func appDidEnterBackground() {
+        musicPlayer?.stop()
+    }
+
+    @objc func appWillEnterForeground() {
+        musicPlayer?.play()
+    }
+
+    func startGame() {
+        withAnimation(.easeIn(duration: 0.2)) {
+            showGameOver = false
+        }
+        scene.startGame()
+    }
+
+    // MARK: - SceneDelegate
+
+    func eventStart() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            showGameOver = false
+            showGetReady = true
+        }
+    }
+
+    func eventPlay() {
+        withAnimation(.easeOut(duration: 0.5)) {
+            showGetReady = false
+        }
+    }
+
+    func eventBirdDeath() {
+        // Determine medal based on score
+        if scene.score >= 50 {
+            medalImage = "medal_platinum"
+        } else if scene.score >= 30 {
+            medalImage = "medal_gold"
+        } else if scene.score >= 15 {
+            medalImage = "medal_silver"
+        } else if scene.score >= 5 {
+            medalImage = "medal_bronze"
+        } else {
+            medalImage = nil
+        }
+
+        currentScore = scene.score
+        bestScore = Score.bestScoreCache()
+
+        withAnimation(.easeIn(duration: 0.6)) {
+            showGameOver = true
+        }
+    }
+
+    func rankingsView() -> UIButton {
+        // Not needed in SwiftUI implementation
+        return UIButton()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        musicPlayer?.stop()
+    }
+}
+
+// MARK: - GKGameCenterControllerDelegate
+@available(iOS, deprecated: 26.0, message: "Using legacy Game Center delegate")
+extension GameViewModel: GKGameCenterControllerDelegate {
+    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
+        showLeaderboard = false
+    }
+}
