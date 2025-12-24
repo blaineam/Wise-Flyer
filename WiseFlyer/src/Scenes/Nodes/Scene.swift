@@ -153,11 +153,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
         // Simplified formula: spacing should be proportional to the max vertical offset
         // This accounts for reaction time, non-optimal play, and safety margin
-        let spacingRatio: CGFloat = 1.4  // 1.4:1 horizontal to vertical ratio for wider spacing
+        let spacingRatio: CGFloat = 0.4  // 0.4:1 horizontal to vertical ratio for tighter spacing
         let baseSpacing = maxVerticalOffset * spacingRatio
 
         // Ensure minimum spacing for visual clarity
-        let minimumSpacing: CGFloat = 250 * deviceScale
+        let minimumSpacing: CGFloat = 120 * deviceScale
 
         let finalSpacing = max(baseSpacing, minimumSpacing)
 
