@@ -598,7 +598,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.7;
+				CURRENT_PROJECT_VERSION = 1.0.8;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
@@ -621,7 +621,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.7;
+				CURRENT_PROJECT_VERSION = 1.0.8;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";

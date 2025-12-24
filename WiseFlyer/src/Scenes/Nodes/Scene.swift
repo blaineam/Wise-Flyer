@@ -139,7 +139,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let scaledBirdHeight = baseBirdHeight * deviceScale
 
         // Gap configuration (must match place() function)
-        let gapSize = scaledBirdHeight * 7.5  // Same as in place()
+        let gapSize = scaledBirdHeight * 9.0  // Same as in place()
         let minPipeHeight = scaledBirdHeight * 1.5  // Same as in place()
 
         // Calculate playable space and maximum vertical offset
@@ -267,8 +267,8 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let baseBirdHeight: CGFloat = 18.0  // Bird physics body height
         let scaledBirdHeight = baseBirdHeight * deviceScale
 
-        // Gap should be 7.5x bird height for balanced gameplay
-        VERTICAL_GAP_SIZE = scaledBirdHeight * 7.5
+        // Gap should be 9x bird height for balanced gameplay
+        VERTICAL_GAP_SIZE = scaledBirdHeight * 9.0
 
         // Minimum visible pipe height on each end = 1.5 bird height
         OBSTACLE_MIN_HEIGHT = scaledBirdHeight * 1.5
