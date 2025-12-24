@@ -45,15 +45,8 @@
 	<dict>
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<false/>
-		<key>UILaunchScreenBackground</key>
-		<dict>
-			<key>red</key>
-			<real>0.0</real>
-			<key>green</key>
-			<real>0.0</real>
-			<key>blue</key>
-			<real>0.0</real>
-		</dict>
+		<key>UIColorName</key>
+		<string>LaunchScreenBackground</string>
 	</dict>
 </dict>
 </plist>
