@@ -111,11 +111,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         // Adjust font size and position based on orientation
         let isLandscape = self.frame.width > self.frame.height
         if isLandscape {
-            self.scoreLabel.fontSize = min(600, self.frame.height * 0.5)
-            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 100)
+            self.scoreLabel.fontSize = min(300, self.frame.height * 0.3)
+            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 50)
         } else {
-            self.scoreLabel.fontSize = 1000
-            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 300)
+            self.scoreLabel.fontSize = 400
+            self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 150)
         }
 
         self.scoreLabel.alpha = 0.2;
@@ -138,9 +138,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let baseBirdHeight: CGFloat = 18.0
         let scaledBirdHeight = baseBirdHeight * deviceScale
 
-        // Gap configuration
-        let gapSize = scaledBirdHeight * 9.0  // Same as in place()
-        let minPipeHeight = scaledBirdHeight  // Same as in place()
+        // Gap configuration (must match place() function)
+        let gapSize = scaledBirdHeight * 7.5  // Same as in place()
+        let minPipeHeight = scaledBirdHeight * 1.5  // Same as in place()
 
         // Calculate playable space and maximum vertical offset
         let floorHeight = self.floor?.frame.size.height ?? 0
@@ -153,11 +153,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
         // Simplified formula: spacing should be proportional to the max vertical offset
         // This accounts for reaction time, non-optimal play, and safety margin
-        let spacingRatio: CGFloat = 0.6  // 0.6:1 horizontal to vertical ratio for much tighter spacing
+        let spacingRatio: CGFloat = 1.4  // 1.4:1 horizontal to vertical ratio for wider spacing
         let baseSpacing = maxVerticalOffset * spacingRatio
 
         // Ensure minimum spacing for visual clarity
-        let minimumSpacing: CGFloat = 180 * deviceScale
+        let minimumSpacing: CGFloat = 250 * deviceScale
 
         let finalSpacing = max(baseSpacing, minimumSpacing)
 
@@ -267,11 +267,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let baseBirdHeight: CGFloat = 18.0  // Bird physics body height
         let scaledBirdHeight = baseBirdHeight * deviceScale
 
-        // Gap should be 9x bird height for easier gameplay
-        VERTICAL_GAP_SIZE = scaledBirdHeight * 9.0
+        // Gap should be 7.5x bird height for balanced gameplay
+        VERTICAL_GAP_SIZE = scaledBirdHeight * 7.5
 
-        // Minimum visible pipe height on each end = 1 bird height
-        OBSTACLE_MIN_HEIGHT = scaledBirdHeight
+        // Minimum visible pipe height on each end = 1.5 bird height
+        OBSTACLE_MIN_HEIGHT = scaledBirdHeight * 1.5
 
         // Calculate available playable space (accounting for floor at bottom)
         let floorHeight = self.floor!.frame.size.height
@@ -312,8 +312,8 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let gapStartY: CGFloat
 
         if let previousGapY = lastGapY {
-            // Limit vertical variance to 5× bird height up or down from previous gap
-            let maxVariance = scaledBirdHeight * 5.0
+            // Limit vertical variance to 4× bird height up or down from previous gap
+            let maxVariance = scaledBirdHeight * 4.0
 
             // Calculate constrained range based on previous gap
             let constrainedMinY = max(minGapStartY, previousGapY - maxVariance)
@@ -368,11 +368,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
                 if(self.score>=10) {
                     let isLandscape = self.frame.width > self.frame.height
                     if isLandscape {
-                        self.scoreLabel.fontSize = min(440, self.frame.height * 0.35)
-                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 100)
+                        self.scoreLabel.fontSize = min(220, self.frame.height * 0.22)
+                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 50)
                     } else {
-                        self.scoreLabel.fontSize = 680
-                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 300)
+                        self.scoreLabel.fontSize = 280
+                        self.scoreLabel.position = CGPoint(x: self.frame.midX, y: self.frame.midY - 150)
                     }
                 }
             }
