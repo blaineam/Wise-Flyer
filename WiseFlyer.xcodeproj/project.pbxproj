@@ -26,6 +26,8 @@
 		0D3EF3A227995E8E0020D73E /* TechyOwlFlyerMusic.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF39E27995E8E0020D73E /* TechyOwlFlyerMusic.mp3 */; };
 		0D3EF3A327995E8E0020D73E /* flap.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0D3EF39F27995E8E0020D73E /* flap.mp3 */; };
 		0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0DCF22B52EF36EF70084139B /* wise-flyer.icon */; };
+		0DDC13AD2F0272C80066727E /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0DDC13AC2F0272C80066727E /* Messages.framework */; };
+		0DDC13B92F0272C90066727E /* WiseFlyerMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0DDC13AA2F0272C80066727E /* WiseFlyerMessages.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2946B097C8CD47B290B3B71F /* FireworksNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECECF2350484260B708CD20 /* FireworksNode.swift */; };
 		32EA229F1DB6A0D500573C54 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EA22901DB6A0D500573C54 /* Constants.swift */; };
 		32EA22A01DB6A0D500573C54 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EA22921DB6A0D500573C54 /* GameViewController.swift */; };
@@ -54,6 +56,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0DDC13B72F0272C90066727E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D00495719424141008F317A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0DDC13A92F0272C80066727E;
+			remoteInfo = WiseFlyerMessages;
+		};
 		6D00497219424141008F317A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6D00495719424141008F317A /* Project object */;
@@ -62,6 +71,20 @@
 			remoteInfo = SprityBirdInSwift;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0DDC13BE2F0272C90066727E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0DDC13B92F0272C90066727E /* WiseFlyerMessages.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		0D2791CD279969A1000008C9 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -93,6 +116,8 @@
 		0D3EF39E27995E8E0020D73E /* TechyOwlFlyerMusic.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = TechyOwlFlyerMusic.mp3; sourceTree = "<group>"; };
 		0D3EF39F27995E8E0020D73E /* flap.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = flap.mp3; sourceTree = "<group>"; };
 		0DCF22B52EF36EF70084139B /* wise-flyer.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "wise-flyer.icon"; sourceTree = "<group>"; };
+		0DDC13AA2F0272C80066727E /* WiseFlyerMessages.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WiseFlyerMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0DDC13AC2F0272C80066727E /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = System/Library/Frameworks/Messages.framework; sourceTree = SDKROOT; };
 		12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRatingManager.swift; sourceTree = "<group>"; };
 		32EA22901DB6A0D500573C54 /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		32EA22921DB6A0D500573C54 /* GameViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
@@ -130,7 +155,41 @@
 		FECECF2350484260B708CD20 /* FireworksNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FireworksNode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		0DDC13BA2F0272C90066727E /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessages" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 0DDC13A92F0272C80066727E /* WiseFlyerMessages */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0DDC139B2F0272890066727E /* Attack */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Attack;
+			sourceTree = "<group>";
+		};
+		0DDC13AE2F0272C80066727E /* WiseFlyerMessages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0DDC13BA2F0272C90066727E /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessages" target */,
+			);
+			path = WiseFlyerMessages;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		0DDC13A72F0272C80066727E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DDC13AD2F0272C80066727E /* Messages.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D00496E19424141008F317A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -141,9 +200,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0DDC13AB2F0272C80066727E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				0DDC13AC2F0272C80066727E /* Messages.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		32EA228F1DB6A0D500573C54 /* src */ = {
 			isa = PBXGroup;
 			children = (
+				0DDC139B2F0272890066727E /* Attack */,
 				32EA22901DB6A0D500573C54 /* Constants.swift */,
 				32EA22911DB6A0D500573C54 /* Controllers */,
 				32EA22941DB6A0D500573C54 /* Helpers */,
@@ -204,6 +272,8 @@
 			children = (
 				6D00496119424141008F317A /* WiseFlyer */,
 				6D00497419424141008F317A /* WiseFlyerTests */,
+				0DDC13AE2F0272C80066727E /* WiseFlyerMessages */,
+				0DDC13AB2F0272C80066727E /* Frameworks */,
 				6D00496019424141008F317A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -213,6 +283,7 @@
 			children = (
 				6D00495F19424141008F317A /* WiseFlyer.app */,
 				6D00497119424141008F317A /* WiseFlyerTests.xctest */,
+				0DDC13AA2F0272C80066727E /* WiseFlyerMessages.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -318,16 +389,43 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0DDC13A92F0272C80066727E /* WiseFlyerMessages */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0DDC13BB2F0272C90066727E /* Build configuration list for PBXNativeTarget "WiseFlyerMessages" */;
+			buildPhases = (
+				0DDC13A62F0272C80066727E /* Sources */,
+				0DDC13A72F0272C80066727E /* Frameworks */,
+				0DDC13A82F0272C80066727E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0DDC13AE2F0272C80066727E /* WiseFlyerMessages */,
+			);
+			name = WiseFlyerMessages;
+			packageProductDependencies = (
+			);
+			productName = WiseFlyerMessages;
+			productReference = 0DDC13AA2F0272C80066727E /* WiseFlyerMessages.appex */;
+			productType = "com.apple.product-type.app-extension.messages";
+		};
 		6D00495E19424141008F317A /* WiseFlyer */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6D00497B19424142008F317A /* Build configuration list for PBXNativeTarget "WiseFlyer" */;
 			buildPhases = (
 				6D00495B19424141008F317A /* Sources */,
 				6D00495D19424141008F317A /* Resources */,
+				0DDC13BE2F0272C90066727E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0DDC13B82F0272C90066727E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0DDC139B2F0272890066727E /* Attack */,
 			);
 			name = WiseFlyer;
 			productName = SprityBirdInSwift;
@@ -359,9 +457,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2620;
 				ORGANIZATIONNAME = "Blaine Miller";
 				TargetAttributes = {
+					0DDC13A92F0272C80066727E = {
+						CreatedOnToolsVersion = 26.2;
+					};
 					6D00495E19424141008F317A = {
 						CreatedOnToolsVersion = 6.0;
 						DevelopmentTeam = 8ZVSPZYSVF;
@@ -389,11 +491,19 @@
 			targets = (
 				6D00495E19424141008F317A /* WiseFlyer */,
 				6D00497019424141008F317A /* WiseFlyerTests */,
+				0DDC13A92F0272C80066727E /* WiseFlyerMessages */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0DDC13A82F0272C80066727E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D00495D19424141008F317A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -438,6 +548,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0DDC13A62F0272C80066727E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D00495B19424141008F317A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -472,6 +589,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0DDC13B82F0272C90066727E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0DDC13A92F0272C80066727E /* WiseFlyerMessages */;
+			targetProxy = 0DDC13B72F0272C90066727E /* PBXContainerItemProxy */;
+		};
 		6D00497319424141008F317A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 6D00495E19424141008F317A /* WiseFlyer */;
@@ -480,6 +602,88 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0DDC13BC2F0272C90066727E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WiseFlyerMessages/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WiseFlyerMessages;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Blaine Miller. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer.WiseFlyerMessages;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0DDC13BD2F0272C90066727E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WiseFlyerMessages/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WiseFlyerMessages;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Blaine Miller. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer.WiseFlyerMessages;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		6D00497919424142008F317A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -690,6 +894,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0DDC13BB2F0272C90066727E /* Build configuration list for PBXNativeTarget "WiseFlyerMessages" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0DDC13BC2F0272C90066727E /* Debug */,
+				0DDC13BD2F0272C90066727E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6D00495A19424141008F317A /* Build configuration list for PBXProject "WiseFlyer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

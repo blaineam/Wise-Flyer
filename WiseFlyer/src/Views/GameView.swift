@@ -11,6 +11,8 @@ import GameKit
 
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
+    @State private var showAttackMenu = false
+    @State private var deepLinkMatchID: String?
 
     var body: some View {
         GeometryReader { geometry in
@@ -25,6 +27,32 @@ struct GameView: View {
                     .onChange(of: geometry.size) { _, newSize in
                         viewModel.updateSceneSize(newSize)
                     }
+
+                // Attack Mode Button (top right corner)
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button(action: { showAttackMenu = true }) {
+                            Text("ATTACK")
+                                .font(.system(size: 12, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    LinearGradient(
+                                        colors: [.orange, .red],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .cornerRadius(8)
+                                .shadow(color: .orange.opacity(0.5), radius: 4)
+                        }
+                        .padding(.trailing, 16)
+                        .padding(.top, 50)
+                    }
+                    Spacer()
+                }
 
                 // Get Ready overlay
                 if viewModel.showGetReady {
@@ -52,6 +80,25 @@ struct GameView: View {
         .sheet(isPresented: $viewModel.showLeaderboard) {
             GameCenterView(viewModel: viewModel)
         }
+        .sheet(isPresented: $showAttackMenu) {
+            AttackMenuView()
+        }
+        .onOpenURL { url in
+            handleDeepLink(url)
+        }
+    }
+
+    private func handleDeepLink(_ url: URL) {
+        // Handle wiseflyer://attack?matchID=xxx
+        guard url.scheme == "wiseflyer",
+              url.host == "attack",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let matchID = components.queryItems?.first(where: { $0.name == "matchID" })?.value else {
+            return
+        }
+
+        deepLinkMatchID = matchID
+        showAttackMenu = true
     }
 }
 
