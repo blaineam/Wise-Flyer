@@ -38,6 +38,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     var sceneDelegate: SceneDelegate?
     var activeFireworks: [FireworksNode] = []
     var lastGapY: CGFloat? = nil  // Track last gap position for smooth variance
+
+    /// Optional seeded random generator for deterministic pipe generation (Attack mode)
+    var seededRandom: SeededRandom? = nil
     
     required override init(size: CGSize) {
         super.init(size: size);
@@ -152,18 +155,19 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let maxVerticalOffset = maxGapY - minGapY
 
         // Simplified formula: spacing should be proportional to the max vertical offset
-        // This accounts for reaction time, non-optimal play, and safety margin
-        let spacingRatio: CGFloat = 0.4  // 0.4:1 horizontal to vertical ratio for tighter spacing
+        // 0.25:1 ratio gives ~3 pipe sets visible on iPhone Pro Max (430pt width)
+        // This makes gameplay more challenging and engaging
+        let spacingRatio: CGFloat = 0.25  // Tighter spacing for 3 visible pipes
         let baseSpacing = maxVerticalOffset * spacingRatio
 
-        // Ensure minimum spacing for visual clarity
-        let minimumSpacing: CGFloat = 120 * deviceScale
+        // Ensure minimum spacing for visual clarity (tighter minimum for challenge)
+        let minimumSpacing: CGFloat = 100 * deviceScale
 
         let finalSpacing = max(baseSpacing, minimumSpacing)
 
         print("📏 Pipe Spacing Calculation:")
         print("   Max vertical offset: \(maxVerticalOffset)")
-        print("   Base spacing (2:1 ratio): \(baseSpacing)")
+        print("   Base spacing (0.25:1 ratio): \(baseSpacing)")
         print("   Final spacing: \(finalSpacing)")
         print("   Device scale: \(deviceScale)")
 
@@ -312,17 +316,26 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let gapStartY: CGFloat
 
         if let previousGapY = lastGapY {
-            // Limit vertical variance to 4× bird height up or down from previous gap
-            let maxVariance = scaledBirdHeight * 4.0
+            // Asymmetric variance: owl falls faster than it rises (physics: mass 0.1, impulse 40)
+            // Allow more downward variance since the owl can drop faster than it can climb
+            let upVariance = scaledBirdHeight * 4.0     // How far gap can move UP from previous
+            let downVariance = scaledBirdHeight * 6.0   // How far gap can move DOWN from previous
 
-            // Calculate constrained range based on previous gap
-            let constrainedMinY = max(minGapStartY, previousGapY - maxVariance)
-            let constrainedMaxY = min(maxGapStartY, previousGapY + maxVariance)
+            // Calculate constrained range based on previous gap (asymmetric)
+            let constrainedMinY = max(minGapStartY, previousGapY - downVariance)
+            let constrainedMaxY = min(maxGapStartY, previousGapY + upVariance)
 
             // Random position within constrained range
             let constrainedRange = constrainedMaxY - constrainedMinY
             if constrainedRange > 0 {
-                let randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(constrainedRange)))
+                let randomOffset: CGFloat
+                if let seeded = seededRandom {
+                    // Use seeded random for deterministic generation (Attack mode)
+                    randomOffset = seeded.nextCGFloat(min: 0, max: constrainedRange)
+                } else {
+                    // Use standard random for normal gameplay
+                    randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(constrainedRange)))
+                }
                 gapStartY = constrainedMinY + randomOffset
             } else {
                 // If no range available, use previous position
@@ -331,7 +344,14 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         } else {
             // First pipe - use full range
             let gapRange = maxGapStartY - minGapStartY
-            let randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(gapRange)))
+            let randomOffset: CGFloat
+            if let seeded = seededRandom {
+                // Use seeded random for deterministic generation (Attack mode)
+                randomOffset = seeded.nextCGFloat(min: 0, max: gapRange)
+            } else {
+                // Use standard random for normal gameplay
+                randomOffset = CGFloat(Math().randomFloatBetween(Float(0.0), max: Float(gapRange)))
+            }
             gapStartY = minGapStartY + randomOffset
         }
 
