@@ -888,7 +888,26 @@ extension AttackMatchManager: GKTurnBasedMatchmakerViewControllerDelegate {
 extension AttackMatchManager: GKLocalPlayerListener {
 
     func player(_ player: GKPlayer, receivedTurnEventFor match: GKTurnBasedMatch, didBecomeActive: Bool) {
-        print("📬 Received turn event for match: \(match.matchID), didBecomeActive: \(didBecomeActive)")
+        print("📬 Received turn event for match: \(match.matchID), didBecomeActive: \(didBecomeActive), status: \(match.status.rawValue)")
+
+        // Check if match has ended or a participant quit
+        let hasQuitParticipant = match.participants.contains { participant in
+            participant.matchOutcome == .quit
+        }
+        let isMatchEnded = match.status == .ended
+
+        if isMatchEnded || hasQuitParticipant {
+            print("📬 Match ended or has quit participant - not opening")
+            // Just notify delegate to refresh the list, don't try to open
+            if let data = match.matchData, !data.isEmpty,
+               var attackMatch = try? AttackMatchCoder.decode(data) {
+                attackMatch = updatePlayersFromGKMatch(attackMatch, gkMatch: match)
+                attackMatch.status = .abandoned  // Mark as abandoned since someone quit
+                delegate?.matchManager(self, didReceiveMatch: attackMatch)
+            }
+            return
+        }
+
         currentGKMatch = match
 
         if let data = match.matchData, !data.isEmpty {
