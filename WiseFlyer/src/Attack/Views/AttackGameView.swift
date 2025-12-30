@@ -874,11 +874,20 @@ struct InGameMatchLossView: View {
     @State private var showButton = false
     private var scale: CGFloat { DeviceScale.factor }
 
+    // Button dimensions
+    private var buttonHeight: CGFloat { (17 * scale) + (14 * scale * 2) } // text + vertical padding
+    private var buttonBottomPadding: CGFloat { 50 * scale }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
+                // Calculate button top position in screen coordinates
+                // Account for safe area since SpriteKit scene ignores it
+                let safeAreaBottom = geometry.safeAreaInsets.bottom
+                let buttonTopY = safeAreaBottom + buttonBottomPadding + buttonHeight
+
                 // SpriteKit scene with bird falling and text
-                SpriteView(scene: createLossScene(size: geometry.size))
+                SpriteView(scene: createLossScene(size: geometry.size, buttonTopY: buttonTopY))
                     .ignoresSafeArea()
 
                 // Continue button at bottom (SwiftUI)
@@ -895,7 +904,7 @@ struct InGameMatchLossView: View {
                             .cornerRadius(12 * scale)
                     }
                     .opacity(showButton ? 1.0 : 0)
-                    .padding(.bottom, 50 * scale)
+                    .padding(.bottom, buttonBottomPadding)
                 }
             }
         }
@@ -906,8 +915,8 @@ struct InGameMatchLossView: View {
         }
     }
 
-    private func createLossScene(size: CGSize) -> SKScene {
-        let scene = InGameLossCelebrationScene(size: size, result: result)
+    private func createLossScene(size: CGSize, buttonTopY: CGFloat) -> SKScene {
+        let scene = InGameLossCelebrationScene(size: size, result: result, buttonTopY: buttonTopY)
         scene.scaleMode = .aspectFill
         return scene
     }
@@ -916,10 +925,12 @@ struct InGameMatchLossView: View {
 /// SpriteKit scene for in-game match loss with bird falling animation
 class InGameLossCelebrationScene: SKScene {
     private let result: AttackRoundResult
+    private let buttonTopY: CGFloat
     private var bird: SKSpriteNode?
 
-    init(size: CGSize, result: AttackRoundResult) {
+    init(size: CGSize, result: AttackRoundResult, buttonTopY: CGFloat) {
         self.result = result
+        self.buttonTopY = buttonTopY
         super.init(size: size)
     }
 
@@ -962,11 +973,10 @@ class InGameLossCelebrationScene: SKScene {
 
         addChild(bird)
 
-        // Calculate landing position - bird should land ABOVE the continue button
-        // The button is at roughly 15-20% from the bottom of the screen
-        // Bird should land at ~22-25% from bottom so it appears on top of button
-        // Using percentage of frame height for consistent positioning across devices
-        let landingY = frame.height * 0.22
+        // Bird lands on top of the continue button
+        // buttonTopY is calculated from SwiftUI and passed in, accounting for safe areas
+        let birdHalfHeight = (bird.size.height * 1.5) / 2
+        let landingY = buttonTopY + birdHalfHeight
 
         // Animate the bird falling and crashing onto the button
         let fallDuration: TimeInterval = 0.8
@@ -1094,4 +1104,46 @@ class InGameLossCelebrationScene: SKScene {
             SKAction.fadeIn(withDuration: 0.3)
         ]))
     }
+}
+
+// MARK: - Previews
+
+#Preview("Loss Screen") {
+    InGameMatchLossView(
+        result: AttackRoundResult(
+            yourScore: 3,
+            opponentScore: 7,
+            opponentName: "TestOpponent",
+            youWonRound: false,
+            isTie: false,
+            letterGained: "K",
+            youGotLetter: true,
+            isMatchOver: true,
+            youWonMatch: false,
+            isWaitingForOpponent: false
+        ),
+        onContinue: {
+            print("Continue tapped")
+        }
+    )
+}
+
+#Preview("Win Screen") {
+    InGameMatchWinView(
+        result: AttackRoundResult(
+            yourScore: 10,
+            opponentScore: 5,
+            opponentName: "TestOpponent",
+            youWonRound: true,
+            isTie: false,
+            letterGained: "K",
+            youGotLetter: false,
+            isMatchOver: true,
+            youWonMatch: true,
+            isWaitingForOpponent: false
+        ),
+        onContinue: {
+            print("Continue tapped")
+        }
+    )
 }
