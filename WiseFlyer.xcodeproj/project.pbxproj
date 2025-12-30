@@ -618,7 +618,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WiseFlyerMessages/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Play Wise Flyer Attack";
+				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer Attack";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Blaine Miller. All rights reserved.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -660,7 +660,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WiseFlyerMessages/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Play Wise Flyer Attack";
+				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer Attack";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Blaine Miller. All rights reserved.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = (
