@@ -5,7 +5,11 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(cat:*)",
-      "Bash(xcrun simctl:*)"
+      "Bash(xcrun simctl:*)",
+      "WebSearch",
+      "Bash(find:*)",
+      "Bash(gem list:*)",
+      "Bash(git reset:*)"
     ],
     "deny": [],
     "ask": []

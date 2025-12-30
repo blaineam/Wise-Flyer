@@ -59,15 +59,20 @@ struct GhostReplayData: Codable {
 }
 
 /// Records bird positions during gameplay for ghost replay.
+/// Uses playable area normalization (above floor) for cross-device compatibility.
 class GhostRecorder {
     private var snapshots: [GhostSnapshot] = []
     private var startTime: TimeInterval = 0
     private let sceneHeight: CGFloat
+    private let floorHeight: CGFloat
+    private let playableHeight: CGFloat
     private let sampleInterval: TimeInterval = 1.0 / 15.0  // 15 Hz sampling
     private var lastSampleTime: TimeInterval = 0
 
-    init(sceneHeight: CGFloat) {
+    init(sceneHeight: CGFloat, floorHeight: CGFloat) {
         self.sceneHeight = sceneHeight
+        self.floorHeight = floorHeight
+        self.playableHeight = sceneHeight - floorHeight
     }
 
     /// Call this when gameplay starts
@@ -95,8 +100,21 @@ class GhostRecorder {
         // Cap at UInt16.max (~65 seconds)
         let timestampMs = UInt16(min(elapsed * 1000, Double(UInt16.max)))
 
-        // Normalize Y position to Int16 range for compact storage
-        let normalizedY = Int16((birdY / sceneHeight) * CGFloat(Int16.max))
+        // Normalize Y position relative to PLAYABLE area (above floor)
+        // This ensures cross-device compatibility regardless of screen size/aspect ratio
+        guard playableHeight > 0, birdY.isFinite else { return }
+
+        // Calculate position as ratio of playable area (0 = floor, 1 = top)
+        let positionAboveFloor = birdY - floorHeight
+        let ratio = positionAboveFloor / playableHeight
+        guard ratio.isFinite else { return }
+
+        // Clamp to valid range and scale to Int16
+        let clampedRatio = max(-0.5, min(1.5, ratio))  // Allow some out-of-bounds
+        let normalizedValue = clampedRatio * CGFloat(Int16.max)
+        guard normalizedValue >= CGFloat(Int16.min), normalizedValue <= CGFloat(Int16.max) else { return }
+
+        let normalizedY = Int16(normalizedValue)
 
         snapshots.append(GhostSnapshot(
             timestampMs: timestampMs,
