@@ -962,15 +962,11 @@ class InGameLossCelebrationScene: SKScene {
 
         addChild(bird)
 
-        // Calculate where the top of the continue button is
-        // Button: padding(.bottom, 50 * scale), height ~45pt (14 + 17 + 14)
-        // Top of button is at approximately 95-100pt from bottom
-        // We want bird's bottom to land AT the top edge of the button
-        // Bird height at 1.5x scale is ~51pt, so bird center should be at buttonTop + 25
-        let scale = DeviceScale.factor
-        let buttonTopY: CGFloat = (50 * scale) + (45 * scale) // ~95pt on 1x device
-        let birdHalfHeight: CGFloat = (bird.size.height * 1.5) / 2
-        let landingY = buttonTopY + birdHalfHeight
+        // Calculate landing position - bird should land ABOVE the continue button
+        // The button is at roughly 15-20% from the bottom of the screen
+        // Bird should land at ~22-25% from bottom so it appears on top of button
+        // Using percentage of frame height for consistent positioning across devices
+        let landingY = frame.height * 0.22
 
         // Animate the bird falling and crashing onto the button
         let fallDuration: TimeInterval = 0.8
