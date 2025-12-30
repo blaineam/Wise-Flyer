@@ -409,45 +409,19 @@ class AttackMenuViewModel: ObservableObject {
         }
     }
 
-    /// Handle dismiss from game view - check if it's immediately our turn again
+    /// Handle dismiss from game view
     func handleGameDismiss(matchID: String) {
         // Clear current match first
         activeMatch = nil
 
-        // Load fresh match data to check if it's our turn again
-        AttackMatchManager.shared.loadActiveMatches { [weak self] matches in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-
-                // Refresh the match lists
-                let activeMatches = matches.filter { $0.status == .active }
-                self.pendingMatches = activeMatches.filter { match in
-                    let serverSaysOurTurn = match.isLocalPlayerTurn
-                    let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
-                        matchID: match.matchID,
-                        roundNumber: match.currentRoundNumber
-                    )
-                    return serverSaysOurTurn && !locallySubmitted
-                }
-                self.waitingMatches = activeMatches.filter { match in
-                    let serverSaysOurTurn = match.isLocalPlayerTurn
-                    let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
-                        matchID: match.matchID,
-                        roundNumber: match.currentRoundNumber
-                    )
-                    return !serverSaysOurTurn || locallySubmitted
-                }
-
-                // Check if the same match is now pending (it's our turn again)
-                if let sameMatch = self.pendingMatches.first(where: { $0.matchID == matchID }) {
-                    // It's immediately our turn again! Auto-open after a brief delay
-                    print("🔄 Turn switched - auto-opening match for next round")
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        self.openMatch(sameMatch)
-                    }
-                }
-            }
+        // Refresh match list after a short delay to let GameCenter sync
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.loadPendingMatches()
         }
+
+        // NOTE: Auto-open for immediate turns is disabled due to timing issues
+        // with GameCenter propagation. The stale match data causes the wrong
+        // round/ghost to be shown. Players need to manually tap from the menu.
     }
 
     func confirmQuitMatch(_ match: AttackMatch) {
@@ -489,7 +463,7 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
             // Always refresh the matches list
             self.loadPendingMatches()
 
-            // Check if match is completed - show win or lose notification
+            // Check if match is completed or abandoned - don't try to open
             if match.status == .completed {
                 let localPlayerID = GKLocalPlayer.local.gamePlayerID
                 let opponentName = match.opponentPlayer()?.displayName ?? "opponent"
@@ -507,6 +481,12 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
                 }
                 // Match completed but we're neither winner nor loser (shouldn't happen)
                 // Just refresh the list, don't show any message
+                return
+            }
+
+            // If match was abandoned (opponent quit), just refresh - don't open
+            if match.status == .abandoned {
+                print("🚪 Match abandoned - opponent quit, just refreshing list")
                 return
             }
 
