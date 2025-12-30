@@ -962,29 +962,44 @@ class InGameLossCelebrationScene: SKScene {
 
         addChild(bird)
 
-        // Create physics for falling
-        bird.physicsBody = SKPhysicsBody(circleOfRadius: bird.size.width / 2)
-        bird.physicsBody?.affectedByGravity = true
-        bird.physicsBody?.allowsRotation = true
+        // Calculate where the top of the continue button is
+        // Button: padding(.bottom, 50 * scale), height ~45pt (14 + 17 + 14)
+        // Top of button is at approximately 95-100pt from bottom
+        // We want bird's bottom to land AT the top edge of the button
+        // Bird height at 1.5x scale is ~51pt, so bird center should be at buttonTop + 25
+        let scale = DeviceScale.factor
+        let buttonTopY: CGFloat = (50 * scale) + (45 * scale) // ~95pt on 1x device
+        let birdHalfHeight: CGFloat = (bird.size.height * 1.5) / 2
+        let landingY = buttonTopY + birdHalfHeight
 
-        // Apply initial rotation for dramatic effect
-        bird.physicsBody?.angularVelocity = 5.0
+        // Animate the bird falling and crashing onto the button
+        let fallDuration: TimeInterval = 0.8
 
-        // Set gravity
-        physicsWorld.gravity = CGVector(dx: 0, dy: -9.8)
+        // Fall to the landing position
+        let fallAction = SKAction.moveTo(y: landingY, duration: fallDuration)
+        fallAction.timingMode = .easeIn
 
-        // Add invisible floor so bird lands just above the continue button
-        // Continue button is at bottom + 50 * scale with 14 * scale padding = ~64pt from bottom
-        // Bird should "land" visually on top of the button area
-        // Account for bird's height (sprite is ~34pt tall at 1.5x scale = ~51pt)
-        // Floor at ~140pt puts bird center there, so bird bottom at ~115pt, nicely above button top at ~100pt
-        let floorY: CGFloat = 145
-        let floorNode = SKNode()
-        floorNode.position = CGPoint(x: frame.midX, y: floorY)
-        floorNode.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: frame.width, height: 10))
-        floorNode.physicsBody?.isDynamic = false
-        floorNode.physicsBody?.restitution = 0.2 // Small bounce
-        addChild(floorNode)
+        // Spin while falling
+        let spinAction = SKAction.rotate(byAngle: .pi * 3, duration: fallDuration)
+        spinAction.timingMode = .easeIn
+
+        // After landing, lay flat (upside down, like crashed)
+        let layFlat = SKAction.rotate(toAngle: .pi, duration: 0.15)
+        layFlat.timingMode = .easeOut
+
+        // Small squish effect on impact
+        let squish = SKAction.sequence([
+            SKAction.scaleY(to: 1.2, duration: 0.05),
+            SKAction.scaleY(to: 1.5, duration: 0.1)
+        ])
+
+        // Run fall + spin together, then lay flat + squish
+        let fallSequence = SKAction.sequence([
+            SKAction.group([fallAction, spinAction]),
+            SKAction.group([layFlat, squish])
+        ])
+
+        bird.run(fallSequence)
     }
 
     private func setupLabels() {
