@@ -9,7 +9,8 @@
       "WebSearch",
       "Bash(find:*)",
       "Bash(gem list:*)",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "Bash(sips:*)"
     ],
     "deny": [],
     "ask": []

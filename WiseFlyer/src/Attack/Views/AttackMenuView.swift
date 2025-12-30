@@ -544,11 +544,20 @@ struct MatchEndCelebrationView: View {
     @State private var showButton = false
     private var scale: CGFloat { DeviceScale.factor }
 
+    // Button dimensions
+    private var buttonHeight: CGFloat { (17 * scale) + (14 * scale * 2) } // text + vertical padding
+    private var buttonBottomPadding: CGFloat { 50 * scale }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
+                // Calculate button top position in screen coordinates
+                // Account for safe area since SpriteKit scene ignores it
+                let safeAreaBottom = geometry.safeAreaInsets.bottom
+                let buttonTopY = safeAreaBottom + buttonBottomPadding + buttonHeight
+
                 // SpriteKit scene for animations (includes text so fireworks appear in front)
-                SpriteView(scene: createCelebrationScene(size: geometry.size))
+                SpriteView(scene: createCelebrationScene(size: geometry.size, buttonTopY: buttonTopY))
                     .ignoresSafeArea()
 
                 // Only the button in SwiftUI (at bottom)
@@ -565,7 +574,7 @@ struct MatchEndCelebrationView: View {
                             .cornerRadius(12 * scale)
                     }
                     .opacity(showButton ? 1.0 : 0)
-                    .padding(.bottom, 50 * scale)
+                    .padding(.bottom, buttonBottomPadding)
                 }
             }
         }
@@ -576,8 +585,8 @@ struct MatchEndCelebrationView: View {
         }
     }
 
-    private func createCelebrationScene(size: CGSize) -> SKScene {
-        let scene = MatchEndCelebrationScene(size: size, didWin: didWin, opponentName: opponentName)
+    private func createCelebrationScene(size: CGSize, buttonTopY: CGFloat) -> SKScene {
+        let scene = MatchEndCelebrationScene(size: size, didWin: didWin, opponentName: opponentName, buttonTopY: buttonTopY)
         scene.scaleMode = .aspectFill
         return scene
     }
@@ -587,17 +596,20 @@ struct MatchEndCelebrationView: View {
 class MatchEndCelebrationScene: SKScene {
     private let didWin: Bool
     private let opponentName: String
+    private let buttonTopY: CGFloat
     private var owl: SKSpriteNode?
 
-    init(size: CGSize, didWin: Bool, opponentName: String) {
+    init(size: CGSize, didWin: Bool, opponentName: String, buttonTopY: CGFloat) {
         self.didWin = didWin
         self.opponentName = opponentName
+        self.buttonTopY = buttonTopY
         super.init(size: size)
     }
 
     required init?(coder aDecoder: NSCoder) {
         self.didWin = true
         self.opponentName = "Opponent"
+        self.buttonTopY = 150
         super.init(coder: aDecoder)
     }
 
@@ -713,38 +725,51 @@ class MatchEndCelebrationScene: SKScene {
         // Play death sound
         run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
 
-        // Fall to floor with rotation
-        let floorY: CGFloat = 80
+        // Bird lands on top of the continue button
+        // buttonTopY is calculated from SwiftUI and passed in, accounting for safe areas
+        let birdHalfHeight = (owl.size.height * 2.0) / 2  // owl is at 2.0 scale
+        let landingY = buttonTopY + birdHalfHeight
         let fallDuration: TimeInterval = 0.8
 
-        let fall = SKAction.moveTo(y: floorY, duration: fallDuration)
+        let fall = SKAction.moveTo(y: landingY, duration: fallDuration)
         fall.timingMode = .easeIn
 
         let rotate = SKAction.rotate(byAngle: -.pi * 2, duration: fallDuration)
         rotate.timingMode = .easeIn
 
-        let bounce = SKAction.sequence([
-            SKAction.moveBy(x: 0, y: 20, duration: 0.15),
-            SKAction.moveBy(x: 0, y: -20, duration: 0.15)
+        // After landing, lay flat (upside down, like crashed)
+        let layFlat = SKAction.rotate(toAngle: .pi, duration: 0.15)
+        layFlat.timingMode = .easeOut
+
+        // Small squish effect on impact
+        let squish = SKAction.sequence([
+            SKAction.scaleY(to: 1.6, duration: 0.05),
+            SKAction.scaleY(to: 2.0, duration: 0.1)
         ])
 
         owl.run(SKAction.sequence([
             SKAction.group([fall, rotate]),
-            bounce,
-            SKAction.run { [weak owl] in
-                // Lay flat on ground
-                owl?.zRotation = -.pi / 2
-            }
-        ]))
-
-        // Fade to slightly transparent
-        owl.run(SKAction.sequence([
-            SKAction.wait(forDuration: fallDuration + 0.3),
-            SKAction.fadeAlpha(to: 0.7, duration: 0.3)
+            SKAction.group([layFlat, squish])
         ]))
     }
 }
 
-#Preview {
+#Preview("Attack Menu") {
     AttackMenuView()
+}
+
+#Preview("Match Loss Notification") {
+    MatchEndCelebrationView(
+        opponentName: "TestOpponent",
+        didWin: false,
+        onDismiss: { print("Dismissed") }
+    )
+}
+
+#Preview("Match Win Notification") {
+    MatchEndCelebrationView(
+        opponentName: "TestOpponent",
+        didWin: true,
+        onDismiss: { print("Dismissed") }
+    )
 }
