@@ -394,10 +394,12 @@ class AttackMenuViewModel: ObservableObject {
 
     func openMatch(_ match: AttackMatch) {
         // Load and set the GKMatch in AttackMatchManager before opening the game view
+        // This also syncs isCurrentTurn from GameCenter's currentParticipant
         AttackMatchManager.shared.setCurrentMatch(match) { [weak self] success in
             DispatchQueue.main.async {
                 if success {
-                    self?.activeMatch = match
+                    // Use the synced match from manager (has updated isCurrentTurn)
+                    self?.activeMatch = AttackMatchManager.shared.currentMatch ?? match
                 } else {
                     self?.errorMessage = "Failed to load match"
                 }
