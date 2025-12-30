@@ -173,10 +173,10 @@ class AttackMatchManager: NSObject {
     }
 
     /// Set the current match for gameplay (called when opening a match from menu)
-    /// This loads the GKTurnBasedMatch and sets it as the active match for submissions
+    /// This loads the GKTurnBasedMatch and re-decodes the match data to ensure freshness
     /// Also syncs player turn state from GameCenter's currentParticipant
     /// - Parameters:
-    ///   - attackMatch: The decoded AttackMatch to set as current
+    ///   - attackMatch: The decoded AttackMatch (used as fallback if no data in GKMatch)
     ///   - completion: Called when the GKMatch is loaded and set, returns the updated match
     func setCurrentMatch(_ attackMatch: AttackMatch, completion: @escaping (Bool) -> Void) {
         print("🎮 Setting current match: \(attackMatch.matchID.prefix(8))...")
@@ -189,10 +189,25 @@ class AttackMatchManager: NSObject {
             }
 
             self.currentGKMatch = gkMatch
-            // Sync player turn state from GameCenter before storing
-            let syncedMatch = self.updatePlayersFromGKMatch(attackMatch, gkMatch: gkMatch)
-            self.currentMatch = syncedMatch
-            print("✅ Current match set: \(attackMatch.matchID.prefix(8)), GKMatch loaded, turn state synced")
+
+            // Re-decode match data from GameCenter to ensure we have the latest
+            // This is critical to avoid stale round/ghost data
+            var freshMatch: AttackMatch
+            if let data = gkMatch.matchData, !data.isEmpty,
+               let decodedMatch = try? AttackMatchCoder.decode(data) {
+                freshMatch = decodedMatch
+                print("✅ Re-decoded fresh match data from GameCenter")
+            } else {
+                // Fallback to passed match if no data in GameCenter
+                freshMatch = attackMatch
+                print("⚠️ Using passed match data (no fresh data in GameCenter)")
+            }
+
+            // Sync player turn state from GameCenter
+            freshMatch = self.updatePlayersFromGKMatch(freshMatch, gkMatch: gkMatch)
+            self.currentMatch = freshMatch
+
+            print("✅ Current match set: round \(freshMatch.currentRoundNumber), \(freshMatch.currentRound?.attempts.count ?? 0) attempts")
             completion(true)
         }
     }
