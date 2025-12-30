@@ -699,6 +699,7 @@ struct InGameMatchWinView: View {
 /// SpriteKit scene for in-game match win celebration
 class InGameWinCelebrationScene: SKScene {
     private let result: AttackRoundResult
+    private var bird: SKSpriteNode?
 
     init(size: CGSize, result: AttackRoundResult) {
         self.result = result
@@ -715,11 +716,51 @@ class InGameWinCelebrationScene: SKScene {
         // Dark background
         backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.15, alpha: 1.0)
 
+        // Add bird that will fly off
+        setupBird()
+
         // Add text labels (low zPosition so fireworks appear in front)
         setupLabels()
 
         // Add fireworks (high zPosition)
         FireworksNode.createFireworksCelebration(for: .platinum, in: self)
+    }
+
+    private func setupBird() {
+        // Create bird sprite
+        let birdTexture = SKTexture(imageNamed: "bird1")
+        bird = SKSpriteNode(texture: birdTexture)
+
+        guard let bird = bird else { return }
+
+        // Start bird on left side, below center
+        bird.position = CGPoint(x: -50, y: frame.midY - 50)
+        bird.zPosition = 50
+        bird.setScale(1.5)
+        addChild(bird)
+
+        // Create flapping animation
+        let frame1 = SKTexture(imageNamed: "bird1")
+        let frame2 = SKTexture(imageNamed: "bird2")
+        let flapAnimation = SKAction.animate(with: [frame1, frame2], timePerFrame: 0.15)
+        let flapForever = SKAction.repeatForever(flapAnimation)
+        bird.run(flapForever, withKey: "flap")
+
+        // Bird flies in, hovers, then flies off to the right
+        let flyIn = SKAction.move(to: CGPoint(x: frame.midX - 80, y: frame.midY), duration: 0.8)
+        flyIn.timingMode = .easeOut
+
+        let hover = SKAction.sequence([
+            SKAction.moveBy(x: 0, y: 15, duration: 0.4),
+            SKAction.moveBy(x: 0, y: -15, duration: 0.4)
+        ])
+        let hoverLoop = SKAction.repeat(hover, count: 3)
+
+        let flyOff = SKAction.move(to: CGPoint(x: frame.width + 100, y: frame.midY + 100), duration: 1.0)
+        flyOff.timingMode = .easeIn
+
+        let sequence = SKAction.sequence([flyIn, hoverLoop, flyOff])
+        bird.run(sequence)
     }
 
     private func setupLabels() {
@@ -930,6 +971,16 @@ class InGameLossCelebrationScene: SKScene {
 
         // Set gravity
         physicsWorld.gravity = CGVector(dx: 0, dy: -9.8)
+
+        // Add invisible floor so bird doesn't fall below continue button area
+        // Continue button is at bottom + 50 * scale, so stop bird above that
+        let floorY: CGFloat = 120 // Stop well above the button
+        let floorNode = SKNode()
+        floorNode.position = CGPoint(x: frame.midX, y: floorY)
+        floorNode.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: frame.width, height: 10))
+        floorNode.physicsBody?.isDynamic = false
+        floorNode.physicsBody?.restitution = 0.3 // Small bounce
+        addChild(floorNode)
     }
 
     private func setupLabels() {

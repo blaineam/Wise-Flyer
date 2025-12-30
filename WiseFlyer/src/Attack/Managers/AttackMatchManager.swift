@@ -174,9 +174,10 @@ class AttackMatchManager: NSObject {
 
     /// Set the current match for gameplay (called when opening a match from menu)
     /// This loads the GKTurnBasedMatch and sets it as the active match for submissions
+    /// Also syncs player turn state from GameCenter's currentParticipant
     /// - Parameters:
     ///   - attackMatch: The decoded AttackMatch to set as current
-    ///   - completion: Called when the GKMatch is loaded and set
+    ///   - completion: Called when the GKMatch is loaded and set, returns the updated match
     func setCurrentMatch(_ attackMatch: AttackMatch, completion: @escaping (Bool) -> Void) {
         print("🎮 Setting current match: \(attackMatch.matchID.prefix(8))...")
 
@@ -188,8 +189,10 @@ class AttackMatchManager: NSObject {
             }
 
             self.currentGKMatch = gkMatch
-            self.currentMatch = attackMatch
-            print("✅ Current match set: \(attackMatch.matchID.prefix(8)), GKMatch loaded")
+            // Sync player turn state from GameCenter before storing
+            let syncedMatch = self.updatePlayersFromGKMatch(attackMatch, gkMatch: gkMatch)
+            self.currentMatch = syncedMatch
+            print("✅ Current match set: \(attackMatch.matchID.prefix(8)), GKMatch loaded, turn state synced")
             completion(true)
         }
     }
@@ -280,6 +283,7 @@ class AttackMatchManager: NSObject {
 
     /// Updates the players in an AttackMatch from the GKTurnBasedMatch participants
     /// This ensures all resolved players are included even if they weren't when the match was saved
+    /// Also syncs isCurrentTurn based on GameCenter's currentParticipant
     private func updatePlayersFromGKMatch(_ attackMatch: AttackMatch, gkMatch: GKTurnBasedMatch) -> AttackMatch {
         var updatedMatch = attackMatch
         let currentParticipantID = gkMatch.currentParticipant?.player?.gamePlayerID
@@ -288,12 +292,24 @@ class AttackMatchManager: NSObject {
         print("   - Current round number: \(attackMatch.currentRoundNumber)")
         print("   - Rounds count: \(attackMatch.rounds.count)")
         print("   - Rounds: \(attackMatch.rounds.map { "Round \($0.roundNumber)" })")
+        print("   - GK currentParticipant: \(currentParticipantID ?? "nil")")
 
         // Remove any placeholder players (those with IDs starting with "pending_")
         updatedMatch.players.removeAll { $0.playerID.hasPrefix("pending_") }
 
         // Build a set of existing real player IDs
         let existingPlayerIDs = Set(updatedMatch.players.map { $0.playerID })
+
+        // Update isCurrentTurn for existing players based on GameCenter's currentParticipant
+        // This is critical when SKATE rules change who goes first between rounds
+        for i in 0..<updatedMatch.players.count {
+            let player = updatedMatch.players[i]
+            let shouldBeCurrentTurn = player.playerID == currentParticipantID
+            if player.isCurrentTurn != shouldBeCurrentTurn {
+                print("🔄 Updating isCurrentTurn for \(player.displayName): \(player.isCurrentTurn) → \(shouldBeCurrentTurn)")
+                updatedMatch.players[i].isCurrentTurn = shouldBeCurrentTurn
+            }
+        }
 
         // Add any missing players from GKTurnBasedMatch participants
         for participant in gkMatch.participants {

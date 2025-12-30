@@ -176,12 +176,13 @@ struct AttackMatch: Codable, Identifiable {
     }
 
     /// Check if it's the local player's turn
-    /// True if local player hasn't submitted an attempt for the current round yet
+    /// - For new rounds with no attempts: check if local player is marked as going first (isCurrentTurn)
+    /// - For rounds with one attempt: check if local player hasn't submitted yet (they go second)
     var isLocalPlayerTurn: Bool {
         let gkLocalPlayerID = GKLocalPlayer.local.gamePlayerID
         let foundLocalPlayer = localPlayer()
 
-        guard let localPlayerID = foundLocalPlayer?.playerID,
+        guard let localPlayer = foundLocalPlayer,
               let round = currentRound else {
             print("⚠️ isLocalPlayerTurn = false: localPlayer=\(foundLocalPlayer?.displayName ?? "nil"), round=\(currentRound != nil)")
             print("   - GK Local Player ID: \(gkLocalPlayerID)")
@@ -190,13 +191,29 @@ struct AttackMatch: Codable, Identifiable {
             return false
         }
 
+        let localPlayerID = localPlayer.playerID
+
         // Check if local player has already submitted for this round
         let hasSubmitted = round.attempts.contains { $0.playerID == localPlayerID && $0.isComplete }
-        let result = !hasSubmitted
 
-        // Log the decision
-        let attemptPlayerIDs = round.attempts.map { $0.playerID }
-        print("🔍 isLocalPlayerTurn for round \(round.roundNumber): attempts=\(attemptPlayerIDs), localID=\(localPlayerID), hasSubmitted=\(hasSubmitted) → \(result)")
+        if hasSubmitted {
+            // Already played this round
+            print("🔍 isLocalPlayerTurn for round \(round.roundNumber): already submitted → false")
+            return false
+        }
+
+        // Check based on round state
+        let result: Bool
+        if round.attempts.isEmpty {
+            // New round - only the player marked as going first should play
+            result = localPlayer.isCurrentTurn
+            print("🔍 isLocalPlayerTurn for round \(round.roundNumber): no attempts, isCurrentTurn=\(localPlayer.isCurrentTurn) → \(result)")
+        } else {
+            // One attempt exists - the other player (second) should play
+            let firstPlayerID = round.attempts[0].playerID
+            result = (firstPlayerID != localPlayerID)
+            print("🔍 isLocalPlayerTurn for round \(round.roundNumber): 1 attempt by \(firstPlayerID == localPlayerID ? "local" : "opponent"), we go second → \(result)")
+        }
 
         return result
     }
