@@ -15,6 +15,7 @@ struct AttackGameView: View {
     let onDismiss: () -> Void
 
     @StateObject private var viewModel: AttackGameViewModel
+    @State private var showCloseConfirmation = false
 
     init(match: AttackMatch, onDismiss: @escaping () -> Void) {
         self.match = match
@@ -34,18 +35,38 @@ struct AttackGameView: View {
                     }
                     .onChange(of: geometry.size) { _, newSize in
                         viewModel.updateSceneSize(newSize)
+                        viewModel.setupIfNeeded()
                     }
 
-                // Top HUD - Match Status
+                // Close button (top left corner - at actual top of screen, not safe area)
                 VStack {
+                    HStack {
+                        Button(action: {
+                            showCloseConfirmation = true
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title2)
+                                .foregroundColor(.white.opacity(0.6))
+                        }
+                        .padding(.leading, 16)
+                        .padding(.top, 12)
+
+                        Spacer()
+                    }
+                    Spacer()
+                }
+
+                // Bottom HUD - Match Status (below floor, above bottom edge)
+                VStack {
+                    Spacer()
+
                     AttackHUDView(
                         myLetters: viewModel.myLetterCount,
                         opponentLetters: viewModel.opponentLetterCount,
                         opponentName: viewModel.opponentName,
                         scoreToBeat: viewModel.scoreToBeat
                     )
-
-                    Spacer()
+                    .padding(.bottom, geometry.safeAreaInsets.bottom > 0 ? 0 : 8)
                 }
 
                 // Get Ready overlay
@@ -55,38 +76,62 @@ struct AttackGameView: View {
                 }
 
                 // Game Over / Round Result overlay
-                if viewModel.showRoundResult {
+                // For match end, use SpriteKit celebration for proper animations
+                if viewModel.showMatchWinCelebration {
+                    InGameMatchWinView(
+                        result: viewModel.roundResult!,
+                        onContinue: {
+                            viewModel.handleRoundResultDismiss()
+                            onDismiss()
+                        }
+                    )
+                } else if viewModel.showMatchLossCelebration {
+                    InGameMatchLossView(
+                        result: viewModel.roundResult!,
+                        onContinue: {
+                            viewModel.handleRoundResultDismiss()
+                            onDismiss()
+                        }
+                    )
+                } else if viewModel.showRoundResult {
                     AttackRoundResultView(
                         result: viewModel.roundResult!,
                         onContinue: {
                             viewModel.handleRoundResultDismiss()
-                            if viewModel.matchEnded {
-                                onDismiss()
-                            }
+                            // Always dismiss after completing a turn
+                            // The menu will reload fresh match data from GameCenter
+                            onDismiss()
                         }
                     )
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
-
-                // Quit button (top left)
-                VStack {
-                    HStack {
-                        Button(action: {
-                            viewModel.quitMatch()
-                            onDismiss()
-                        }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.title)
-                                .foregroundColor(.white.opacity(0.5))
-                        }
-                        .padding()
-
-                        Spacer()
-                    }
-                    Spacer()
-                }
             }
         }
+        .alert("Leave Game?", isPresented: $showCloseConfirmation) {
+            Button("Stay", role: .cancel) { }
+            Button("Leave", role: .destructive) {
+                onDismiss()
+            }
+            Button("Quit Match", role: .destructive) {
+                viewModel.quitMatch()
+                onDismiss()
+            }
+        } message: {
+            Text("Leave to come back later, or Quit Match to forfeit.")
+        }
+    }
+}
+
+// MARK: - Device Scale Helper
+
+struct DeviceScale {
+    static var factor: CGFloat {
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            return 1.8
+        } else if UIDevice.current.userInterfaceIdiom == .pad {
+            return 1.5
+        }
+        return 1.0
     }
 }
 
@@ -98,6 +143,8 @@ struct AttackHUDView: View {
     let opponentName: String
     let scoreToBeat: Int?
 
+    private var scale: CGFloat { DeviceScale.factor }
+
     var body: some View {
         HStack {
             // My letters
@@ -107,21 +154,21 @@ struct AttackHUDView: View {
 
             // Score to beat (if applicable)
             if let score = scoreToBeat {
-                VStack(spacing: 2) {
+                VStack(spacing: 2 * scale) {
                     Text("BEAT")
-                        .font(.caption2.bold())
+                        .font(.system(size: 10 * scale, weight: .bold))
                         .foregroundColor(.yellow.opacity(0.8))
                     Text("\(score)")
-                        .font(.system(size: 28, weight: .black, design: .rounded))
+                        .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.yellow)
                 }
             } else {
-                VStack(spacing: 2) {
+                VStack(spacing: 2 * scale) {
                     Text("SET THE")
-                        .font(.caption2.bold())
+                        .font(.system(size: 10 * scale, weight: .bold))
                         .foregroundColor(.green.opacity(0.8))
                     Text("SCORE")
-                        .font(.system(size: 20, weight: .black, design: .rounded))
+                        .font(.system(size: 20 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
                 }
             }
@@ -131,8 +178,8 @@ struct AttackHUDView: View {
             // Opponent letters
             AttackLettersView(letterCount: opponentLetters, label: opponentName.prefix(8).uppercased().description)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16 * scale)
+        .padding(.vertical, 12 * scale)
         .background(Color.black.opacity(0.6))
     }
 }
@@ -142,37 +189,39 @@ struct AttackHUDView: View {
 struct AttackGetReadyView: View {
     let scoreToBeat: Int?
 
+    private var scale: CGFloat { DeviceScale.factor }
+
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 20 * scale) {
+            Spacer()
+
             if let image = UIImage(named: "get_ready") {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 260, height: 45)
+                    .frame(width: 260 * scale, height: 45 * scale)
             }
 
             if let score = scoreToBeat {
-                VStack(spacing: 8) {
+                VStack(spacing: 8 * scale) {
                     Text("BEAT")
-                        .font(.headline)
+                        .font(.system(size: 17 * scale, weight: .semibold))
                         .foregroundColor(.yellow)
                     Text("\(score)")
-                        .font(.system(size: 64, weight: .black, design: .rounded))
+                        .font(.system(size: 64 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.yellow)
-                        .shadow(color: .yellow.opacity(0.5), radius: 10)
+                        .shadow(color: .yellow.opacity(0.5), radius: 10 * scale)
                 }
-            } else {
-                Text("Set the score for your opponent!")
-                    .font(.subheadline)
-                    .foregroundColor(.green)
             }
 
             if let image = UIImage(named: "taptap") {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 240, height: 110)
+                    .frame(width: 240 * scale, height: 110 * scale)
             }
+
+            Spacer()
         }
     }
 }
@@ -183,6 +232,8 @@ struct AttackRoundResultView: View {
     let result: AttackRoundResult
     let onContinue: () -> Void
 
+    private var scale: CGFloat { DeviceScale.factor }
+
     var body: some View {
         ZStack {
             // Semi-transparent background
@@ -192,78 +243,113 @@ struct AttackRoundResultView: View {
                     // Ignore taps on background
                 }
 
-            VStack(spacing: 24) {
-                // Result header
-                Text(result.isMatchOver ? "MATCH OVER" : "ROUND OVER")
-                    .font(.system(size: 28, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
-
-                // Scores comparison
-                HStack(spacing: 30) {
-                    VStack {
-                        Text("YOU")
-                            .font(.caption.bold())
-                            .foregroundColor(.gray)
-                        Text("\(result.yourScore)")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
-                            .foregroundColor(result.youWonRound ? .green : .red)
-                    }
-
-                    Text("vs")
-                        .font(.title2)
-                        .foregroundColor(.gray)
-
-                    VStack {
-                        Text(result.opponentName.prefix(8).uppercased())
-                            .font(.caption.bold())
-                            .foregroundColor(.gray)
-                        Text("\(result.opponentScore)")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
-                            .foregroundColor(result.youWonRound ? .red : .green)
-                    }
-                }
-
-                // Letter gained message
-                if let letter = result.letterGained {
-                    HStack {
-                        Text(result.youGotLetter ? "You got:" : "\(result.opponentName) got:")
-                            .foregroundColor(.white)
-                        Text(letter)
-                            .font(.title.bold())
-                            .foregroundColor(.red)
-                    }
-                } else if !result.isTie {
-                    Text(result.youWonRound ? "Nice! No letter for you." : "Phew! It's a tie.")
+            VStack(spacing: 24 * scale) {
+                if result.isWaitingForOpponent {
+                    // First player - waiting for opponent
+                    Text("SCORE SET!")
+                        .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
-                } else {
-                    Text("It's a tie! No letter.")
-                        .foregroundColor(.yellow)
-                }
 
-                // Match result (if ended)
-                if result.isMatchOver {
-                    Text(result.youWonMatch ? "YOU WIN!" : "YOU LOSE")
-                        .font(.system(size: 36, weight: .black, design: .rounded))
-                        .foregroundColor(result.youWonMatch ? .green : .red)
-                        .padding(.top, 10)
-                }
-
-                // Continue button
-                Button(action: onContinue) {
-                    Text(result.isMatchOver ? "Done" : "Continue")
-                        .font(.headline)
+                    Text("\(result.yourScore)")
+                        .font(.system(size: 64 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.white)
-                        .frame(width: 200)
-                        .padding(.vertical, 14)
-                        .background(Color.blue)
-                        .cornerRadius(12)
+
+                    Text("Waiting for \(result.opponentName) to play...")
+                        .font(.system(size: 15 * scale))
+                        .foregroundColor(.gray)
+                        .padding(.top, 8 * scale)
+
+                    Text("You'll get a notification when it's your turn.")
+                        .font(.system(size: 12 * scale))
+                        .foregroundColor(.gray.opacity(0.7))
+                        .multilineTextAlignment(.center)
+
+                } else {
+                    // Result header
+                    Text(result.isMatchOver ? "MATCH OVER" : "ROUND OVER")
+                        .font(.system(size: 28 * scale, weight: .black, design: .rounded))
+                        .foregroundColor(.white)
+
+                    // Scores comparison
+                    HStack(spacing: 30 * scale) {
+                        VStack {
+                            Text("YOU")
+                                .font(.system(size: 12 * scale, weight: .bold))
+                                .foregroundColor(.gray)
+                            Text("\(result.yourScore)")
+                                .font(.system(size: 36 * scale, weight: .bold, design: .rounded))
+                                .foregroundColor(result.youWonRound ? .green : .red)
+                        }
+
+                        Text("vs")
+                            .font(.system(size: 22 * scale))
+                            .foregroundColor(.gray)
+
+                        VStack {
+                            Text(result.opponentName.prefix(8).uppercased())
+                                .font(.system(size: 12 * scale, weight: .bold))
+                                .foregroundColor(.gray)
+                            Text("\(result.opponentScore)")
+                                .font(.system(size: 36 * scale, weight: .bold, design: .rounded))
+                                .foregroundColor(result.youWonRound ? .red : .green)
+                        }
+                    }
+
+                    // Letter gained message
+                    if let letter = result.letterGained {
+                        HStack {
+                            Text(result.youGotLetter ? "You got:" : "\(result.opponentName) got:")
+                                .font(.system(size: 17 * scale))
+                                .foregroundColor(.white)
+                            Text(letter)
+                                .font(.system(size: 28 * scale, weight: .bold))
+                                .foregroundColor(.red)
+                        }
+                    } else if result.isTie {
+                        Text("It's a tie! No letter.")
+                            .font(.system(size: 17 * scale))
+                            .foregroundColor(.yellow)
+                    } else if result.youWonRound {
+                        Text("Nice! No letter for you.")
+                            .font(.system(size: 17 * scale))
+                            .foregroundColor(.green)
+                    }
+
+                    // Match result (if ended)
+                    if result.isMatchOver {
+                        Text(result.youWonMatch ? "YOU WIN!" : "YOU LOSE")
+                            .font(.system(size: 36 * scale, weight: .black, design: .rounded))
+                            .foregroundColor(result.youWonMatch ? .green : .red)
+                            .padding(.top, 10 * scale)
+                    }
                 }
-                .padding(.top, 10)
+
+                // Continue/Done button
+                Button(action: onContinue) {
+                    Text(buttonTitle)
+                        .font(.system(size: 17 * scale, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 200 * scale)
+                        .padding(.vertical, 14 * scale)
+                        .background(Color.blue)
+                        .cornerRadius(12 * scale)
+                }
+                .padding(.top, 10 * scale)
             }
-            .padding(30)
+            .padding(30 * scale)
             .background(Color(red: 0.15, green: 0.15, blue: 0.2))
-            .cornerRadius(20)
+            .cornerRadius(20 * scale)
             .padding()
+        }
+    }
+
+    private var buttonTitle: String {
+        if result.isWaitingForOpponent {
+            return "Done"
+        } else if result.isMatchOver {
+            return "Done"
+        } else {
+            return "Continue"
         }
     }
 }
@@ -280,6 +366,7 @@ struct AttackRoundResult {
     let youGotLetter: Bool
     let isMatchOver: Bool
     let youWonMatch: Bool
+    let isWaitingForOpponent: Bool
 }
 
 // MARK: - View Model
@@ -287,11 +374,19 @@ struct AttackRoundResult {
 class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
     @Published var showGetReady = false
     @Published var showRoundResult = false
+    @Published var showMatchWinCelebration = false
+    @Published var showMatchLossCelebration = false
     @Published var roundResult: AttackRoundResult?
     @Published var matchEnded = false
+    @Published var waitingForOpponent = false
 
     private(set) var match: AttackMatch
     let scene: AttackScene
+    private var hasSubmittedThisRound = false
+    private var hasSetupScene = false
+
+    /// Cached score to beat - set at setup time to avoid issues with stale match data
+    private var cachedScoreToBeat: Int?
 
     var myLetterCount: Int {
         match.localPlayer()?.letterCount ?? 0
@@ -306,7 +401,7 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
     }
 
     var scoreToBeat: Int? {
-        match.currentRound?.scoreToBeat
+        cachedScoreToBeat
     }
 
     init(match: AttackMatch) {
@@ -317,19 +412,99 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
         scene.scaleMode = .aspectFill
         scene.sceneDelegate = self
         scene.attackDelegate = self
+
+        // Preload assets to avoid lag on first frame
+        AttackScene.preloadAssets { }
     }
 
     func updateSceneSize(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
         scene.size = size
     }
 
+    /// Called on size changes to retry setup if it failed before
+    func setupIfNeeded() {
+        guard !hasSetupScene else { return }
+        setup()
+    }
+
     func setup() {
+        // Ensure scene has valid size before setup
+        guard scene.size.width > 200, scene.size.height > 200 else {
+            print("⚠️ Scene size too small, deferring setup: \(scene.size)")
+            return
+        }
+
+        // Check if it's actually our turn
+        let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
+            matchID: match.matchID,
+            roundNumber: match.currentRoundNumber
+        )
+        if !match.isLocalPlayerTurn || locallySubmitted {
+            print("⚠️ Not our turn - isLocalPlayerTurn: \(match.isLocalPlayerTurn), locallySubmitted: \(locallySubmitted)")
+            DispatchQueue.main.async {
+                self.waitingForOpponent = true
+                self.roundResult = AttackRoundResult(
+                    yourScore: 0,
+                    opponentScore: 0,
+                    opponentName: self.opponentName,
+                    youWonRound: false,
+                    isTie: false,
+                    letterGained: nil,
+                    youGotLetter: false,
+                    isMatchOver: false,
+                    youWonMatch: false,
+                    isWaitingForOpponent: true
+                )
+                self.showRoundResult = true
+            }
+            return
+        }
+
+        hasSetupScene = true
+        print("✅ Scene setup with size: \(scene.size)")
+
         // Configure scene for current round
-        guard let currentRound = match.currentRound else { return }
+        var roundToUse: AttackRound
+
+        if let currentRound = match.currentRound {
+            roundToUse = currentRound
+        } else {
+            print("⚠️ No current round found - creating one")
+            // Create a round if missing
+            let newRound = AttackRound(
+                roundNumber: 1,
+                seed: SeededRandom.generateSeed(),
+                attempts: [],
+                scoreToBeat: nil
+            )
+            match.rounds.append(newRound)
+            match.currentRoundNumber = 1
+            roundToUse = newRound
+        }
+
+        setupWithRound(roundToUse)
+    }
+
+    private func setupWithRound(_ currentRound: AttackRound) {
+        // Cache the score to beat at setup time - this won't change during gameplay
+        cachedScoreToBeat = currentRound.scoreToBeat
+        print("📊 Setup round \(currentRound.roundNumber) - scoreToBeat: \(cachedScoreToBeat?.description ?? "nil")")
 
         // Get opponent's ghost data if available
-        let opponentAttempt = currentRound.attempts.first { $0.playerID != GKLocalPlayer.local.gamePlayerID }
+        let localPlayerID = GKLocalPlayer.local.gamePlayerID
+        let opponentAttempt = currentRound.attempts.first { $0.playerID != localPlayerID }
         let opponentGhost = opponentAttempt?.ghostData
+
+        // Debug: Log ghost data status
+        print("👻 Round \(currentRound.roundNumber) attempts: \(currentRound.attempts.count)")
+        for (i, attempt) in currentRound.attempts.enumerated() {
+            let isLocal = attempt.playerID == localPlayerID
+            let hasGhost = attempt.ghostData != nil
+            let snapshotCount = attempt.ghostData?.snapshots.count ?? 0
+            print("   [\(i)] player=\(isLocal ? "local" : "opponent"), score=\(attempt.score), hasGhost=\(hasGhost), snapshots=\(snapshotCount)")
+        }
+        print("👻 Using opponent ghost: \(opponentGhost != nil)")
 
         scene.setupForChallenge(
             seed: currentRound.seed,
@@ -338,6 +513,9 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
         )
 
         scene.startGame()
+
+        // Ensure scene is not paused after setup
+        scene.isPaused = false
     }
 
     func quitMatch() {
@@ -346,18 +524,12 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
 
     func handleRoundResultDismiss() {
         showRoundResult = false
-
-        if !matchEnded {
-            // Reload match state and continue
-            AttackMatchManager.shared.loadMatch(id: match.matchID) { [weak self] updatedMatch in
-                if let updatedMatch = updatedMatch {
-                    DispatchQueue.main.async {
-                        self?.match = updatedMatch
-                        self?.setup()
-                    }
-                }
-            }
-        }
+        showMatchWinCelebration = false
+        showMatchLossCelebration = false
+        // After completing a turn, always dismiss to menu
+        // - First player: waits for opponent to play
+        // - Second player: turn passes to opponent (loser goes first next round) or match ends
+        // The match list will refresh when it's the player's turn again
     }
 
     // MARK: - SceneDelegate
@@ -389,19 +561,32 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
     // MARK: - AttackSceneDelegate
 
     func attackRoundComplete(score: Int, ghostData: GhostReplayData) {
+        // Prevent double submission
+        guard !hasSubmittedThisRound else {
+            print("⚠️ attackRoundComplete called twice - ignoring")
+            return
+        }
+        hasSubmittedThisRound = true
+
+        print("🎯 attackRoundComplete: score=\(score), cachedScoreToBeat=\(cachedScoreToBeat?.description ?? "nil")")
+
         // Submit the attempt
         AttackMatchManager.shared.submitRoundAttempt(score: score, ghostData: ghostData)
 
-        // Determine round result
-        let opponentScore = scoreToBeat ?? 0
+        // Determine round result using cached score (set at setup time)
+        let opponentScore = cachedScoreToBeat ?? 0
         let youWon = score > opponentScore
-        let isTie = score == opponentScore
+        let isTie = score == opponentScore && cachedScoreToBeat != nil
+
+        // Are we the first player this round? (no score to beat was set)
+        let isFirstPlayer = cachedScoreToBeat == nil
+        print("🎯 isFirstPlayer=\(isFirstPlayer), youWon=\(youWon), isTie=\(isTie)")
 
         // Determine letter assignment
         let letterGained: String?
         let youGotLetter: Bool
-        if scoreToBeat != nil {
-            // We're the second player
+        if !isFirstPlayer {
+            // We're the second player - round is complete
             if score < opponentScore {
                 letterGained = AttackLetter.sequence[myLetterCount].displayCharacter
                 youGotLetter = true
@@ -413,13 +598,13 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
                 youGotLetter = false
             }
         } else {
-            // We're the first player - no letter assigned yet
+            // We're the first player - no letter assigned yet, waiting for opponent
             letterGained = nil
             youGotLetter = false
         }
 
-        // Check if match ended
-        let matchOver = (myLetterCount >= 5 && youGotLetter) || (opponentLetterCount >= 5 && !youGotLetter && letterGained != nil)
+        // Check if match ended (only possible if we're second player)
+        let matchOver = !isFirstPlayer && ((myLetterCount >= 5 && youGotLetter) || (opponentLetterCount >= 5 && !youGotLetter && letterGained != nil))
         let youWonMatch = !youGotLetter && matchOver
 
         let result = AttackRoundResult(
@@ -431,16 +616,416 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
             letterGained: letterGained,
             youGotLetter: youGotLetter,
             isMatchOver: matchOver,
-            youWonMatch: youWonMatch
+            youWonMatch: youWonMatch,
+            isWaitingForOpponent: isFirstPlayer
         )
 
         DispatchQueue.main.async {
             self.roundResult = result
             self.matchEnded = matchOver
+            self.waitingForOpponent = isFirstPlayer
 
-            withAnimation(.easeIn(duration: 0.3)) {
-                self.showRoundResult = true
+            // For match end, show SpriteKit celebration with appropriate animation
+            // - Match win: fireworks + "YOU WIN!" in green
+            // - Match loss: bird dying + "YOU LOSE" in red
+            // For non-match-ending results, show the regular SwiftUI modal
+            if matchOver {
+                if youWonMatch {
+                    withAnimation(.easeIn(duration: 0.3)) {
+                        self.showMatchWinCelebration = true
+                    }
+                } else {
+                    withAnimation(.easeIn(duration: 0.3)) {
+                        self.showMatchLossCelebration = true
+                    }
+                }
+            } else {
+                withAnimation(.easeIn(duration: 0.3)) {
+                    self.showRoundResult = true
+                }
             }
         }
+    }
+}
+
+// MARK: - In-Game Match Win View (SpriteKit-based so fireworks appear in front)
+
+struct InGameMatchWinView: View {
+    let result: AttackRoundResult
+    let onContinue: () -> Void
+
+    @State private var showButton = false
+    private var scale: CGFloat { DeviceScale.factor }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                // SpriteKit scene with fireworks and text (fireworks in front)
+                SpriteView(scene: createWinScene(size: geometry.size))
+                    .ignoresSafeArea()
+
+                // Continue button at bottom (SwiftUI)
+                VStack {
+                    Spacer()
+
+                    Button(action: onContinue) {
+                        Text("Continue")
+                            .font(.system(size: 17 * scale, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                            .frame(width: 200 * scale)
+                            .padding(.vertical, 14 * scale)
+                            .background(Color.blue)
+                            .cornerRadius(12 * scale)
+                    }
+                    .opacity(showButton ? 1.0 : 0)
+                    .padding(.bottom, 50 * scale)
+                }
+            }
+        }
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.3).delay(0.8)) {
+                showButton = true
+            }
+        }
+    }
+
+    private func createWinScene(size: CGSize) -> SKScene {
+        let scene = InGameWinCelebrationScene(size: size, result: result)
+        scene.scaleMode = .aspectFill
+        return scene
+    }
+}
+
+/// SpriteKit scene for in-game match win celebration
+class InGameWinCelebrationScene: SKScene {
+    private let result: AttackRoundResult
+
+    init(size: CGSize, result: AttackRoundResult) {
+        self.result = result
+        super.init(size: size)
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func didMove(to view: SKView) {
+        super.didMove(to: view)
+
+        // Dark background
+        backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.15, alpha: 1.0)
+
+        // Add text labels (low zPosition so fireworks appear in front)
+        setupLabels()
+
+        // Add fireworks (high zPosition)
+        FireworksNode.createFireworksCelebration(for: .platinum, in: self)
+    }
+
+    private func setupLabels() {
+        // "MATCH OVER" label
+        let matchOverLabel = SKLabelNode(fontNamed: "AvenirNext-Bold")
+        matchOverLabel.text = "MATCH OVER"
+        matchOverLabel.fontSize = 24
+        matchOverLabel.fontColor = UIColor.white
+        matchOverLabel.position = CGPoint(x: frame.midX, y: frame.midY + 160)
+        matchOverLabel.zPosition = 10
+        matchOverLabel.alpha = 0
+        addChild(matchOverLabel)
+
+        // Scores comparison
+        let scoresLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        scoresLabel.text = "\(result.yourScore) - \(result.opponentScore)"
+        scoresLabel.fontSize = 32
+        scoresLabel.fontColor = UIColor.white
+        scoresLabel.position = CGPoint(x: frame.midX, y: frame.midY + 110)
+        scoresLabel.zPosition = 10
+        scoresLabel.alpha = 0
+        addChild(scoresLabel)
+
+        // "YOU WIN!" label with glow
+        let winGlow = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+        winGlow.text = "YOU WIN!"
+        winGlow.fontSize = 56
+        winGlow.fontColor = UIColor.green.withAlphaComponent(0.5)
+        winGlow.position = CGPoint(x: frame.midX + 2, y: frame.midY + 48)
+        winGlow.zPosition = 9
+        winGlow.alpha = 0
+        addChild(winGlow)
+
+        let winLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+        winLabel.text = "YOU WIN!"
+        winLabel.fontSize = 56
+        winLabel.fontColor = UIColor.green
+        winLabel.position = CGPoint(x: frame.midX, y: frame.midY + 50)
+        winLabel.zPosition = 10
+        winLabel.alpha = 0
+        addChild(winLabel)
+
+        // vs Opponent label
+        let vsLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        vsLabel.text = "vs \(result.opponentName)"
+        vsLabel.fontSize = 20
+        vsLabel.fontColor = UIColor.white.withAlphaComponent(0.8)
+        vsLabel.position = CGPoint(x: frame.midX, y: frame.midY - 10)
+        vsLabel.zPosition = 10
+        vsLabel.alpha = 0
+        addChild(vsLabel)
+
+        // Letter gained info
+        if let letter = result.letterGained {
+            let letterLabel = SKLabelNode(fontNamed: "AvenirNext-Medium")
+            letterLabel.text = "\(result.opponentName) got: \(letter)"
+            letterLabel.fontSize = 18
+            letterLabel.fontColor = UIColor.red
+            letterLabel.position = CGPoint(x: frame.midX, y: frame.midY - 50)
+            letterLabel.zPosition = 10
+            letterLabel.alpha = 0
+            addChild(letterLabel)
+
+            letterLabel.run(SKAction.sequence([
+                SKAction.wait(forDuration: 0.6),
+                SKAction.fadeIn(withDuration: 0.3)
+            ]))
+        }
+
+        // Animate labels in
+        matchOverLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.2),
+            SKAction.fadeIn(withDuration: 0.3)
+        ]))
+
+        scoresLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.3),
+            SKAction.fadeIn(withDuration: 0.3)
+        ]))
+
+        winGlow.setScale(0.5)
+        winLabel.setScale(0.5)
+
+        let scaleUp = SKAction.scale(to: 1.0, duration: 0.4)
+        scaleUp.timingMode = .easeOut
+
+        winGlow.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.4),
+            SKAction.group([SKAction.fadeIn(withDuration: 0.3), scaleUp])
+        ]))
+
+        winLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.4),
+            SKAction.group([SKAction.fadeIn(withDuration: 0.3), scaleUp.copy() as! SKAction])
+        ]))
+
+        vsLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.5),
+            SKAction.fadeIn(withDuration: 0.3)
+        ]))
+    }
+}
+
+// MARK: - In-Game Match Loss View (SpriteKit-based for bird falling animation)
+
+struct InGameMatchLossView: View {
+    let result: AttackRoundResult
+    let onContinue: () -> Void
+
+    @State private var showButton = false
+    private var scale: CGFloat { DeviceScale.factor }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                // SpriteKit scene with bird falling and text
+                SpriteView(scene: createLossScene(size: geometry.size))
+                    .ignoresSafeArea()
+
+                // Continue button at bottom (SwiftUI)
+                VStack {
+                    Spacer()
+
+                    Button(action: onContinue) {
+                        Text("Continue")
+                            .font(.system(size: 17 * scale, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                            .frame(width: 200 * scale)
+                            .padding(.vertical, 14 * scale)
+                            .background(Color.blue)
+                            .cornerRadius(12 * scale)
+                    }
+                    .opacity(showButton ? 1.0 : 0)
+                    .padding(.bottom, 50 * scale)
+                }
+            }
+        }
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.3).delay(1.5)) {
+                showButton = true
+            }
+        }
+    }
+
+    private func createLossScene(size: CGSize) -> SKScene {
+        let scene = InGameLossCelebrationScene(size: size, result: result)
+        scene.scaleMode = .aspectFill
+        return scene
+    }
+}
+
+/// SpriteKit scene for in-game match loss with bird falling animation
+class InGameLossCelebrationScene: SKScene {
+    private let result: AttackRoundResult
+    private var bird: SKSpriteNode?
+
+    init(size: CGSize, result: AttackRoundResult) {
+        self.result = result
+        super.init(size: size)
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func didMove(to view: SKView) {
+        super.didMove(to: view)
+
+        // Dark background with slight red tint
+        backgroundColor = UIColor(red: 0.15, green: 0.05, blue: 0.05, alpha: 1.0)
+
+        // Add bird that will fall
+        setupBird()
+
+        // Play the death sound
+        run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
+
+        // Add text labels after a delay
+        run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.8),
+            SKAction.run { [weak self] in
+                self?.setupLabels()
+            }
+        ]))
+    }
+
+    private func setupBird() {
+        // Create bird sprite
+        let birdTexture = SKTexture(imageNamed: "bird1")
+        bird = SKSpriteNode(texture: birdTexture)
+
+        guard let bird = bird else { return }
+
+        // Position bird in upper center
+        bird.position = CGPoint(x: frame.midX, y: frame.midY + 100)
+        bird.zPosition = 100
+        bird.setScale(1.5)
+
+        addChild(bird)
+
+        // Create physics for falling
+        bird.physicsBody = SKPhysicsBody(circleOfRadius: bird.size.width / 2)
+        bird.physicsBody?.affectedByGravity = true
+        bird.physicsBody?.allowsRotation = true
+
+        // Apply initial rotation for dramatic effect
+        bird.physicsBody?.angularVelocity = 5.0
+
+        // Set gravity
+        physicsWorld.gravity = CGVector(dx: 0, dy: -9.8)
+    }
+
+    private func setupLabels() {
+        // "MATCH OVER" label
+        let matchOverLabel = SKLabelNode(fontNamed: "AvenirNext-Bold")
+        matchOverLabel.text = "MATCH OVER"
+        matchOverLabel.fontSize = 24
+        matchOverLabel.fontColor = UIColor.white
+        matchOverLabel.position = CGPoint(x: frame.midX, y: frame.midY + 160)
+        matchOverLabel.zPosition = 10
+        matchOverLabel.alpha = 0
+        addChild(matchOverLabel)
+
+        // Scores comparison
+        let scoresLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        scoresLabel.text = "\(result.yourScore) - \(result.opponentScore)"
+        scoresLabel.fontSize = 32
+        scoresLabel.fontColor = UIColor.white
+        scoresLabel.position = CGPoint(x: frame.midX, y: frame.midY + 110)
+        scoresLabel.zPosition = 10
+        scoresLabel.alpha = 0
+        addChild(scoresLabel)
+
+        // "YOU LOSE" label with glow (red)
+        let loseGlow = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+        loseGlow.text = "YOU LOSE"
+        loseGlow.fontSize = 56
+        loseGlow.fontColor = UIColor.red.withAlphaComponent(0.5)
+        loseGlow.position = CGPoint(x: frame.midX + 2, y: frame.midY + 48)
+        loseGlow.zPosition = 9
+        loseGlow.alpha = 0
+        addChild(loseGlow)
+
+        let loseLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+        loseLabel.text = "YOU LOSE"
+        loseLabel.fontSize = 56
+        loseLabel.fontColor = UIColor.red
+        loseLabel.position = CGPoint(x: frame.midX, y: frame.midY + 50)
+        loseLabel.zPosition = 10
+        loseLabel.alpha = 0
+        addChild(loseLabel)
+
+        // vs Opponent label
+        let vsLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        vsLabel.text = "vs \(result.opponentName)"
+        vsLabel.fontSize = 20
+        vsLabel.fontColor = UIColor.white.withAlphaComponent(0.8)
+        vsLabel.position = CGPoint(x: frame.midX, y: frame.midY - 10)
+        vsLabel.zPosition = 10
+        vsLabel.alpha = 0
+        addChild(vsLabel)
+
+        // Letter gained info (you got the final letter)
+        if let letter = result.letterGained, result.youGotLetter {
+            let letterLabel = SKLabelNode(fontNamed: "AvenirNext-Medium")
+            letterLabel.text = "You got: \(letter) - ATTACK complete!"
+            letterLabel.fontSize = 18
+            letterLabel.fontColor = UIColor.red
+            letterLabel.position = CGPoint(x: frame.midX, y: frame.midY - 50)
+            letterLabel.zPosition = 10
+            letterLabel.alpha = 0
+            addChild(letterLabel)
+
+            letterLabel.run(SKAction.sequence([
+                SKAction.wait(forDuration: 0.4),
+                SKAction.fadeIn(withDuration: 0.3)
+            ]))
+        }
+
+        // Animate labels in
+        matchOverLabel.run(SKAction.fadeIn(withDuration: 0.3))
+
+        scoresLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.1),
+            SKAction.fadeIn(withDuration: 0.3)
+        ]))
+
+        loseGlow.setScale(0.5)
+        loseLabel.setScale(0.5)
+
+        let scaleUp = SKAction.scale(to: 1.0, duration: 0.4)
+        scaleUp.timingMode = .easeOut
+
+        loseGlow.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.2),
+            SKAction.group([SKAction.fadeIn(withDuration: 0.3), scaleUp])
+        ]))
+
+        loseLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.2),
+            SKAction.group([SKAction.fadeIn(withDuration: 0.3), scaleUp.copy() as! SKAction])
+        ]))
+
+        vsLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.3),
+            SKAction.fadeIn(withDuration: 0.3)
+        ]))
     }
 }

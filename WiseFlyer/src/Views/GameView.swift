@@ -26,32 +26,39 @@ struct GameView: View {
                     }
                     .onChange(of: geometry.size) { _, newSize in
                         viewModel.updateSceneSize(newSize)
+                        viewModel.setupIfNeeded()
                     }
 
                 // Attack Mode Button (top right corner)
-                VStack {
-                    HStack {
-                        Spacer()
-                        Button(action: { showAttackMenu = true }) {
-                            Text("ATTACK")
-                                .font(.system(size: 12, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(
-                                    LinearGradient(
-                                        colors: [.orange, .red],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
+                // Only show on welcome screen (showGetReady) or game over screen
+                if viewModel.showGetReady || viewModel.showGameOver {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button(action: { showAttackMenu = true }) {
+                                Text("ATTACK")
+                                    .font(.system(size: 12, weight: .black, design: .rounded))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        LinearGradient(
+                                            colors: [.orange, .red],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
                                     )
-                                )
-                                .cornerRadius(8)
-                                .shadow(color: .orange.opacity(0.5), radius: 4)
+                                    .cornerRadius(8)
+                                    .shadow(color: .orange.opacity(0.5), radius: 4)
+                            }
+                            .padding(.trailing, 16)
+                            .padding(.top, 50)
                         }
-                        .padding(.trailing, 16)
-                        .padding(.top, 50)
+                        Spacer()
                     }
-                    Spacer()
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.3), value: viewModel.showGetReady)
+                    .animation(.easeInOut(duration: 0.3), value: viewModel.showGameOver)
                 }
 
                 // Get Ready overlay
@@ -89,15 +96,19 @@ struct GameView: View {
     }
 
     private func handleDeepLink(_ url: URL) {
-        // Handle wiseflyer://attack?matchID=xxx
+        // Handle wiseflyer://attack or wiseflyer://attack?matchID=xxx
         guard url.scheme == "wiseflyer",
-              url.host == "attack",
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let matchID = components.queryItems?.first(where: { $0.name == "matchID" })?.value else {
+              url.host == "attack" else {
             return
         }
 
-        deepLinkMatchID = matchID
+        // Check for optional matchID (for future direct match linking)
+        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let matchID = components.queryItems?.first(where: { $0.name == "matchID" })?.value {
+            deepLinkMatchID = matchID
+        }
+
+        // Open Attack menu - GameCenter handles matchmaking
         showAttackMenu = true
     }
 }
@@ -243,6 +254,9 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     }
 
     func updateSceneSize(_ size: CGSize) {
+        // Guard against invalid sizes
+        guard size.width > 0, size.height > 0 else { return }
+
         // Update scene size when geometry changes (e.g., rotation)
         let oldSize = scene.size
         scene.size = size
@@ -266,7 +280,25 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         }
     }
 
+    private var hasSetupScene = false
+
+    /// Called on size changes to retry setup if it failed before
+    func setupIfNeeded() {
+        guard !hasSetupScene else { return }
+        setup()
+    }
+
     func setup() {
+        // Ensure scene has valid size before full setup
+        guard scene.size.width > 200, scene.size.height > 200 else {
+            print("⚠️ GameView scene size too small, deferring setup: \(scene.size)")
+            return
+        }
+
+        // Prevent duplicate setup
+        guard !hasSetupScene else { return }
+        hasSetupScene = true
+
         GameCenter().authenticateLocalPlayer()
 
         do {

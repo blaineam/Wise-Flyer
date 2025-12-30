@@ -11,12 +11,15 @@ import SpriteKit
 
 /// A ghost owl sprite that replays recorded flight data.
 /// Displays as a translucent, slightly tinted version of the normal owl.
+/// Uses playable area normalization for cross-device compatibility.
 class GhostOwlNode: SKSpriteNode {
 
     // MARK: - Properties
 
     private let replayData: GhostReplayData
     private let sceneHeight: CGFloat
+    private let floorHeight: CGFloat
+    private let playableHeight: CGFloat
     private var currentSnapshotIndex: Int = 0
     private var startTime: TimeInterval = 0
     private var isPlaying: Bool = false
@@ -28,10 +31,13 @@ class GhostOwlNode: SKSpriteNode {
     /// - Parameters:
     ///   - replayData: The recorded flight path to replay
     ///   - sceneHeight: Height of the scene for Y position denormalization
+    ///   - floorHeight: Height of the floor for playable area calculation
     ///   - deviceScale: Scale factor for device (1.0 for iPhone, 2.0 for iPad, 3.0 for Mac)
-    init(replayData: GhostReplayData, sceneHeight: CGFloat, deviceScale: CGFloat = 1.0) {
+    init(replayData: GhostReplayData, sceneHeight: CGFloat, floorHeight: CGFloat, deviceScale: CGFloat = 1.0) {
         self.replayData = replayData
         self.sceneHeight = sceneHeight
+        self.floorHeight = floorHeight
+        self.playableHeight = sceneHeight - floorHeight
 
         let texture = SKTexture(imageNamed: "bird_1")
         super.init(texture: texture, color: .clear, size: texture.size())
@@ -47,10 +53,10 @@ class GhostOwlNode: SKSpriteNode {
     // MARK: - Setup
 
     private func setupAppearance(deviceScale: CGFloat) {
-        // Make translucent with cyan tint for ghost effect
-        self.alpha = 0.4
-        self.colorBlendFactor = 0.3
-        self.color = .cyan
+        // Make very translucent with subtle white tint for ghostly effect
+        self.alpha = 0.2
+        self.colorBlendFactor = 0.5
+        self.color = .white
 
         // No physics - ghost doesn't collide
         self.physicsBody = nil
@@ -88,7 +94,7 @@ class GhostOwlNode: SKSpriteNode {
         self.currentSnapshotIndex = 0
         self.isPlaying = true
         self.hasFinished = false
-        self.alpha = 0.4  // Ensure visible
+        self.alpha = 0.2  // Subtle ghost visibility
     }
 
     /// Stop the replay
@@ -102,7 +108,7 @@ class GhostOwlNode: SKSpriteNode {
         startTime = 0
         isPlaying = false
         hasFinished = false
-        alpha = 0.4
+        alpha = 0.2
     }
 
     // MARK: - Update
@@ -144,14 +150,15 @@ class GhostOwlNode: SKSpriteNode {
         let snapshot = replayData.snapshots[currentSnapshotIndex]
 
         // Convert stored Y position back to scene coordinates
-        let normalizedY = CGFloat(snapshot.yPosition) / CGFloat(Int16.max)
-        var actualY = normalizedY * sceneHeight
+        // The stored value is normalized relative to playable area (0 = floor, 1 = top)
+        let normalizedRatio = CGFloat(snapshot.yPosition) / CGFloat(Int16.max)
+        var actualY = floorHeight + (normalizedRatio * playableHeight)
 
         // Interpolate to next snapshot for smooth movement
         if currentSnapshotIndex < replayData.snapshots.count - 1 {
             let nextSnapshot = replayData.snapshots[currentSnapshotIndex + 1]
-            let nextNormalizedY = CGFloat(nextSnapshot.yPosition) / CGFloat(Int16.max)
-            let nextActualY = nextNormalizedY * sceneHeight
+            let nextNormalizedRatio = CGFloat(nextSnapshot.yPosition) / CGFloat(Int16.max)
+            let nextActualY = floorHeight + (nextNormalizedRatio * playableHeight)
 
             let timeDiff = nextSnapshot.timestampMs - snapshot.timestampMs
             if timeDiff > 0 {
@@ -187,10 +194,10 @@ class GhostOwlNode: SKSpriteNode {
     }
 
     private func pulseForTap() {
-        // Brief alpha pulse to show tap occurred
+        // Brief subtle alpha pulse to show tap occurred
         let pulse = SKAction.sequence([
-            SKAction.fadeAlpha(to: 0.6, duration: 0.05),
-            SKAction.fadeAlpha(to: 0.4, duration: 0.1)
+            SKAction.fadeAlpha(to: 0.35, duration: 0.05),
+            SKAction.fadeAlpha(to: 0.2, duration: 0.1)
         ])
         run(pulse, withKey: "tapPulse")
     }
