@@ -141,14 +141,17 @@ struct AttackMenuView: View {
                         }
                         .padding(.top, 30 * scale)
 
-                        // Cleanup button for stuck matches
-                        Button(action: { viewModel.showCleanupConfirmation = true }) {
-                            Text("Clean Up Stuck Matches")
-                                .font(.system(size: 12 * scale))
-                                .foregroundColor(.red.opacity(0.6))
-                        }
-                        .padding(.top, 20 * scale)
-                        .padding(.bottom, 20 * scale)
+                        // Developer cleanup button - hidden in production
+                        // Uncomment for debugging stuck matches:
+                        // Button(action: { viewModel.showCleanupConfirmation = true }) {
+                        //     Text("Clean Up Stuck Matches")
+                        //         .font(.system(size: 12 * scale))
+                        //         .foregroundColor(.red.opacity(0.6))
+                        // }
+                        // .padding(.top, 20 * scale)
+
+                        Spacer()
+                            .frame(height: 40 * scale)
                     }
                 }
             }
@@ -177,8 +180,7 @@ struct AttackMenuView: View {
         }
         .fullScreenCover(item: $viewModel.activeMatch) { match in
             AttackGameView(match: match, onDismiss: {
-                viewModel.activeMatch = nil
-                viewModel.loadPendingMatches()
+                viewModel.handleGameDismiss(matchID: match.matchID)
             })
         }
         .fullScreenCover(item: $viewModel.matchEndNotification) { notification in
@@ -407,6 +409,47 @@ class AttackMenuViewModel: ObservableObject {
         }
     }
 
+    /// Handle dismiss from game view - check if it's immediately our turn again
+    func handleGameDismiss(matchID: String) {
+        // Clear current match first
+        activeMatch = nil
+
+        // Load fresh match data to check if it's our turn again
+        AttackMatchManager.shared.loadActiveMatches { [weak self] matches in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+
+                // Refresh the match lists
+                let activeMatches = matches.filter { $0.status == .active }
+                self.pendingMatches = activeMatches.filter { match in
+                    let serverSaysOurTurn = match.isLocalPlayerTurn
+                    let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
+                        matchID: match.matchID,
+                        roundNumber: match.currentRoundNumber
+                    )
+                    return serverSaysOurTurn && !locallySubmitted
+                }
+                self.waitingMatches = activeMatches.filter { match in
+                    let serverSaysOurTurn = match.isLocalPlayerTurn
+                    let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
+                        matchID: match.matchID,
+                        roundNumber: match.currentRoundNumber
+                    )
+                    return !serverSaysOurTurn || locallySubmitted
+                }
+
+                // Check if the same match is now pending (it's our turn again)
+                if let sameMatch = self.pendingMatches.first(where: { $0.matchID == matchID }) {
+                    // It's immediately our turn again! Auto-open after a brief delay
+                    print("🔄 Turn switched - auto-opening match for next round")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        self.openMatch(sameMatch)
+                    }
+                }
+            }
+        }
+    }
+
     func confirmQuitMatch(_ match: AttackMatch) {
         matchToQuit = match
         showQuitConfirmation = true
@@ -462,6 +505,9 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
                     print("💀 Local player LOST! Showing notification")
                     return
                 }
+                // Match completed but we're neither winner nor loser (shouldn't happen)
+                // Just refresh the list, don't show any message
+                return
             }
 
             // Check local submission tracking (in case server save failed)
@@ -473,10 +519,8 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
             // Only open if it's actually our turn AND we haven't submitted locally
             if match.isLocalPlayerTurn && !hasLocallySubmitted {
                 self.activeMatch = match
-            } else {
-                // Already submitted for this round - show message
-                self.errorMessage = "Waiting for opponent to play..."
             }
+            // Don't show error message - the match list already shows waiting state
         }
     }
 

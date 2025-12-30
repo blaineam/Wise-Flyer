@@ -727,8 +727,8 @@ class InGameWinCelebrationScene: SKScene {
     }
 
     private func setupBird() {
-        // Create bird sprite
-        let birdTexture = SKTexture(imageNamed: "bird1")
+        // Create bird sprite using same frames as rest of app
+        let birdTexture = SKTexture(imageNamed: "bird_1")
         bird = SKSpriteNode(texture: birdTexture)
 
         guard let bird = bird else { return }
@@ -739,10 +739,11 @@ class InGameWinCelebrationScene: SKScene {
         bird.setScale(1.5)
         addChild(bird)
 
-        // Create flapping animation
-        let frame1 = SKTexture(imageNamed: "bird1")
-        let frame2 = SKTexture(imageNamed: "bird2")
-        let flapAnimation = SKAction.animate(with: [frame1, frame2], timePerFrame: 0.15)
+        // Create flapping animation with all 3 frames like BirdNode
+        let frame1 = SKTexture(imageNamed: "bird_1")
+        let frame2 = SKTexture(imageNamed: "bird_2")
+        let frame3 = SKTexture(imageNamed: "bird_3")
+        let flapAnimation = SKAction.animate(with: [frame1, frame2, frame3, frame2], timePerFrame: 0.1)
         let flapForever = SKAction.repeatForever(flapAnimation)
         bird.run(flapForever, withKey: "flap")
 
@@ -948,8 +949,8 @@ class InGameLossCelebrationScene: SKScene {
     }
 
     private func setupBird() {
-        // Create bird sprite
-        let birdTexture = SKTexture(imageNamed: "bird1")
+        // Create bird sprite using same frames as rest of app
+        let birdTexture = SKTexture(imageNamed: "bird_1")
         bird = SKSpriteNode(texture: birdTexture)
 
         guard let bird = bird else { return }
@@ -972,14 +973,17 @@ class InGameLossCelebrationScene: SKScene {
         // Set gravity
         physicsWorld.gravity = CGVector(dx: 0, dy: -9.8)
 
-        // Add invisible floor so bird doesn't fall below continue button area
-        // Continue button is at bottom + 50 * scale, so stop bird above that
-        let floorY: CGFloat = 120 // Stop well above the button
+        // Add invisible floor so bird lands just above the continue button
+        // Continue button is at bottom + 50 * scale with 14 * scale padding = ~64pt from bottom
+        // Bird should "land" visually on top of the button area
+        // Account for bird's height (sprite is ~34pt tall at 1.5x scale = ~51pt)
+        // Floor at ~140pt puts bird center there, so bird bottom at ~115pt, nicely above button top at ~100pt
+        let floorY: CGFloat = 145
         let floorNode = SKNode()
         floorNode.position = CGPoint(x: frame.midX, y: floorY)
         floorNode.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: frame.width, height: 10))
         floorNode.physicsBody?.isDynamic = false
-        floorNode.physicsBody?.restitution = 0.3 // Small bounce
+        floorNode.physicsBody?.restitution = 0.2 // Small bounce
         addChild(floorNode)
     }
 
