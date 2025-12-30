@@ -10,7 +10,7 @@ import Foundation
 import SpriteKit
 
 /// Delegate for Attack scene events
-protocol AttackSceneDelegate: SceneDelegate {
+protocol AttackSceneDelegate: AnyObject, SceneDelegate {
     /// Called when the player completes their attempt (dies)
     func attackRoundComplete(score: Int, ghostData: GhostReplayData)
 }
@@ -42,6 +42,41 @@ class AttackScene: Scene {
     /// Track pending tap for ghost recording
     private var pendingTap: Bool = false
 
+    // MARK: - Lifecycle
+
+    override func didMove(to view: SKView) {
+        super.didMove(to: view)
+        // Ensure scene is not paused when it appears
+        self.isPaused = false
+        // Set preferred frame rate for smooth gameplay
+        view.preferredFramesPerSecond = 60
+        view.ignoresSiblingOrder = true
+        print("🎮 AttackScene moved to view, isPaused: \(self.isPaused)")
+    }
+
+    /// Preload textures and audio to avoid lag on first frame
+    static func preloadAssets(completion: @escaping () -> Void) {
+        let textureNames = [
+            "bird_1", "bird_2", "bird_3",
+            "pipe_top", "pipe_bottom",
+            "floor", "back", "get_ready", "taptap"
+        ]
+        let textures = textureNames.map { SKTexture(imageNamed: $0) }
+
+        // Preload textures
+        SKTexture.preload(textures) {
+            // Preload audio by creating (but not running) sound actions
+            _ = SKAction.playSoundFileNamed("flap.mp3", waitForCompletion: false)
+            _ = SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false)
+            completion()
+        }
+    }
+
+    @available(*, deprecated, renamed: "preloadAssets")
+    static func preloadTextures(completion: @escaping () -> Void) {
+        preloadAssets(completion: completion)
+    }
+
     // MARK: - Setup
 
     /// Configure the scene for a challenge round
@@ -50,35 +85,59 @@ class AttackScene: Scene {
     ///   - opponentReplay: Optional ghost replay data from opponent
     ///   - scoreToBeat: Score to beat (nil if going first in round)
     func setupForChallenge(seed: UInt64, opponentReplay: GhostReplayData?, scoreToBeat: Int?) {
+        // Validate scene size before setup
+        guard self.frame.height > 100, self.frame.width > 100 else {
+            print("⚠️ Attack scene frame invalid for setup: \(self.frame.size)")
+            return
+        }
+
         // Set up seeded random for deterministic pipes
         self.seededRandom = SeededRandom(seed: seed)
         self.scoreToBeat = scoreToBeat
 
-        // Set up opponent ghost if we have replay data
+        // Clear any existing ghost from previous round
+        opponentGhost?.removeFromParent()
+        opponentGhost = nil
+
+        // Set up opponent ghost if we have replay data for THIS round
         if let replay = opponentReplay {
+            // Use floor height for proper playable area calculation
+            let floorH = self.floor?.frame.size.height ?? 0
             opponentGhost = GhostOwlNode(
                 replayData: replay,
                 sceneHeight: self.frame.height,
+                floorHeight: floorH,
                 deviceScale: deviceScale
             )
+            print("👻 Ghost configured for replay (floorHeight: \(floorH))")
+        } else {
+            print("👻 No ghost for this round (setting score)")
         }
 
-        print("🎯 Attack scene configured - Seed: \(seed), Score to beat: \(scoreToBeat ?? -1)")
+        print("🎯 Attack scene configured - Seed: \(seed), Score to beat: \(scoreToBeat ?? -1), Frame: \(self.frame.size)")
     }
 
     // MARK: - Game Lifecycle
 
     override func startGame() {
+        // Validate scene has proper size before starting
+        guard self.frame.height > 100, self.frame.width > 100 else {
+            print("⚠️ Attack scene cannot start - invalid frame: \(self.frame.size)")
+            return
+        }
+
         // Reset attack-specific state
         isPlayingGame = false
         gameplayStartTime = 0
         pendingTap = false
 
-        // Reset ghost recorder
-        ghostRecorder = GhostRecorder(sceneHeight: self.frame.height)
-
-        // Call parent to set up the scene
+        // Call parent to set up the scene first (creates floor)
         super.startGame()
+
+        // Reset ghost recorder with floor height for proper normalization
+        let floorH = self.floor?.frame.size.height ?? 0
+        ghostRecorder = GhostRecorder(sceneHeight: self.frame.height, floorHeight: floorH)
+        print("🎬 Ghost recorder initialized (sceneHeight: \(self.frame.height), floorHeight: \(floorH))")
 
         // Add opponent ghost to scene if available
         if let ghost = opponentGhost {
@@ -112,7 +171,7 @@ class AttackScene: Scene {
         guard !birdDeath else { return }
 
         // Detect when gameplay starts (bird gets physics body)
-        if !isPlayingGame, let birdPhysics = bird?.physicsBody {
+        if !isPlayingGame, bird?.physicsBody != nil {
             isPlayingGame = true
             gameplayStartTime = currentTime
             ghostRecorder?.start(at: currentTime)
@@ -133,12 +192,20 @@ class AttackScene: Scene {
     // MARK: - Collision Handling
 
     override func didBegin(_ contact: SKPhysicsContact) {
-        // Capture ghost data before parent handles death
+        // Handle death in Attack mode WITHOUT fireworks (fireworks only at match end)
         if !birdDeath {
             let ghostData = ghostRecorder?.finalize(score: score, deathTime: CACurrentMediaTime())
 
-            // Call parent to handle death (sets birdDeath = true, plays sounds, etc.)
-            super.didBegin(contact)
+            // Handle death ourselves to avoid fireworks from parent class
+            birdDeath = true
+            run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
+            print("🎮 Attack: Bird died with score: \(score)")
+
+            // Don't register score or show fireworks - Attack mode handles scoring differently
+            // Fireworks will be shown at match end by the result view
+
+            // Notify scene delegate (for UI updates)
+            sceneDelegate?.eventBirdDeath()
 
             // Notify attack delegate with results
             if let data = ghostData {
@@ -146,6 +213,15 @@ class AttackScene: Scene {
                 attackDelegate?.attackRoundComplete(score: score, ghostData: data)
             }
         }
+    }
+
+    // MARK: - Celebrations
+
+    /// Trigger fireworks celebration for match win
+    /// Only shows fireworks for winners - losers don't get fireworks
+    func celebrateMatchWin() {
+        FireworksNode.createFireworksCelebration(for: .platinum, in: self)
+        print("🎆 Attack match WIN celebration!")
     }
 
     // MARK: - UI Helpers

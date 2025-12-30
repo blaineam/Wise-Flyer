@@ -19,6 +19,7 @@ struct AttackLettersView: View {
     let isLocalPlayer: Bool
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
+    private var scale: CGFloat { DeviceScale.factor }
 
     init(letterCount: Int, label: String? = nil, isLocalPlayer: Bool = false) {
         self.letterCount = letterCount
@@ -27,19 +28,19 @@ struct AttackLettersView: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 4 * scale) {
             if let label = label {
                 Text(label)
-                    .font(.caption2.bold())
+                    .font(.system(size: 10 * scale, weight: .bold))
                     .foregroundColor(.white.opacity(0.8))
             }
 
-            HStack(spacing: 3) {
+            HStack(spacing: 3 * scale) {
                 ForEach(0..<6, id: \.self) { index in
                     Text(attackLetters[index])
-                        .font(.system(size: 16, weight: .black, design: .rounded))
+                        .font(.system(size: 16 * scale, weight: .black, design: .rounded))
                         .foregroundColor(letterColor(at: index))
-                        .shadow(color: index < letterCount ? .red.opacity(0.5) : .clear, radius: 2)
+                        .shadow(color: index < letterCount ? .red.opacity(0.5) : .clear, radius: 2 * scale)
                 }
             }
         }
@@ -59,12 +60,13 @@ struct AttackLettersInline: View {
     let letterCount: Int
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
+    private var scale: CGFloat { DeviceScale.factor }
 
     var body: some View {
-        HStack(spacing: 1) {
+        HStack(spacing: 1 * scale) {
             ForEach(0..<6, id: \.self) { index in
                 Text(attackLetters[index])
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12 * scale, weight: .bold, design: .monospaced))
                     .foregroundColor(index < letterCount ? .red : .gray.opacity(0.3))
             }
         }

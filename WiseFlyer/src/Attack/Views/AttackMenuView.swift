@@ -7,11 +7,18 @@
 //
 
 import SwiftUI
+import SpriteKit
 import GameKit
 
 struct AttackMenuView: View {
     @StateObject private var viewModel = AttackMenuViewModel()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var scale: CGFloat { DeviceScale.factor }
+
+    // Timer for auto-refresh
+    let refreshTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     var body: some View {
         NavigationView {
@@ -20,89 +27,129 @@ struct AttackMenuView: View {
                 Color(red: 0.1, green: 0.1, blue: 0.15)
                     .ignoresSafeArea()
 
-                VStack(spacing: 24) {
-                    // Logo
-                    VStack(spacing: 8) {
-                        Text("WISE FLYER")
-                            .font(.system(size: 24, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.7))
+                ScrollView {
+                    VStack(spacing: 24 * scale) {
+                        // Logo
+                        VStack(spacing: 8 * scale) {
+                            Text("WISE FLYER")
+                                .font(.system(size: 24 * scale, weight: .bold, design: .rounded))
+                                .foregroundColor(.white.opacity(0.7))
 
-                        Text("ATTACK")
-                            .font(.system(size: 48, weight: .black, design: .rounded))
-                            .foregroundColor(.orange)
-                            .shadow(color: .orange.opacity(0.5), radius: 10)
-                    }
-                    .padding(.top, 20)
-
-                    // Description
-                    Text("Challenge friends to a SKATE-style battle!")
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.6))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
-
-                    // Find Match Button
-                    Button(action: { viewModel.findMatch() }) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "person.2.fill")
-                                .font(.title2)
-                            Text("Find Match")
-                                .font(.headline)
-                        }
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            LinearGradient(
-                                colors: [.blue, .blue.opacity(0.7)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .cornerRadius(12)
-                    }
-                    .padding(.horizontal, 40)
-                    .disabled(!viewModel.isGameCenterReady)
-                    .opacity(viewModel.isGameCenterReady ? 1 : 0.5)
-
-                    // Game Center status
-                    if !viewModel.isGameCenterReady {
-                        Text("Sign in to Game Center to play")
-                            .font(.caption)
-                            .foregroundColor(.yellow)
-                    }
-
-                    // Pending Matches Section
-                    if !viewModel.pendingMatches.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("YOUR TURN")
-                                .font(.caption.bold())
+                            Text("ATTACK")
+                                .font(.system(size: 48 * scale, weight: .black, design: .rounded))
                                 .foregroundColor(.orange)
-                                .padding(.horizontal)
+                                .shadow(color: .orange.opacity(0.5), radius: 10 * scale)
+                        }
+                        .padding(.top, 20 * scale)
 
-                            ForEach(viewModel.pendingMatches) { match in
-                                PendingMatchRow(match: match) {
-                                    viewModel.openMatch(match)
+                        // Description
+                        Text("Challenge friends to a SKATE-style battle!")
+                            .font(.system(size: 15 * scale))
+                            .foregroundColor(.white.opacity(0.6))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+
+                        // Find Match Button
+                        Button(action: { viewModel.findMatch() }) {
+                            HStack(spacing: 12 * scale) {
+                                Image(systemName: "person.2.fill")
+                                    .font(.system(size: 22 * scale))
+                                Text("Find Match")
+                                    .font(.system(size: 17 * scale, weight: .semibold))
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16 * scale)
+                            .background(
+                                LinearGradient(
+                                    colors: [.blue, .blue.opacity(0.7)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .cornerRadius(12 * scale)
+                        }
+                        .padding(.horizontal, 40 * scale)
+                        .disabled(!viewModel.isGameCenterReady)
+                        .opacity(viewModel.isGameCenterReady ? 1 : 0.5)
+
+                        // Game Center status
+                        if !viewModel.isGameCenterReady {
+                            Text("Sign in to Game Center to play")
+                                .font(.system(size: 12 * scale))
+                                .foregroundColor(.yellow)
+                        }
+
+                        // Error message
+                        if let error = viewModel.errorMessage {
+                            Text(error)
+                                .font(.system(size: 12 * scale))
+                                .foregroundColor(.red)
+                                .padding(.horizontal)
+                                .onTapGesture {
+                                    viewModel.errorMessage = nil
+                                }
+                        }
+
+                        // Pending Matches Section (Your Turn)
+                        if !viewModel.pendingMatches.isEmpty {
+                            VStack(alignment: .leading, spacing: 12 * scale) {
+                                Text("YOUR TURN")
+                                    .font(.system(size: 12 * scale, weight: .bold))
+                                    .foregroundColor(.orange)
+                                    .padding(.horizontal)
+
+                                ForEach(viewModel.pendingMatches) { match in
+                                    PendingMatchRow(
+                                        match: match,
+                                        onTap: { viewModel.openMatch(match) },
+                                        onQuit: { viewModel.confirmQuitMatch(match) }
+                                    )
                                 }
                             }
+                            .padding(.top, 10 * scale)
                         }
-                        .padding(.top, 10)
+
+                        // Waiting Matches Section (Opponent's Turn)
+                        if !viewModel.waitingMatches.isEmpty {
+                            VStack(alignment: .leading, spacing: 12 * scale) {
+                                Text("WAITING FOR OPPONENT")
+                                    .font(.system(size: 12 * scale, weight: .bold))
+                                    .foregroundColor(.gray)
+                                    .padding(.horizontal)
+
+                                ForEach(viewModel.waitingMatches) { match in
+                                    WaitingMatchRow(
+                                        match: match,
+                                        onQuit: { viewModel.confirmQuitMatch(match) }
+                                    )
+                                }
+                            }
+                            .padding(.top, 10 * scale)
+                        }
+
+                        // How to play
+                        VStack(spacing: 8 * scale) {
+                            Text("HOW TO PLAY")
+                                .font(.system(size: 12 * scale, weight: .bold))
+                                .foregroundColor(.white.opacity(0.5))
+
+                            Text("Take turns trying to beat each other's score.\nFail to beat the score = get a letter.\nFirst to spell ATTACK loses!")
+                                .font(.system(size: 12 * scale))
+                                .foregroundColor(.white.opacity(0.4))
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(.top, 30 * scale)
+
+                        // Cleanup button for stuck matches
+                        Button(action: { viewModel.showCleanupConfirmation = true }) {
+                            Text("Clean Up Stuck Matches")
+                                .font(.system(size: 12 * scale))
+                                .foregroundColor(.red.opacity(0.6))
+                        }
+                        .padding(.top, 20 * scale)
+                        .padding(.bottom, 20 * scale)
                     }
-
-                    Spacer()
-
-                    // How to play
-                    VStack(spacing: 8) {
-                        Text("HOW TO PLAY")
-                            .font(.caption.bold())
-                            .foregroundColor(.white.opacity(0.5))
-
-                        Text("Take turns trying to beat each other's score.\nFail to beat the score = get a letter.\nFirst to spell ATTACK loses!")
-                            .font(.caption)
-                            .foregroundColor(.white.opacity(0.4))
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.bottom, 20)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -118,11 +165,50 @@ struct AttackMenuView: View {
         .onAppear {
             viewModel.loadPendingMatches()
         }
+        .onReceive(refreshTimer) { _ in
+            // Auto-refresh matches every 5 seconds
+            viewModel.loadPendingMatches()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Refresh when app comes to foreground
+            if newPhase == .active {
+                viewModel.loadPendingMatches()
+            }
+        }
         .fullScreenCover(item: $viewModel.activeMatch) { match in
             AttackGameView(match: match, onDismiss: {
                 viewModel.activeMatch = nil
                 viewModel.loadPendingMatches()
             })
+        }
+        .fullScreenCover(item: $viewModel.matchEndNotification) { notification in
+            MatchEndCelebrationView(
+                opponentName: notification.opponentName,
+                didWin: notification.didWin,
+                onDismiss: {
+                    viewModel.matchEndNotification = nil
+                }
+            )
+        }
+        .alert("Clean Up All Matches?", isPresented: $viewModel.showCleanupConfirmation) {
+            Button("Cancel", role: .cancel) { }
+            Button("Clean Up", role: .destructive) {
+                viewModel.cleanupMatches()
+            }
+        } message: {
+            Text("This will quit ALL active matches. Use this only if you have stuck/broken matches that won't go away.")
+        }
+        .alert("Quit Match?", isPresented: $viewModel.showQuitConfirmation) {
+            Button("Cancel", role: .cancel) {
+                viewModel.matchToQuit = nil
+            }
+            Button("Quit", role: .destructive) {
+                viewModel.quitConfirmedMatch()
+            }
+        } message: {
+            if let match = viewModel.matchToQuit {
+                Text("Are you sure you want to quit the match against \(match.opponentPlayer()?.displayName ?? "your opponent")? This will count as a loss.")
+            }
         }
     }
 }
@@ -132,36 +218,48 @@ struct AttackMenuView: View {
 struct PendingMatchRow: View {
     let match: AttackMatch
     let onTap: () -> Void
+    let onQuit: () -> Void
+
+    private var scale: CGFloat { DeviceScale.factor }
 
     var body: some View {
-        Button(action: onTap) {
-            HStack {
-                // Opponent info
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("vs \(opponentName)")
-                        .font(.headline)
-                        .foregroundColor(.white)
+        HStack(spacing: 8 * scale) {
+            Button(action: onTap) {
+                HStack {
+                    // Opponent info
+                    VStack(alignment: .leading, spacing: 4 * scale) {
+                        Text("vs \(opponentName)")
+                            .font(.system(size: 17 * scale, weight: .semibold))
+                            .foregroundColor(.white)
 
-                    Text("Round \(match.currentRoundNumber)")
-                        .font(.caption)
-                        .foregroundColor(.gray)
+                        Text("Round \(match.currentRoundNumber)")
+                            .font(.system(size: 12 * scale))
+                            .foregroundColor(.gray)
+                    }
+
+                    Spacer()
+
+                    // Letters display
+                    VStack(alignment: .trailing, spacing: 4 * scale) {
+                        AttackLettersInline(letterCount: myLetterCount)
+                        Text("YOU")
+                            .font(.system(size: 8 * scale))
+                            .foregroundColor(.gray)
+                    }
                 }
-
-                Spacer()
-
-                // Letters display
-                VStack(alignment: .trailing, spacing: 4) {
-                    AttackLettersInline(letterCount: myLetterCount)
-                    Text("YOU")
-                        .font(.system(size: 8))
-                        .foregroundColor(.gray)
-                }
+                .padding(16 * scale)
+                .background(Color.white.opacity(0.1))
+                .cornerRadius(12 * scale)
             }
-            .padding()
-            .background(Color.white.opacity(0.1))
-            .cornerRadius(12)
+
+            // Quit button
+            Button(action: onQuit) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 22 * scale))
+                    .foregroundColor(.red.opacity(0.7))
+            }
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 16 * scale)
     }
 
     private var opponentName: String {
@@ -173,16 +271,87 @@ struct PendingMatchRow: View {
     }
 }
 
+// MARK: - Waiting Match Row
+
+struct WaitingMatchRow: View {
+    let match: AttackMatch
+    let onQuit: () -> Void
+
+    private var scale: CGFloat { DeviceScale.factor }
+
+    var body: some View {
+        HStack(spacing: 8 * scale) {
+            HStack {
+                // Opponent info
+                VStack(alignment: .leading, spacing: 4 * scale) {
+                    Text("vs \(opponentName)")
+                        .font(.system(size: 17 * scale, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.6))
+
+                    Text("Round \(match.currentRoundNumber) • Your score: \(yourScore)")
+                        .font(.system(size: 12 * scale))
+                        .foregroundColor(.gray)
+                }
+
+                Spacer()
+
+                // Status indicator
+                Image(systemName: "hourglass")
+                    .font(.system(size: 18 * scale))
+                    .foregroundColor(.gray)
+            }
+            .padding(16 * scale)
+            .background(Color.white.opacity(0.05))
+            .cornerRadius(12 * scale)
+
+            // Quit button
+            Button(action: onQuit) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 22 * scale))
+                    .foregroundColor(.red.opacity(0.7))
+            }
+        }
+        .padding(.horizontal, 16 * scale)
+    }
+
+    private var opponentName: String {
+        match.opponentPlayer()?.displayName ?? "Opponent"
+    }
+
+    private var yourScore: Int {
+        guard let localPlayerID = match.localPlayer()?.playerID,
+              let round = match.currentRound,
+              let attempt = round.attempts.first(where: { $0.playerID == localPlayerID }) else {
+            return 0
+        }
+        return attempt.score
+    }
+}
+
 // MARK: - View Model
+
+/// Info for showing a match end notification
+struct MatchEndNotification: Identifiable {
+    let id = UUID()
+    let opponentName: String
+    let didWin: Bool
+}
 
 class AttackMenuViewModel: ObservableObject {
     @Published var pendingMatches: [AttackMatch] = []
+    @Published var waitingMatches: [AttackMatch] = []
     @Published var activeMatch: AttackMatch?
     @Published var isGameCenterReady: Bool = false
+    @Published var errorMessage: String?
+    @Published var showQuitConfirmation: Bool = false
+    @Published var matchToQuit: AttackMatch?
+    @Published var showCleanupConfirmation: Bool = false
+    @Published var matchEndNotification: MatchEndNotification?
 
     init() {
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
         AttackMatchManager.shared.registerForEvents()
+        print("🎮 GameCenter authenticated: \(isGameCenterReady)")
     }
 
     func loadPendingMatches() {
@@ -190,8 +359,30 @@ class AttackMenuViewModel: ObservableObject {
 
         AttackMatchManager.shared.loadActiveMatches { [weak self] matches in
             DispatchQueue.main.async {
-                // Filter to matches where it's our turn
-                self?.pendingMatches = matches.filter { $0.isLocalPlayerTurn && $0.status == .active }
+                let activeMatches = matches.filter { $0.status == .active }
+
+                print("📋 Categorizing \(activeMatches.count) active matches:")
+
+                // Check both server state AND local tracking
+                let canPlay: (AttackMatch) -> Bool = { match in
+                    let serverSaysOurTurn = match.isLocalPlayerTurn
+                    let locallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
+                        matchID: match.matchID,
+                        roundNumber: match.currentRoundNumber
+                    )
+                    let canPlayResult = serverSaysOurTurn && !locallySubmitted
+
+                    print("   Match \(match.matchID.prefix(8))...: round=\(match.currentRoundNumber), serverOurTurn=\(serverSaysOurTurn), locallySubmitted=\(locallySubmitted) → canPlay=\(canPlayResult)")
+
+                    return canPlayResult
+                }
+
+                // Matches where it's our turn AND we haven't submitted
+                self?.pendingMatches = activeMatches.filter { canPlay($0) }
+                // Matches where we're waiting for opponent (either server says so, or we locally submitted)
+                self?.waitingMatches = activeMatches.filter { !canPlay($0) }
+
+                print("📋 Result: \(self?.pendingMatches.count ?? 0) pending, \(self?.waitingMatches.count ?? 0) waiting")
             }
         }
     }
@@ -202,27 +393,108 @@ class AttackMenuViewModel: ObservableObject {
     }
 
     func openMatch(_ match: AttackMatch) {
-        activeMatch = match
+        // Load and set the GKMatch in AttackMatchManager before opening the game view
+        AttackMatchManager.shared.setCurrentMatch(match) { [weak self] success in
+            DispatchQueue.main.async {
+                if success {
+                    self?.activeMatch = match
+                } else {
+                    self?.errorMessage = "Failed to load match"
+                }
+            }
+        }
+    }
+
+    func confirmQuitMatch(_ match: AttackMatch) {
+        matchToQuit = match
+        showQuitConfirmation = true
+    }
+
+    func quitConfirmedMatch() {
+        guard let match = matchToQuit else { return }
+        AttackMatchManager.shared.quitMatch(matchID: match.matchID) { [weak self] success in
+            DispatchQueue.main.async {
+                if success {
+                    self?.loadPendingMatches()
+                } else {
+                    self?.errorMessage = "Failed to quit match"
+                }
+                self?.matchToQuit = nil
+            }
+        }
+    }
+
+    func cleanupMatches() {
+        AttackMatchManager.shared.cleanupAllMatches { [weak self] count in
+            DispatchQueue.main.async {
+                if count > 0 {
+                    self?.errorMessage = "Cleaned up \(count) matches"
+                } else {
+                    self?.errorMessage = "No matches to clean up"
+                }
+                self?.loadPendingMatches()
+            }
+        }
     }
 }
 
 extension AttackMenuViewModel: AttackMatchManagerDelegate {
     func matchManager(_ manager: AttackMatchManager, didReceiveMatch match: AttackMatch) {
         DispatchQueue.main.async {
-            self.activeMatch = match
+            // Always refresh the matches list
+            self.loadPendingMatches()
+
+            // Check if match is completed - show win or lose notification
+            if match.status == .completed {
+                let localPlayerID = GKLocalPlayer.local.gamePlayerID
+                let opponentName = match.opponentPlayer()?.displayName ?? "opponent"
+
+                if let winner = match.winner(), winner.playerID == localPlayerID {
+                    // We WON!
+                    self.matchEndNotification = MatchEndNotification(opponentName: opponentName, didWin: true)
+                    print("🎆 Local player WON! Showing celebration")
+                    return
+                } else if let loser = match.loser(), loser.playerID == localPlayerID {
+                    // We LOST
+                    self.matchEndNotification = MatchEndNotification(opponentName: opponentName, didWin: false)
+                    print("💀 Local player LOST! Showing notification")
+                    return
+                }
+            }
+
+            // Check local submission tracking (in case server save failed)
+            let hasLocallySubmitted = AttackMatchManager.shared.hasLocallySubmitted(
+                matchID: match.matchID,
+                roundNumber: match.currentRoundNumber
+            )
+
+            // Only open if it's actually our turn AND we haven't submitted locally
+            if match.isLocalPlayerTurn && !hasLocallySubmitted {
+                self.activeMatch = match
+            } else {
+                // Already submitted for this round - show message
+                self.errorMessage = "Waiting for opponent to play..."
+            }
         }
     }
 
     func matchManager(_ manager: AttackMatchManager, didFailWithError error: Error) {
         print("❌ Match error: \(error.localizedDescription)")
+        DispatchQueue.main.async {
+            self.errorMessage = error.localizedDescription
+        }
     }
 
     func matchManager(_ manager: AttackMatchManager, playerWantsToQuit match: GKTurnBasedMatch) {
-        loadPendingMatches()
+        DispatchQueue.main.async {
+            self.loadPendingMatches()
+        }
     }
 
     func matchManager(_ manager: AttackMatchManager, isNowPlayerTurn match: AttackMatch) {
         DispatchQueue.main.async {
+            // Refresh the matches list and open the match
+            self.loadPendingMatches()
             self.activeMatch = match
         }
     }
@@ -233,6 +505,217 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
 extension AttackMatch: Equatable {
     static func == (lhs: AttackMatch, rhs: AttackMatch) -> Bool {
         lhs.matchID == rhs.matchID
+    }
+}
+
+// MARK: - Match End Celebration View
+
+struct MatchEndCelebrationView: View {
+    let opponentName: String
+    let didWin: Bool
+    let onDismiss: () -> Void
+
+    @State private var showButton = false
+    private var scale: CGFloat { DeviceScale.factor }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                // SpriteKit scene for animations (includes text so fireworks appear in front)
+                SpriteView(scene: createCelebrationScene(size: geometry.size))
+                    .ignoresSafeArea()
+
+                // Only the button in SwiftUI (at bottom)
+                VStack {
+                    Spacer()
+
+                    Button(action: onDismiss) {
+                        Text("Continue")
+                            .font(.system(size: 17 * scale, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                            .frame(width: 200 * scale)
+                            .padding(.vertical, 14 * scale)
+                            .background(Color.blue)
+                            .cornerRadius(12 * scale)
+                    }
+                    .opacity(showButton ? 1.0 : 0)
+                    .padding(.bottom, 50 * scale)
+                }
+            }
+        }
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.3).delay(0.8)) {
+                showButton = true
+            }
+        }
+    }
+
+    private func createCelebrationScene(size: CGSize) -> SKScene {
+        let scene = MatchEndCelebrationScene(size: size, didWin: didWin, opponentName: opponentName)
+        scene.scaleMode = .aspectFill
+        return scene
+    }
+}
+
+/// SpriteKit scene for match end celebration
+class MatchEndCelebrationScene: SKScene {
+    private let didWin: Bool
+    private let opponentName: String
+    private var owl: SKSpriteNode?
+
+    init(size: CGSize, didWin: Bool, opponentName: String) {
+        self.didWin = didWin
+        self.opponentName = opponentName
+        super.init(size: size)
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        self.didWin = true
+        self.opponentName = "Opponent"
+        super.init(coder: aDecoder)
+    }
+
+    override func didMove(to view: SKView) {
+        super.didMove(to: view)
+
+        // Dark blue background
+        backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.15, alpha: 1.0)
+
+        // Add text labels first (lower zPosition so fireworks appear in front)
+        setupTextLabels()
+
+        if didWin {
+            setupWinCelebration()
+        } else {
+            setupLoseCelebration()
+        }
+    }
+
+    private func setupTextLabels() {
+        // "YOU WIN!" or "YOU LOSE" label - low zPosition so fireworks appear in front
+        let resultLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+        resultLabel.text = didWin ? "YOU WIN!" : "YOU LOSE"
+        resultLabel.fontSize = 52
+        resultLabel.fontColor = didWin ? .green : .red
+        resultLabel.position = CGPoint(x: frame.midX, y: frame.midY + 120)
+        resultLabel.zPosition = 50
+        resultLabel.alpha = 0
+
+        // Add glow effect
+        let glowLabel = resultLabel.copy() as! SKLabelNode
+        glowLabel.fontColor = (didWin ? UIColor.green : UIColor.red).withAlphaComponent(0.5)
+        glowLabel.position = CGPoint(x: frame.midX + 2, y: frame.midY + 118)
+        glowLabel.zPosition = 49
+        glowLabel.alpha = 0
+
+        addChild(glowLabel)
+        addChild(resultLabel)
+
+        // "vs Opponent" label
+        let vsLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
+        vsLabel.text = "vs \(opponentName)"
+        vsLabel.fontSize = 22
+        vsLabel.fontColor = UIColor.white.withAlphaComponent(0.8)
+        vsLabel.position = CGPoint(x: frame.midX, y: frame.midY + 70)
+        vsLabel.zPosition = 50
+        vsLabel.alpha = 0
+        addChild(vsLabel)
+
+        // Animate labels in
+        let fadeIn = SKAction.fadeIn(withDuration: 0.4)
+
+        // Scale animation - start small, end at normal size
+        resultLabel.setScale(0.5)
+        glowLabel.setScale(0.5)
+
+        let scaleUp = SKAction.scale(to: 1.0, duration: 0.4)
+
+        resultLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.3),
+            SKAction.group([fadeIn, scaleUp])
+        ]))
+
+        glowLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.3),
+            SKAction.group([fadeIn, scaleUp.copy() as! SKAction])
+        ]))
+
+        vsLabel.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.5),
+            fadeIn
+        ]))
+    }
+
+    private func setupWinCelebration() {
+        // Create multiple fireworks sequences (zPosition 1000 - in front of text)
+        FireworksNode.createFireworksCelebration(for: .platinum, in: self)
+
+        // Add happy owl in center (below text)
+        let owl = SKSpriteNode(imageNamed: "bird_1")
+        owl.position = CGPoint(x: frame.midX, y: frame.midY - 20)
+        owl.setScale(2.0)
+        owl.zPosition = 100
+
+        // Flapping animation
+        let textures = [
+            SKTexture(imageNamed: "bird_1"),
+            SKTexture(imageNamed: "bird_2"),
+            SKTexture(imageNamed: "bird_3")
+        ]
+        let flap = SKAction.animate(with: textures, timePerFrame: 0.15)
+        owl.run(SKAction.repeatForever(flap))
+
+        // Gentle bobbing
+        let bob = SKAction.sequence([
+            SKAction.moveBy(x: 0, y: 15, duration: 0.5),
+            SKAction.moveBy(x: 0, y: -15, duration: 0.5)
+        ])
+        owl.run(SKAction.repeatForever(bob))
+
+        addChild(owl)
+    }
+
+    private func setupLoseCelebration() {
+        // Create owl that falls to floor
+        let owl = SKSpriteNode(imageNamed: "bird_1")
+        owl.position = CGPoint(x: frame.midX, y: frame.midY)
+        owl.setScale(2.0)
+        owl.zPosition = 100
+        self.owl = owl
+        addChild(owl)
+
+        // Play death sound
+        run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
+
+        // Fall to floor with rotation
+        let floorY: CGFloat = 80
+        let fallDuration: TimeInterval = 0.8
+
+        let fall = SKAction.moveTo(y: floorY, duration: fallDuration)
+        fall.timingMode = .easeIn
+
+        let rotate = SKAction.rotate(byAngle: -.pi * 2, duration: fallDuration)
+        rotate.timingMode = .easeIn
+
+        let bounce = SKAction.sequence([
+            SKAction.moveBy(x: 0, y: 20, duration: 0.15),
+            SKAction.moveBy(x: 0, y: -20, duration: 0.15)
+        ])
+
+        owl.run(SKAction.sequence([
+            SKAction.group([fall, rotate]),
+            bounce,
+            SKAction.run { [weak owl] in
+                // Lay flat on ground
+                owl?.zRotation = -.pi / 2
+            }
+        ]))
+
+        // Fade to slightly transparent
+        owl.run(SKAction.sequence([
+            SKAction.wait(forDuration: fallDuration + 0.3),
+            SKAction.fadeAlpha(to: 0.7, duration: 0.3)
+        ]))
     }
 }
 

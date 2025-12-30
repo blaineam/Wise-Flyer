@@ -99,6 +99,10 @@ class FireworksNode: SKNode {
         // Blend mode for bright appearance
         emitter.particleBlendMode = .add
 
+        // Ensure particles render at the correct z level (above text)
+        emitter.zPosition = 0
+        emitter.particleZPosition = 500  // High z so particles appear in front of everything
+
         addChild(emitter)
 
         // Play random section of fireworks sound
@@ -142,6 +146,12 @@ class FireworksNode: SKNode {
             player.prepareToPlay()
             player.play()
 
+            // Schedule audio stop after playDuration (backup in case SKAction cleanup fails)
+            DispatchQueue.main.asyncAfter(deadline: .now() + playDuration) { [weak self] in
+                self?.audioPlayer?.stop()
+                self?.audioPlayer = nil
+            }
+
             print("🎵 Playing fireworks sound from \(randomStartTime)s for \(playDuration)s")
         } catch {
             print("⚠️ Error playing fireworks sound: \(error)")
@@ -174,8 +184,74 @@ class FireworksNode: SKNode {
         return SKTexture(image: image)
     }
 
-    static func createFireworksCelebration(for medal: MedalTier, in scene: Scene) {
-        print("🎆 Creating \(medal) tier fireworks celebration")
+    /// Create fireworks for any SKScene (standalone celebration, no tracking)
+    static func createFireworksCelebration(for medal: MedalTier, in skScene: SKScene) {
+        print("🎆 Creating \(medal) tier fireworks celebration (standalone)")
+
+        // If it's our custom Scene, use the tracking version
+        if let scene = skScene as? Scene {
+            createFireworksCelebrationTracked(for: medal, in: scene)
+            return
+        }
+
+        // For plain SKScene, create without tracking
+        let colorPalette: [FireworkColor] = [
+            FireworkColor(inner: UIColor(red: 1.0, green: 0.9, blue: 0.5, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.7, blue: 0.1, alpha: 1.0)),
+            FireworkColor(inner: UIColor(red: 0.6, green: 0.8, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.4, blue: 0.9, alpha: 1.0)),
+            FireworkColor(inner: UIColor(red: 1.0, green: 0.6, blue: 0.6, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.2, blue: 0.2, alpha: 1.0)),
+            FireworkColor(inner: UIColor(red: 0.7, green: 1.0, blue: 0.7, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.8, blue: 0.3, alpha: 1.0)),
+            FireworkColor(inner: UIColor(red: 0.9, green: 0.7, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.6, green: 0.3, blue: 0.9, alpha: 1.0)),
+            FireworkColor(inner: UIColor(red: 1.0, green: 0.8, blue: 0.5, alpha: 1.0), outer: UIColor(red: 1.0, green: 0.5, blue: 0.1, alpha: 1.0)),
+        ]
+
+        let (sequences, baseScale): (Int, CGFloat) = {
+            switch medal {
+            case .none: return (0, 0.0)
+            case .bronze: return (1, 0.6)
+            case .silver: return (1, 0.8)
+            case .gold: return (2, 1.0)
+            case .platinum: return (3, 1.2)
+            }
+        }()
+
+        for sequence in 0..<sequences {
+            let sequenceDelay = Double(sequence) * 2.0
+
+            let configs: [(delay: Double, heightFactor: CGFloat, scale: CGFloat, xOffset: CGFloat)] = [
+                (0.0, 0.65, baseScale, 0),
+                (0.4, 0.55, baseScale * 0.75, -120),
+                (0.7, 0.60, baseScale * 0.85, 130)
+            ]
+
+            for config in configs {
+                let totalDelay = sequenceDelay + config.delay
+                let color = colorPalette.randomElement()!
+
+                skScene.run(SKAction.sequence([
+                    SKAction.wait(forDuration: totalDelay),
+                    SKAction.run {
+                        let position = CGPoint(
+                            x: skScene.frame.midX + config.xOffset,
+                            y: skScene.frame.maxY * config.heightFactor
+                        )
+
+                        let firework = FireworksNode(
+                            innerColor: color.inner,
+                            outerColor: color.outer,
+                            scale: config.scale
+                        )
+                        firework.position = position
+                        firework.zPosition = 1000
+                        skScene.addChild(firework)
+                    }
+                ]))
+            }
+        }
+    }
+
+    /// Create fireworks for our custom Scene class (with tracking)
+    private static func createFireworksCelebrationTracked(for medal: MedalTier, in scene: Scene) {
+        print("🎆 Creating \(medal) tier fireworks celebration (tracked)")
 
         // Define color palette
         let colorPalette: [FireworkColor] = [

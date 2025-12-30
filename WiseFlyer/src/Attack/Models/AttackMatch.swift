@@ -176,8 +176,29 @@ struct AttackMatch: Codable, Identifiable {
     }
 
     /// Check if it's the local player's turn
+    /// True if local player hasn't submitted an attempt for the current round yet
     var isLocalPlayerTurn: Bool {
-        localPlayer()?.isCurrentTurn ?? false
+        let gkLocalPlayerID = GKLocalPlayer.local.gamePlayerID
+        let foundLocalPlayer = localPlayer()
+
+        guard let localPlayerID = foundLocalPlayer?.playerID,
+              let round = currentRound else {
+            print("⚠️ isLocalPlayerTurn = false: localPlayer=\(foundLocalPlayer?.displayName ?? "nil"), round=\(currentRound != nil)")
+            print("   - GK Local Player ID: \(gkLocalPlayerID)")
+            print("   - Players in match: \(players.map { "\($0.displayName) (\($0.playerID))" })")
+            print("   - Current round number: \(currentRoundNumber), rounds: \(rounds.map { $0.roundNumber })")
+            return false
+        }
+
+        // Check if local player has already submitted for this round
+        let hasSubmitted = round.attempts.contains { $0.playerID == localPlayerID && $0.isComplete }
+        let result = !hasSubmitted
+
+        // Log the decision
+        let attemptPlayerIDs = round.attempts.map { $0.playerID }
+        print("🔍 isLocalPlayerTurn for round \(round.roundNumber): attempts=\(attemptPlayerIDs), localID=\(localPlayerID), hasSubmitted=\(hasSubmitted) → \(result)")
+
+        return result
     }
 
     /// Get the winner (player who caused opponent to get 6 letters)
