@@ -369,4 +369,8 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
             }
         }
     }
+
+    func attackScoreChanged(score: Int) {
+        // Not used in main app - only needed for iMessage extension progress saving
+    }
 }
