@@ -239,19 +239,34 @@ class MessagesViewController: MSMessagesAppViewController {
 
     // MARK: - Match Setup
 
-    /// Check if the local player has already played in the current round
+    /// Check if the local player is waiting for opponent to play
     private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
         guard let currentRound = match.currentRound else {
             print("🔵 isWaitingForOpponent: No current round found")
             return false
         }
-        // Player has played if they have an attempt in the current round
+
         let localAttempt = currentRound.attempts.first { $0.playerID == localPlayerID }
-        // But if both have played, they're not waiting (round is complete)
         let attemptCount = currentRound.attempts.count
-        print("🔵 isWaitingForOpponent: Round \(currentRound.roundNumber), attempts: \(attemptCount), localID: \(localPlayerID.prefix(8))..., hasLocalAttempt: \(localAttempt != nil)")
+        let isMyTurn = match.currentTurnPlayerID == localPlayerID
+
+        print("🔵 isWaitingForOpponent: Round \(currentRound.roundNumber), attempts: \(attemptCount), localID: \(localPlayerID.prefix(8))..., hasLocalAttempt: \(localAttempt != nil), isMyTurn: \(isMyTurn)")
+
+        // Round complete - not waiting
         if attemptCount >= 2 { return false }
-        return localAttempt != nil
+
+        // Local player already played this round - waiting for opponent
+        if localAttempt != nil { return true }
+
+        // Round has 0 or 1 attempts, local player hasn't played yet
+        // Check if it's actually their turn
+        if !isMyTurn {
+            // Not my turn - waiting for opponent to go first
+            return true
+        }
+
+        // It's my turn to play
+        return false
     }
 
     private func setupMatch(_ match: PortableAttackMatch, conversation: MSConversation) {
