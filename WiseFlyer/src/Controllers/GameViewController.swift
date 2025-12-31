@@ -175,7 +175,12 @@ class GameViewController: UIViewController, SceneDelegate {
             })
 
     }
-    
+
+    func eventGameOver(score: Int) {
+        // Register score with GameCenter
+        Score.registerScore(score, onNewBest: nil)
+    }
+
     func shakeFrame() {
         let animation = CABasicAnimation(keyPath: "position")
         animation.duration = 0.05

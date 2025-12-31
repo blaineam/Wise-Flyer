@@ -10,7 +10,17 @@
       "Bash(find:*)",
       "Bash(gem list:*)",
       "Bash(git reset:*)",
-      "Bash(sips:*)"
+      "Bash(sips:*)",
+      "Bash(xargs:*)",
+      "Bash(open:*)",
+      "Bash(sudo rm:*)",
+      "Bash(xattr:*)",
+      "Bash(grep:*)",
+      "Bash(xcrun devicectl device install app:*)",
+      "Bash(ls:*)",
+      "Bash(cd \"/Users/blainemiller/Documents/mine/Personal/Apps/Wise Flyer/Wise Flyer\" echo \"=== Main app \\(GameCenter-specific\\) ===\" find WiseFlyer/src -name \"*.swift\")",
+      "Bash(sort echo \"\" echo \"=== iMessage extension ===\" find WiseFlyerMessages -name \"*.swift\")",
+      "Bash(sort echo \"\" echo \"=== Shared \\(reusable core\\) ===\" find Shared -name \"*.swift\")"
     ],
     "deny": [],
     "ask": []

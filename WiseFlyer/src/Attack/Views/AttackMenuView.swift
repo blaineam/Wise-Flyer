@@ -15,6 +15,12 @@ struct AttackMenuView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
+    /// If true, automatically opens GameCenter matchmaker on appear (from iMessage deep link)
+    var autoStartMatch: Bool = false
+
+    @State private var hasAutoStarted = false
+    @State private var showMatchmaker = false
+
     private var scale: CGFloat { DeviceScale.factor }
 
     // Timer for auto-refresh
@@ -50,7 +56,7 @@ struct AttackMenuView: View {
                             .padding(.horizontal)
 
                         // Find Match Button
-                        Button(action: { viewModel.findMatch() }) {
+                        Button(action: { showMatchmaker = true }) {
                             HStack(spacing: 12 * scale) {
                                 Image(systemName: "person.2.fill")
                                     .font(.system(size: 22 * scale))
@@ -167,6 +173,24 @@ struct AttackMenuView: View {
         }
         .onAppear {
             viewModel.loadPendingMatches()
+
+            // Auto-start matchmaking if requested (from iMessage deep link)
+            if autoStartMatch && !hasAutoStarted && viewModel.isGameCenterReady {
+                hasAutoStarted = true
+                print("🎮 Auto-starting matchmaker from iMessage deep link")
+                // Small delay to let the view fully appear
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    showMatchmaker = true
+                }
+            }
+        }
+        .onChange(of: viewModel.isGameCenterReady) { _, isReady in
+            // Handle case where GameCenter wasn't ready on appear but becomes ready
+            if autoStartMatch && !hasAutoStarted && isReady {
+                hasAutoStarted = true
+                print("🎮 GameCenter now ready - auto-starting matchmaker")
+                showMatchmaker = true
+            }
         }
         .onReceive(refreshTimer) { _ in
             // Auto-refresh matches every 5 seconds
@@ -189,6 +213,19 @@ struct AttackMenuView: View {
                 didWin: notification.didWin,
                 onDismiss: {
                     viewModel.matchEndNotification = nil
+                }
+            )
+        }
+        .fullScreenCover(isPresented: $showMatchmaker) {
+            GameCenterMatchmakerView(
+                onMatchFound: { gkMatch in
+                    viewModel.handleMatchFound(gkMatch)
+                },
+                onError: { error in
+                    viewModel.errorMessage = error.localizedDescription
+                },
+                onCancel: {
+                    // User cancelled - nothing to do
                 }
             )
         }
@@ -354,6 +391,44 @@ class AttackMenuViewModel: ObservableObject {
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
         AttackMatchManager.shared.registerForEvents()
         print("🎮 GameCenter authenticated: \(isGameCenterReady)")
+    }
+
+    /// Handle match found from GameCenter matchmaker
+    func handleMatchFound(_ gkMatch: GKTurnBasedMatch) {
+        // Set the GKMatch in the manager
+        AttackMatchManager.shared.delegate = self
+
+        // Decode or create the match
+        if let data = gkMatch.matchData, !data.isEmpty,
+           let attackMatch = try? AttackMatchCoder.decode(data) {
+            // Existing match with data
+            print("✅ Loaded existing match: \(gkMatch.matchID)")
+            activeMatch = attackMatch
+        } else {
+            // New match - create initial state
+            print("✅ Creating new match: \(gkMatch.matchID)")
+
+            // Load and set as current match
+            AttackMatchManager.shared.setCurrentMatch(
+                AttackMatch(
+                    matchID: gkMatch.matchID,
+                    createdAt: Date(),
+                    currentRoundNumber: 1,
+                    players: [],
+                    rounds: [],
+                    status: .active
+                )
+            ) { [weak self] success in
+                DispatchQueue.main.async {
+                    if success, let match = AttackMatchManager.shared.currentMatch {
+                        self?.activeMatch = match
+                    }
+                }
+            }
+        }
+
+        // Refresh the matches list
+        loadPendingMatches()
     }
 
     func loadPendingMatches() {

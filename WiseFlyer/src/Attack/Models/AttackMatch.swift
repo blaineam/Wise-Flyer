@@ -8,40 +8,7 @@
 import Foundation
 import GameKit
 
-// MARK: - Attack Letters
-
-/// The letters in "ATTACK" - players accumulate these when they lose rounds.
-/// Match ends when a player has all 6 letters.
-enum AttackLetter: String, Codable, CaseIterable {
-    case A1 = "A"
-    case T1 = "T"
-    case T2 = "t"  // Lowercase to distinguish in encoding
-    case A2 = "a"
-    case C  = "C"
-    case K  = "K"
-
-    /// Display character for UI
-    var displayCharacter: String {
-        switch self {
-        case .A1, .A2: return "A"
-        case .T1, .T2: return "T"
-        case .C: return "C"
-        case .K: return "K"
-        }
-    }
-
-    /// The sequence of letters as they're assigned
-    static let sequence: [AttackLetter] = [.A1, .T1, .T2, .A2, .C, .K]
-}
-
-// MARK: - Match Status
-
-/// Current state of an Attack match
-enum AttackMatchStatus: String, Codable {
-    case active      // Match is in progress
-    case completed   // Someone got all 6 letters
-    case abandoned   // Player quit or disconnected
-}
+// AttackLetter and AttackMatchStatus are now in WiseFlyerCore
 
 // MARK: - Player
 
