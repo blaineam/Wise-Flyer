@@ -21,7 +21,18 @@
       "Bash(cd \"/Users/blainemiller/Documents/mine/Personal/Apps/Wise Flyer/Wise Flyer\" echo \"=== Main app \\(GameCenter-specific\\) ===\" find WiseFlyer/src -name \"*.swift\")",
       "Bash(sort echo \"\" echo \"=== iMessage extension ===\" find WiseFlyerMessages -name \"*.swift\")",
       "Bash(sort echo \"\" echo \"=== Shared \\(reusable core\\) ===\" find Shared -name \"*.swift\")",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(for f in *.png)",
+      "Bash(done)",
+      "Bash(file:*)",
+      "Bash(for:*)",
+      "Bash(do echo '=== $f ===' sips -g pixelWidth -g pixelHeight $f)",
+      "Bash(xcrun altool:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(xcrun --sdk iphoneos assetutil:*)",
+      "Bash(unzip:*)",
+      "Bash(chmod:*)",
+      "Bash(do echo \"=== $f ===\")"
     ],
     "deny": [],
     "ask": []
