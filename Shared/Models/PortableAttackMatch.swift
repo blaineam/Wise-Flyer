@@ -357,16 +357,12 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         var count = UInt16(sampledSnapshots.count)
         data.append(Data(bytes: &count, count: 2))
 
-        // Compact encoding: first timestamp full, then deltas + packed tap bits
-        // Format: firstTs(2) + [delta(1) + yPos(2)]... + tapBits(ceil(n/8) bytes)
+        // Compact encoding: all deltas from previous (first delta is from t=0)
+        // Format: [delta(1) + yPos(2)]... + tapBits(ceil(n/8) bytes)
         guard !sampledSnapshots.isEmpty else { return }
 
-        // First timestamp (2 bytes)
-        var firstTs = sampledSnapshots[0].timestampMs
-        data.append(Data(bytes: &firstTs, count: 2))
-
-        // Y positions (2 bytes each) and timestamp deltas (1 byte each)
-        var prevTs = firstTs
+        // Y positions (2 bytes each) and timestamp deltas (1 byte each, from previous)
+        var prevTs: UInt16 = 0
         for snap in sampledSnapshots {
             // Delta timestamp (1 byte, clamped to 255)
             let delta = UInt8(min(255, Int(snap.timestampMs) - Int(prevTs)))
@@ -491,13 +487,10 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
                 return GhostReplayData(finalScore: Int(score), deathTimestamp: TimeInterval(deathTime), snapshots: [])
             }
 
-            // Read first timestamp
-            guard let firstTs = readUInt16() else { return nil }
-
-            // Read delta timestamps and Y positions
+            // Read delta timestamps and Y positions (deltas start from t=0)
             var timestamps: [UInt16] = []
             var yPositions: [Int16] = []
-            var currentTs = firstTs
+            var currentTs: UInt16 = 0
 
             for _ in 0..<count {
                 guard let delta = readUInt8(),
