@@ -112,7 +112,8 @@ struct iMessageGameView: View {
                         player2Letters: viewModel.player2Letters,
                         player1Name: viewModel.player1Name,
                         player2Name: viewModel.player2Name,
-                        isPlayer1: viewModel.isPlayer1
+                        isPlayer1: viewModel.isPlayer1,
+                        scaleOverride: 1.0
                     )
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
@@ -171,7 +172,8 @@ struct iMessageGameView: View {
 
 struct iMessageRoundResultOverlay: View {
     @ObservedObject var viewModel: iMessageGameViewModel
-    private var scale: CGFloat { DeviceScale.factor }
+    // iMessage extension always renders in iPhone-sized container, even on iPad
+    private var scale: CGFloat { 1.0 }
 
     var body: some View {
         ZStack {
@@ -233,7 +235,8 @@ struct iMessageRoundResultOverlay: View {
                     player2Letters: viewModel.updatedPlayer2Letters,
                     player1Name: viewModel.player1Name,
                     player2Name: viewModel.player2Name,
-                    isPlayer1: viewModel.isPlayer1
+                    isPlayer1: viewModel.isPlayer1,
+                    scaleOverride: 1.0
                 )
                 .padding(.vertical, 8 * scale)
 
@@ -452,37 +455,54 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         isWaitingForOpponent = false
         guard round.attempts.count >= 2 else { return }
 
-        // CRITICAL: Use attempt ORDER to determine winner, not just score comparison
-        // First player (attempts[0]) sets the score, second player (attempts[1]) tries to beat it
-        // Second player must score HIGHER to win; tie goes to first player
+        // Determine who played first using scoreToBeat - first player's score equals scoreToBeat
+        // This is more reliable than array order in case of issues
         let firstAttempt = round.attempts[0]
         let secondAttempt = round.attempts[1]
 
-        let iPlayedFirst = (firstAttempt.playerID == localID)
-        let myScore = iPlayedFirst ? firstAttempt.score : secondAttempt.score
-        let opponentScore = iPlayedFirst ? secondAttempt.score : firstAttempt.score
+        // Find MY attempt and THEIR attempt by playerID
+        let myAttempt = round.attempts.first { $0.playerID == localID }
+        let theirAttempt = round.attempts.first { $0.playerID != localID }
 
-        // Determine winner based on round rules:
-        // - Second player must BEAT (score >) first player to win
-        // - If second <= first, first player wins
-        let secondPlayerWon = (secondAttempt.score > firstAttempt.score)
-        roundWasTie = (secondAttempt.score == firstAttempt.score)
+        guard let myAttempt = myAttempt, let theirAttempt = theirAttempt else {
+            print("🔴 computeRoundResult: Could not find both attempts!")
+            return
+        }
 
-        print("🔵 computeRoundResult: firstAttempt=\(firstAttempt.score) by \(firstAttempt.playerID.prefix(8))")
-        print("🔵 computeRoundResult: secondAttempt=\(secondAttempt.score) by \(secondAttempt.playerID.prefix(8))")
-        print("🔵 computeRoundResult: localID=\(localID.prefix(8)), iPlayedFirst=\(iPlayedFirst)")
+        // Determine if I played first by checking if my score matches scoreToBeat
+        // OR if my attempt is attempts[0]
+        let iPlayedFirst: Bool
+        if let scoreToBeat = round.scoreToBeat {
+            // If there's a scoreToBeat, whoever's score matches it played first
+            iPlayedFirst = (myAttempt.score == scoreToBeat && theirAttempt.score != scoreToBeat)
+                || (myAttempt.score == scoreToBeat && myAttempt.score == theirAttempt.score && firstAttempt.playerID == localID)
+        } else {
+            // Fallback to array order
+            iPlayedFirst = (firstAttempt.playerID == localID)
+        }
+
+        // Second player wins if their score > first player's score (scoreToBeat)
+        // Using the actual scores, not array positions
+        let firstPlayerScore = round.scoreToBeat ?? firstAttempt.score
+        let secondPlayerScore = iPlayedFirst ? theirAttempt.score : myAttempt.score
+        let secondPlayerWon = secondPlayerScore > firstPlayerScore
+        roundWasTie = (myAttempt.score == theirAttempt.score)
+
+        print("🔵 computeRoundResult: myAttempt=\(myAttempt.score), theirAttempt=\(theirAttempt.score)")
+        print("🔵 computeRoundResult: scoreToBeat=\(round.scoreToBeat ?? -1)")
+        print("🔵 computeRoundResult: iPlayedFirst=\(iPlayedFirst)")
         print("🔵 computeRoundResult: secondPlayerWon=\(secondPlayerWon), roundWasTie=\(roundWasTie)")
 
         if iPlayedFirst {
             // I set the score, opponent tried to beat it
             youWonRound = !secondPlayerWon  // I win if they didn't beat me
             youGotLetter = secondPlayerWon  // I get letter if they beat me
-            print("🔵 computeRoundResult: I played first - youWonRound=\(youWonRound), youGotLetter=\(youGotLetter)")
+            print("🔵 computeRoundResult: I played first - youWonRound=\(youWonRound)")
         } else {
             // I tried to beat their score
             youWonRound = secondPlayerWon  // I win if I beat them
             youGotLetter = !secondPlayerWon  // I get letter if I didn't beat them
-            print("🔵 computeRoundResult: I played second - youWonRound=\(youWonRound), youGotLetter=\(youGotLetter)")
+            print("🔵 computeRoundResult: I played second - youWonRound=\(youWonRound)")
         }
 
         updatedPlayer1Letters = match.player1.letters.map { $0.displayCharacter }
@@ -508,8 +528,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         }
 
         roundResult = AttackRoundResult(
-            yourScore: myScore,
-            opponentScore: opponentScore,
+            yourScore: myAttempt.score,
+            opponentScore: theirAttempt.score,
             opponentName: player2Name,
             youWonRound: youWonRound,
             isTie: roundWasTie,

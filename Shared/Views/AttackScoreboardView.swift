@@ -15,9 +15,10 @@ struct AttackScoreboardView: View {
     let player1Name: String
     let player2Name: String
     let isPlayer1: Bool
+    var scaleOverride: CGFloat? = nil
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
-    private var scale: CGFloat { DeviceScale.factor }
+    private var scale: CGFloat { scaleOverride ?? DeviceScale.factor }
 
     var body: some View {
         VStack(spacing: 4 * scale) {
