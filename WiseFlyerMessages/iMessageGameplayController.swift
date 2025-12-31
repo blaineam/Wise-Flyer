@@ -104,7 +104,7 @@ struct iMessageGameView: View {
                     }
 
                 // ATTACK Letters Scoreboard (shared view)
-                // Positioned above the floor (~12.5% of screen height)
+                // Positioned just above the floor
                 VStack {
                     Spacer()
                     AttackScoreboardView(
@@ -116,7 +116,7 @@ struct iMessageGameView: View {
                         scaleOverride: 1.0
                     )
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 4)
                 }
                 .allowsHitTesting(false)
 
@@ -128,9 +128,9 @@ struct iMessageGameView: View {
                 }
                 .position(x: 30, y: 30)
 
-                // Get Ready overlay (shared view)
+                // Get Ready overlay (shared view, with iMessage-appropriate scale)
                 if !viewModel.isPlaying && !viewModel.showResult {
-                    AttackGetReadyView(scoreToBeat: viewModel.scoreToBeat)
+                    AttackGetReadyView(scoreToBeat: viewModel.scoreToBeat, scaleOverride: 1.0)
                 }
 
                 // In-game score display
@@ -152,12 +152,12 @@ struct iMessageGameView: View {
                     if viewModel.isMatchOver && viewModel.youWonMatch {
                         MatchWinView(
                             result: viewModel.roundResult!,
-                            onContinue: { viewModel.submitScore() }
+                            onContinue: onClose  // Match over - just close, don't send message
                         )
                     } else if viewModel.isMatchOver && !viewModel.youWonMatch {
                         MatchLossView(
                             result: viewModel.roundResult!,
-                            onContinue: { viewModel.submitScore() }
+                            onContinue: onClose  // Match over - just close, don't send message
                         )
                     } else {
                         iMessageRoundResultOverlay(viewModel: viewModel)

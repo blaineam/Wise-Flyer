@@ -28,56 +28,60 @@ struct AttackRoundResult {
 
 struct AttackGetReadyView: View {
     let scoreToBeat: Int?
+    var scaleOverride: CGFloat? = nil
 
-    private var scale: CGFloat { DeviceScale.factor }
+    private var scale: CGFloat { scaleOverride ?? DeviceScale.factor }
 
     var body: some View {
-        VStack(spacing: 20 * scale) {
+        VStack(spacing: 16 * scale) {
             Spacer()
 
+            // Get Ready image - reduced size
             if let image = UIImage(named: "get_ready") {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 260 * scale, height: 45 * scale)
+                    .frame(width: 200 * scale, height: 35 * scale)
             } else {
                 Text("GET READY!")
-                    .font(.system(size: 32 * scale, weight: .black, design: .rounded))
+                    .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                     .foregroundColor(.white)
             }
 
+            // Score info - more compact
             if let score = scoreToBeat {
-                VStack(spacing: 8 * scale) {
+                VStack(spacing: 4 * scale) {
                     Text("BEAT")
-                        .font(.system(size: 17 * scale, weight: .semibold))
+                        .font(.system(size: 14 * scale, weight: .semibold))
                         .foregroundColor(.yellow)
                     Text("\(score)")
-                        .font(.system(size: 64 * scale, weight: .black, design: .rounded))
+                        .font(.system(size: 48 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.yellow)
-                        .shadow(color: .yellow.opacity(0.5), radius: 10 * scale)
+                        .shadow(color: .yellow.opacity(0.5), radius: 8 * scale)
                 }
             } else {
-                VStack(spacing: 8 * scale) {
+                VStack(spacing: 4 * scale) {
                     Text("YOU GO FIRST!")
-                        .font(.system(size: 20 * scale, weight: .black, design: .rounded))
+                        .font(.system(size: 18 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
                     Text("Set a score to beat")
-                        .font(.system(size: 14 * scale, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12 * scale, weight: .semibold, design: .rounded))
                         .foregroundColor(.green.opacity(0.8))
                 }
             }
 
+            // Tap tap image - reduced size
             if let image = UIImage(named: "taptap") {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 240 * scale, height: 110 * scale)
+                    .frame(width: 180 * scale, height: 82 * scale)
             } else {
-                HStack(spacing: 8 * scale) {
+                HStack(spacing: 6 * scale) {
                     Image(systemName: "hand.tap.fill")
-                        .font(.system(size: 20 * scale))
+                        .font(.system(size: 18 * scale))
                     Text("TAP TO FLY")
-                        .font(.system(size: 16 * scale, weight: .bold, design: .rounded))
+                        .font(.system(size: 14 * scale, weight: .bold, design: .rounded))
                 }
                 .foregroundColor(.orange)
             }

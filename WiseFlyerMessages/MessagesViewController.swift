@@ -116,7 +116,7 @@ class MessagesViewController: MSMessagesAppViewController {
         print("🔵 setupSimpleUI complete")
     }
 
-    private func setupLoadingUI() {
+    private func setupLoadingUI(waitingForOpponent: Bool = false) {
         // Clear existing subviews
         for subview in view.subviews { subview.removeFromSuperview() }
 
@@ -129,7 +129,7 @@ class MessagesViewController: MSMessagesAppViewController {
         view.addSubview(spinner)
 
         let label = UILabel()
-        label.text = "Tap to play"
+        label.text = waitingForOpponent ? "Waiting for opponent" : "Tap to play"
         label.font = UIFont.systemFont(ofSize: 16, weight: .medium).rounded()
         label.textColor = .white.withAlphaComponent(0.7)
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -159,11 +159,19 @@ class MessagesViewController: MSMessagesAppViewController {
            let url = message.url,
            let match = extractMatchFromURL(url) {
             print("🔵 Found existing match")
+            // Check if player has already played (waiting for opponent)
+            let localID = iMessageMatchProvider.generatePlayerID()
+            let waiting = isWaitingForOpponent(in: match, localPlayerID: localID)
             // Show loading UI while setting up (not "Send Challenge")
-            setupLoadingUI()
+            setupLoadingUI(waitingForOpponent: waiting)
             setupMatch(match, conversation: conversation)
             if presentationStyle == .expanded {
-                presentGameplay()
+                // If player has already played, don't present game - show waiting
+                if waiting {
+                    print("🔵 Player already played, showing waiting UI")
+                } else {
+                    presentGameplay()
+                }
             }
         } else {
             // No existing match - show the challenge screen
@@ -177,8 +185,15 @@ class MessagesViewController: MSMessagesAppViewController {
 
         guard activeConversation != nil else { return }
 
-        if presentationStyle == .expanded, matchProvider != nil {
-            presentGameplay()
+        if presentationStyle == .expanded, let provider = matchProvider {
+            // Check if player has already played - if so, show waiting UI instead of game
+            let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+            if waiting {
+                print("🔵 Player already played this round, showing waiting UI")
+                setupLoadingUI(waitingForOpponent: true)
+            } else {
+                presentGameplay()
+            }
         }
     }
 
@@ -195,8 +210,11 @@ class MessagesViewController: MSMessagesAppViewController {
 
         print("🔵 didSelect: Reloading match data")
 
+        // Check if player has already played (waiting for opponent)
+        let localID = iMessageMatchProvider.generatePlayerID()
+        let waiting = isWaitingForOpponent(in: match, localPlayerID: localID)
         // Show loading UI while reloading
-        setupLoadingUI()
+        setupLoadingUI(waitingForOpponent: waiting)
 
         // Reset gameplay state to force reload
         isGameplayPresented = false
@@ -210,11 +228,26 @@ class MessagesViewController: MSMessagesAppViewController {
 
         // Present if already expanded
         if presentationStyle == .expanded {
-            presentGameplay()
+            // If player has already played, don't present game - show waiting
+            if waiting {
+                print("🔵 didSelect: Player already played, showing waiting UI")
+            } else {
+                presentGameplay()
+            }
         }
     }
 
     // MARK: - Match Setup
+
+    /// Check if the local player has already played in the current round
+    private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
+        guard let currentRound = match.currentRound else { return false }
+        // Player has played if they have an attempt in the current round
+        let localAttempt = currentRound.attempts.first { $0.playerID == localPlayerID }
+        // But if both have played, they're not waiting (round is complete)
+        if currentRound.attempts.count >= 2 { return false }
+        return localAttempt != nil
+    }
 
     private func setupMatch(_ match: PortableAttackMatch, conversation: MSConversation) {
         let playerID = iMessageMatchProvider.generatePlayerID()
@@ -337,7 +370,21 @@ class MessagesViewController: MSMessagesAppViewController {
                 self?.sendTurnMessage(match: match)
             },
             onClose: { [weak self] in
-                self?.requestPresentationStyle(.compact)
+                guard let self = self else { return }
+                // Check if match is complete - if so, reset to challenge screen
+                if self.matchProvider?.match.status == .completed {
+                    print("🔵 Match completed, resetting to challenge screen")
+                    self.matchProvider = nil
+                    self.currentMatch = nil
+                    self.isGameplayPresented = false
+                    self.gameplayController?.willMove(toParent: nil)
+                    self.gameplayController?.view.removeFromSuperview()
+                    self.gameplayController?.removeFromParent()
+                    self.gameplayController = nil
+                    self.setupSimpleUI()
+                } else {
+                    self.requestPresentationStyle(.compact)
+                }
             }
         )
 
