@@ -75,6 +75,7 @@ struct iMessageGameView: View {
 
     @StateObject private var viewModel: iMessageGameViewModel
     @State private var lastSize: CGSize = .zero
+    @State private var hasInitialized = false
 
     init(provider: iMessageMatchProvider, onClose: @escaping () -> Void) {
         self.provider = provider
@@ -92,16 +93,14 @@ struct iMessageGameView: View {
                         viewModel.scene.size = geo.size
                         lastSize = geo.size
                         viewModel.startGame()
+                        hasInitialized = true
                     }
                     .onChange(of: geo.size) { oldSize, newSize in
                         if newSize != lastSize {
                             viewModel.scene.size = newSize
                             lastSize = newSize
-                            // Only restart if not playing and not showing result
-                            // This prevents swipe gestures from restarting mid-game
-                            if !viewModel.isPlaying && !viewModel.showResult {
-                                viewModel.startGame()
-                            }
+                            // NEVER restart due to geometry changes after initial setup
+                            // Swipe gestures can cause size changes - ignore them completely
                         }
                     }
 
