@@ -9,8 +9,6 @@
 import UIKit
 import Messages
 
-// MARK: - UIFont Extension
-
 extension UIFont {
     func rounded() -> UIFont {
         guard let descriptor = fontDescriptor.withDesign(.rounded) else { return self }
@@ -39,35 +37,114 @@ class MessagesViewController: MSMessagesAppViewController {
     }
 
     private func setupSimpleUI() {
-        let label = UILabel()
-        label.text = "WISE FLYER ATTACK"
-        label.font = UIFont.systemFont(ofSize: 24, weight: .bold)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(label)
+        // Clear existing subviews
+        for subview in view.subviews { subview.removeFromSuperview() }
 
+        // Stars background (dark with particle-like effect)
+        let starsView = UIView()
+        starsView.backgroundColor = UIColor(red: 0.02, green: 0.04, blue: 0.12, alpha: 1.0)
+        starsView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(starsView)
+
+        // Add some star dots
+        for _ in 0..<30 {
+            let star = UIView()
+            star.backgroundColor = .white
+            star.alpha = CGFloat.random(in: 0.3...0.8)
+            let size = CGFloat.random(in: 1...3)
+            star.frame = CGRect(
+                x: CGFloat.random(in: 0...view.bounds.width),
+                y: CGFloat.random(in: 0...view.bounds.height),
+                width: size, height: size
+            )
+            star.layer.cornerRadius = size / 2
+            starsView.addSubview(star)
+        }
+
+        // ATTACK letters with rounded font
+        let attackStack = UIStackView()
+        attackStack.axis = .horizontal
+        attackStack.spacing = 4
+        attackStack.translatesAutoresizingMaskIntoConstraints = false
+
+        let letters = ["A", "T", "T", "A", "C", "K"]
+        let colors: [UIColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple]
+        for (i, letter) in letters.enumerated() {
+            let label = UILabel()
+            label.text = letter
+            label.font = UIFont.systemFont(ofSize: 36, weight: .black).rounded()
+            label.textColor = colors[i]
+            label.textAlignment = .center
+            attackStack.addArrangedSubview(label)
+        }
+        view.addSubview(attackStack)
+
+        // Subtitle
+        let subtitle = UILabel()
+        subtitle.text = "WISE FLYER"
+        subtitle.font = UIFont.systemFont(ofSize: 14, weight: .semibold).rounded()
+        subtitle.textColor = .white.withAlphaComponent(0.6)
+        subtitle.textAlignment = .center
+        subtitle.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(subtitle)
+
+        // Send Challenge button
         let button = UIButton(type: .system)
         button.setTitle("Send Challenge", for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 18, weight: .bold).rounded()
         button.setTitleColor(.white, for: .normal)
         button.backgroundColor = .systemOrange
-        button.layer.cornerRadius = 12
+        button.layer.cornerRadius = 14
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(sendChallengeTapped), for: .touchUpInside)
         view.addSubview(button)
 
         NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -40),
+            starsView.topAnchor.constraint(equalTo: view.topAnchor),
+            starsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            starsView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            starsView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            attackStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            attackStack.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -50),
+
+            subtitle.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            subtitle.topAnchor.constraint(equalTo: attackStack.bottomAnchor, constant: 8),
 
             button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            button.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 20),
-            button.widthAnchor.constraint(equalToConstant: 180),
-            button.heightAnchor.constraint(equalToConstant: 50)
+            button.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 30),
+            button.widthAnchor.constraint(equalToConstant: 200),
+            button.heightAnchor.constraint(equalToConstant: 54)
         ])
 
         print("🔵 setupSimpleUI complete")
+    }
+
+    private func setupLoadingUI() {
+        // Clear existing subviews
+        for subview in view.subviews { subview.removeFromSuperview() }
+
+        view.backgroundColor = UIColor(red: 0.02, green: 0.04, blue: 0.12, alpha: 1.0)
+
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.color = .white
+        spinner.startAnimating()
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(spinner)
+
+        let label = UILabel()
+        label.text = "Loading game..."
+        label.font = UIFont.systemFont(ofSize: 16, weight: .medium).rounded()
+        label.textColor = .white.withAlphaComponent(0.7)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(label)
+
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
+            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            label.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 16)
+        ])
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -86,10 +163,15 @@ class MessagesViewController: MSMessagesAppViewController {
            let url = message.url,
            let match = extractMatchFromURL(url) {
             print("🔵 Found existing match")
+            // Show loading UI while setting up (not "Send Challenge")
+            setupLoadingUI()
             setupMatch(match, conversation: conversation)
             if presentationStyle == .expanded {
                 presentGameplay()
             }
+        } else {
+            // No existing match - show the challenge screen
+            setupSimpleUI()
         }
     }
 
@@ -100,6 +182,38 @@ class MessagesViewController: MSMessagesAppViewController {
         guard activeConversation != nil else { return }
 
         if presentationStyle == .expanded, matchProvider != nil {
+            presentGameplay()
+        }
+    }
+
+    override func didSelect(_ message: MSMessage, conversation: MSConversation) {
+        super.didSelect(message, conversation: conversation)
+        print("🔵 didSelect message called")
+
+        // User tapped a message - reload the match data
+        guard let url = message.url,
+              let match = extractMatchFromURL(url) else {
+            print("🔴 didSelect: Failed to extract match from message")
+            return
+        }
+
+        print("🔵 didSelect: Reloading match data")
+
+        // Show loading UI while reloading
+        setupLoadingUI()
+
+        // Reset gameplay state to force reload
+        isGameplayPresented = false
+        gameplayController?.willMove(toParent: nil)
+        gameplayController?.view.removeFromSuperview()
+        gameplayController?.removeFromParent()
+        gameplayController = nil
+
+        // Setup with new match data
+        setupMatch(match, conversation: conversation)
+
+        // Present if already expanded
+        if presentationStyle == .expanded {
             presentGameplay()
         }
     }

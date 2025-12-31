@@ -40,6 +40,12 @@ class iMessageGameplayController: UIViewController {
             turnCompleteHandler(match)
         }
 
+        // Also handle match completion (game over)
+        provider.onMatchComplete = { match, winnerID in
+            print("🔵 [Controller] onMatchComplete callback triggered, winner: \(winnerID)")
+            turnCompleteHandler(match)
+        }
+
         let gameView = iMessageGameView(
             provider: provider,
             onClose: onClose
@@ -98,6 +104,7 @@ struct iMessageGameView: View {
                     }
 
                 // ATTACK Letters Scoreboard (shared view)
+                // Positioned above the floor (~12.5% of screen height)
                 VStack {
                     Spacer()
                     AttackScoreboardView(
@@ -108,7 +115,7 @@ struct iMessageGameView: View {
                         isPlayer1: viewModel.isPlayer1
                     )
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, geo.size.height * 0.135)
                 }
                 .allowsHitTesting(false)
 
@@ -380,10 +387,13 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         scoreToBeat = round.scoreToBeat
 
+        // Get opponent's ghost replay if they played first (opponentAttempt already declared above)
+        let ghostReplay = opponentAttempt?.ghostData
+
         // Use shared AttackScene with preloading
         AttackScene.preloadAssets { [weak self] in
             guard let self = self else { return }
-            self.scene.setupForChallenge(seed: round.seed, opponentReplay: nil, scoreToBeat: round.scoreToBeat)
+            self.scene.setupForChallenge(seed: round.seed, opponentReplay: ghostReplay, scoreToBeat: round.scoreToBeat)
             self.scene.startGame()
             self.isStartingGame = false
         }
@@ -401,9 +411,6 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         guard let round = match.rounds.first(where: { $0.roundNumber == match.currentRoundNumber }) else { return }
         completedRoundNumber = round.roundNumber
-
-        let localAttempt = round.attempts.first { $0.playerID == localID }
-        let opponentAttempt = round.attempts.first { $0.playerID != localID }
 
         if round.attempts.count == 1 {
             isWaitingForOpponent = true
@@ -428,23 +435,33 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         }
 
         isWaitingForOpponent = false
-        guard let myAttempt = localAttempt, let theirAttempt = opponentAttempt else { return }
+        guard round.attempts.count >= 2 else { return }
 
-        let myScore = myAttempt.score
-        let opponentScore = theirAttempt.score
+        // CRITICAL: Use attempt ORDER to determine winner, not just score comparison
+        // First player (attempts[0]) sets the score, second player (attempts[1]) tries to beat it
+        // Second player must score HIGHER to win; tie goes to first player
+        let firstAttempt = round.attempts[0]
+        let secondAttempt = round.attempts[1]
 
-        if myScore > opponentScore {
-            youWonRound = true
-            roundWasTie = false
-            youGotLetter = false
-        } else if myScore < opponentScore {
-            youWonRound = false
-            roundWasTie = false
-            youGotLetter = true
+        let iPlayedFirst = (firstAttempt.playerID == localID)
+        let myScore = iPlayedFirst ? firstAttempt.score : secondAttempt.score
+        let opponentScore = iPlayedFirst ? secondAttempt.score : firstAttempt.score
+
+        // Determine winner based on round rules:
+        // - Second player must BEAT (score >) first player to win
+        // - If second <= first, first player wins
+        let secondPlayerWon = (secondAttempt.score > firstAttempt.score)
+
+        if iPlayedFirst {
+            // I set the score, opponent tried to beat it
+            youWonRound = !secondPlayerWon  // I win if they didn't beat me
+            roundWasTie = (secondAttempt.score == firstAttempt.score)
+            youGotLetter = secondPlayerWon  // I get letter if they beat me
         } else {
-            youWonRound = false
-            roundWasTie = true
-            youGotLetter = false
+            // I tried to beat their score
+            youWonRound = secondPlayerWon  // I win if I beat them
+            roundWasTie = (secondAttempt.score == firstAttempt.score)
+            youGotLetter = !secondPlayerWon  // I get letter if I didn't beat them
         }
 
         updatedPlayer1Letters = match.player1.letters.map { $0.displayCharacter }
