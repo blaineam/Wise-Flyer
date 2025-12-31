@@ -502,7 +502,7 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // Determine who played first using scoreToBeat - first player's score equals scoreToBeat
         // This is more reliable than array order in case of issues
         let firstAttempt = round.attempts[0]
-        let secondAttempt = round.attempts[1]
+        _ = round.attempts[1]
 
         // Find MY attempt and THEIR attempt by playerID
         let myAttempt = round.attempts.first { $0.playerID == localID }
