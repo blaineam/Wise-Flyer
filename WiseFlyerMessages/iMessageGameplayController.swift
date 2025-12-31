@@ -97,7 +97,9 @@ struct iMessageGameView: View {
                         if newSize != lastSize {
                             viewModel.scene.size = newSize
                             lastSize = newSize
-                            if !viewModel.showResult {
+                            // Only restart if not playing and not showing result
+                            // This prevents swipe gestures from restarting mid-game
+                            if !viewModel.isPlaying && !viewModel.showResult {
                                 viewModel.startGame()
                             }
                         }
