@@ -20,26 +20,31 @@ struct AttackScoreboardView: View {
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
     private var scale: CGFloat { scaleOverride ?? DeviceScale.factor }
 
+    // Always show YOU on left, THEM on right
+    private var myLetters: [String] { isPlayer1 ? player1Letters : player2Letters }
+    private var theirLetters: [String] { isPlayer1 ? player2Letters : player1Letters }
+
     var body: some View {
         VStack(spacing: 4 * scale) {
             HStack {
-                Text(isPlayer1 ? "YOU" : player1Name.prefix(8).uppercased())
+                Text("YOU")
                     .font(.system(size: 10 * scale, weight: .bold, design: .rounded))
-                    .foregroundColor(isPlayer1 ? .green : .white.opacity(0.7))
+                    .foregroundColor(.green)
                 Spacer()
-                Text(!isPlayer1 ? "YOU" : player2Name.prefix(8).uppercased())
+                Text("THEM")
                     .font(.system(size: 10 * scale, weight: .bold, design: .rounded))
-                    .foregroundColor(!isPlayer1 ? .green : .white.opacity(0.7))
+                    .foregroundColor(.white.opacity(0.7))
             }
             .padding(.horizontal, 16 * scale)
 
             HStack(spacing: 0) {
+                // Your letters (left side)
                 HStack(spacing: 2 * scale) {
                     ForEach(0..<6, id: \.self) { index in
                         LetterBox(
                             letter: attackLetters[index],
-                            isEarned: index < player1Letters.count,
-                            isYou: isPlayer1,
+                            isEarned: index < myLetters.count,
+                            isYou: true,
                             scale: scale
                         )
                     }
@@ -47,12 +52,13 @@ struct AttackScoreboardView: View {
 
                 Spacer()
 
+                // Opponent's letters (right side)
                 HStack(spacing: 2 * scale) {
                     ForEach(0..<6, id: \.self) { index in
                         LetterBox(
                             letter: attackLetters[index],
-                            isEarned: index < player2Letters.count,
-                            isYou: !isPlayer1,
+                            isEarned: index < theirLetters.count,
+                            isYou: false,
                             scale: scale
                         )
                     }
