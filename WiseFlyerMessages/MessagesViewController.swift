@@ -241,11 +241,16 @@ class MessagesViewController: MSMessagesAppViewController {
 
     /// Check if the local player has already played in the current round
     private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
-        guard let currentRound = match.currentRound else { return false }
+        guard let currentRound = match.currentRound else {
+            print("🔵 isWaitingForOpponent: No current round found")
+            return false
+        }
         // Player has played if they have an attempt in the current round
         let localAttempt = currentRound.attempts.first { $0.playerID == localPlayerID }
         // But if both have played, they're not waiting (round is complete)
-        if currentRound.attempts.count >= 2 { return false }
+        let attemptCount = currentRound.attempts.count
+        print("🔵 isWaitingForOpponent: Round \(currentRound.roundNumber), attempts: \(attemptCount), localID: \(localPlayerID.prefix(8))..., hasLocalAttempt: \(localAttempt != nil)")
+        if attemptCount >= 2 { return false }
         return localAttempt != nil
     }
 
@@ -407,6 +412,8 @@ class MessagesViewController: MSMessagesAppViewController {
     private func sendTurnMessage(match: PortableAttackMatch) {
         print("🔵 sendTurnMessage called - round: \(match.currentRoundNumber), status: \(match.status)")
 
+        let isMatchComplete = match.status == .completed
+
         guard let conversation = activeConversation else {
             print("🔴 sendTurnMessage: No active conversation")
             return
@@ -432,8 +439,13 @@ class MessagesViewController: MSMessagesAppViewController {
         print("🔵 sendTurnMessage: Created URL, inserting message...")
 
         let layout = MSMessageTemplateLayout()
-        layout.caption = "Wise Flyer Attack"
-        layout.subcaption = "Your turn!"
+        if isMatchComplete {
+            layout.caption = "Wise Flyer Attack - Match Over!"
+            layout.subcaption = "Tap to see results"
+        } else {
+            layout.caption = "Wise Flyer Attack"
+            layout.subcaption = "Your turn!"
+        }
 
         let message = MSMessage(session: conversation.selectedMessage?.session ?? MSSession())
         message.layout = layout
@@ -445,7 +457,19 @@ class MessagesViewController: MSMessagesAppViewController {
             } else {
                 print("🔵 sendTurnMessage: Message inserted successfully!")
             }
-            self?.requestPresentationStyle(.compact)
+            // If match is complete, reset to challenge screen after sending
+            if isMatchComplete {
+                self?.matchProvider = nil
+                self?.currentMatch = nil
+                self?.isGameplayPresented = false
+                self?.gameplayController?.willMove(toParent: nil)
+                self?.gameplayController?.view.removeFromSuperview()
+                self?.gameplayController?.removeFromParent()
+                self?.gameplayController = nil
+                self?.setupSimpleUI()
+            } else {
+                self?.requestPresentationStyle(.compact)
+            }
         }
     }
 }

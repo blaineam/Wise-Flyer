@@ -155,12 +155,26 @@ struct iMessageGameView: View {
                     if viewModel.isMatchOver && viewModel.youWonMatch {
                         MatchWinView(
                             result: viewModel.roundResult!,
-                            onContinue: onClose  // Match over - just close, don't send message
+                            onContinue: {
+                                // If viewing received result, just close. Otherwise send message.
+                                if viewModel.isViewingReceivedResult {
+                                    onClose()
+                                } else {
+                                    viewModel.submitScore()
+                                }
+                            }
                         )
                     } else if viewModel.isMatchOver && !viewModel.youWonMatch {
                         MatchLossView(
                             result: viewModel.roundResult!,
-                            onContinue: onClose  // Match over - just close, don't send message
+                            onContinue: {
+                                // If viewing received result, just close. Otherwise send message.
+                                if viewModel.isViewingReceivedResult {
+                                    onClose()
+                                } else {
+                                    viewModel.submitScore()
+                                }
+                            }
                         )
                     } else {
                         iMessageRoundResultOverlay(viewModel: viewModel)
@@ -293,6 +307,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     @Published var isMatchOver = false
     @Published var youWonMatch = false
     @Published var isWaitingForOpponent = false
+    /// True if viewing a completed match result that was received (not just played)
+    @Published var isViewingReceivedResult = false
     @Published var youWonRound = false
     @Published var roundWasTie = false
     @Published var letterGained: String? = nil
@@ -370,7 +386,15 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         isPlaying = false
         showResult = false
+        isViewingReceivedResult = false
         updateMatchState()
+
+        // Check if this is a received completed match result
+        // (match was already complete when we opened it)
+        if provider.match.status == .completed {
+            print("🔵 startGame: Match already completed, viewing received result")
+            isViewingReceivedResult = true
+        }
 
         guard let round = provider.match.currentRound else {
             isStartingGame = false
