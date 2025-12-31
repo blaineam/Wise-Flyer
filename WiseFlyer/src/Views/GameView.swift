@@ -12,7 +12,7 @@ import GameKit
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @State private var showAttackMenu = false
-    @State private var deepLinkMatchID: String?
+    @State private var autoStartMatch = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -87,8 +87,11 @@ struct GameView: View {
         .sheet(isPresented: $viewModel.showLeaderboard) {
             GameCenterView(viewModel: viewModel)
         }
-        .sheet(isPresented: $showAttackMenu) {
-            AttackMenuView()
+        .sheet(isPresented: $showAttackMenu, onDismiss: {
+            // Reset flags when sheet is dismissed
+            autoStartMatch = false
+        }) {
+            AttackMenuView(autoStartMatch: autoStartMatch)
         }
         .onOpenURL { url in
             handleDeepLink(url)
@@ -96,19 +99,23 @@ struct GameView: View {
     }
 
     private func handleDeepLink(_ url: URL) {
-        // Handle wiseflyer://attack or wiseflyer://attack?matchID=xxx
-        guard url.scheme == "wiseflyer",
-              url.host == "attack" else {
-            return
+        guard url.scheme == "wiseflyer" else { return }
+
+        print("🔗 Deep link received: \(url)")
+
+        // Handle wiseflyer://attack or wiseflyer://attack?startMatch=true
+        guard url.host == "attack" else { return }
+
+        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            // Check for startMatch flag (from iMessage)
+            if let startMatch = components.queryItems?.first(where: { $0.name == "startMatch" })?.value,
+               startMatch == "true" {
+                autoStartMatch = true
+                print("🎮 Auto-start match enabled from deep link")
+            }
         }
 
-        // Check for optional matchID (for future direct match linking)
-        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-           let matchID = components.queryItems?.first(where: { $0.name == "matchID" })?.value {
-            deepLinkMatchID = matchID
-        }
-
-        // Open Attack menu - GameCenter handles matchmaking
+        // Open Attack menu - will auto-start matchmaking if autoStartMatch is true
         showAttackMenu = true
     }
 }
@@ -185,47 +192,50 @@ struct GameOverView: View {
                         .frame(width: 260, height: 45)
                 }
 
-                ZStack {
-                    if let image = UIImage(named: "medal_plate") {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 226, height: 116)
-                    }
-
-                    HStack {
-                        if let medalName = medal, let image = UIImage(named: medalName) {
+                VStack(spacing: 0) {
+                    ZStack {
+                        if let image = UIImage(named: "medal_plate") {
                             Image(uiImage: image)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 44, height: 44)
-                                .padding(.leading, 26)
+                                .frame(width: 226, height: 116)
                         }
 
-                        Spacer()
+                        HStack {
+                            if let medalName = medal, let image = UIImage(named: medalName) {
+                                Image(uiImage: image)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 44, height: 44)
+                                    .padding(.leading, 26)
+                            }
 
-                        VStack(alignment: .trailing, spacing: 20) {
-                            Text("\(currentScore)")
-                                .font(.custom("Courier New", size: 20).bold())
-                                .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                            Spacer()
 
-                            Text("\(bestScore)")
-                                .font(.custom("Courier New", size: 20).bold())
-                                .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                            VStack(alignment: .trailing, spacing: 20) {
+                                Text("\(currentScore)")
+                                    .font(.custom("Courier New", size: 20).bold())
+                                    .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+
+                                Text("\(bestScore)")
+                                    .font(.custom("Courier New", size: 20).bold())
+                                    .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                            }
+                            .padding(.trailing, 24)
+                            .padding(.top, 18)
                         }
-                        .padding(.trailing, 24)
-                        .padding(.top, 18)
+                        .frame(width: 226, height: 116)
                     }
-                    .frame(width: 226, height: 116)
-                }
 
-                Button(action: onLeaderboardTap) {
-                    if let image = UIImage(named: "wfrankings") {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 226, height: 53)
+                    Button(action: onLeaderboardTap) {
+                        if let image = UIImage(named: "wfrankings") {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 226, height: 53)
+                        }
                     }
+                    .offset(y: -4)
                 }
             }
             .frame(width: 320)
@@ -374,6 +384,11 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         withAnimation(.easeIn(duration: 0.6)) {
             showGameOver = true
         }
+    }
+
+    func eventGameOver(score: Int) {
+        // Register score with GameCenter
+        Score.registerScore(score, onNewBest: nil)
     }
 
     func rankingsView() -> UIButton {
