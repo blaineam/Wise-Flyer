@@ -423,12 +423,17 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         print("🔵 submitScore: provider.sendTurn() returned")
     }
 
-    private func computeRoundResult() {
+    private func computeRoundResult(forRoundNumber roundNum: Int? = nil) {
         let match = provider.match
         let localID = provider.localPlayerID
 
-        guard let round = match.rounds.first(where: { $0.roundNumber == match.currentRoundNumber }) else { return }
+        let targetRound = roundNum ?? match.currentRoundNumber
+        guard let round = match.rounds.first(where: { $0.roundNumber == targetRound }) else {
+            print("🔴 computeRoundResult: Could not find round \(targetRound)")
+            return
+        }
         completedRoundNumber = round.roundNumber
+        print("🔵 computeRoundResult: Processing round \(completedRoundNumber)")
 
         if round.attempts.count == 1 {
             isWaitingForOpponent = true
@@ -599,8 +604,10 @@ extension iMessageGameViewModel: AttackSceneDelegate {
         DispatchQueue.main.async {
             self.stopMusic()
             self.finalScore = score
+            // Save round number BEFORE recordAttemptLocally, which may increment it
+            let completedRound = self.provider.match.currentRoundNumber
             self.provider.recordAttemptLocally(score: score, ghostData: ghostData)
-            self.computeRoundResult()
+            self.computeRoundResult(forRoundNumber: completedRound)
             self.showResult = true
             self.isPlaying = false
         }
