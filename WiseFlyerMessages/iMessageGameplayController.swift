@@ -303,6 +303,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     private var musicPlayer: MusicPlayer?
     private var isStartingGame = false
 
+    private var isSceneReady = false
+
     init(provider: iMessageMatchProvider) {
         self.provider = provider
         self.scene = AttackScene(size: CGSize(width: 300, height: 500))
@@ -351,6 +353,13 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         }
         isStartingGame = true
 
+        // Ensure scene has valid size before starting
+        guard scene.size.width > 0 && scene.size.height > 0 else {
+            print("🔵 startGame: Scene size invalid, deferring")
+            isStartingGame = false
+            return
+        }
+
         isPlaying = false
         showResult = false
         updateMatchState()
@@ -390,12 +399,18 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // Get opponent's ghost replay if they played first (opponentAttempt already declared above)
         let ghostReplay = opponentAttempt?.ghostData
 
-        // Use shared AttackScene with preloading
-        AttackScene.preloadAssets { [weak self] in
+        // Use shared AttackScene with preloading - add small delay to ensure view is ready
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             guard let self = self else { return }
-            self.scene.setupForChallenge(seed: round.seed, opponentReplay: ghostReplay, scoreToBeat: round.scoreToBeat)
-            self.scene.startGame()
-            self.isStartingGame = false
+            AttackScene.preloadAssets { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async {
+                    self.scene.setupForChallenge(seed: round.seed, opponentReplay: ghostReplay, scoreToBeat: round.scoreToBeat)
+                    self.scene.startGame()
+                    self.isStartingGame = false
+                    self.isSceneReady = true
+                }
+            }
         }
     }
 
@@ -451,17 +466,23 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // - Second player must BEAT (score >) first player to win
         // - If second <= first, first player wins
         let secondPlayerWon = (secondAttempt.score > firstAttempt.score)
+        roundWasTie = (secondAttempt.score == firstAttempt.score)
+
+        print("🔵 computeRoundResult: firstAttempt=\(firstAttempt.score) by \(firstAttempt.playerID.prefix(8))")
+        print("🔵 computeRoundResult: secondAttempt=\(secondAttempt.score) by \(secondAttempt.playerID.prefix(8))")
+        print("🔵 computeRoundResult: localID=\(localID.prefix(8)), iPlayedFirst=\(iPlayedFirst)")
+        print("🔵 computeRoundResult: secondPlayerWon=\(secondPlayerWon), roundWasTie=\(roundWasTie)")
 
         if iPlayedFirst {
             // I set the score, opponent tried to beat it
             youWonRound = !secondPlayerWon  // I win if they didn't beat me
-            roundWasTie = (secondAttempt.score == firstAttempt.score)
             youGotLetter = secondPlayerWon  // I get letter if they beat me
+            print("🔵 computeRoundResult: I played first - youWonRound=\(youWonRound), youGotLetter=\(youGotLetter)")
         } else {
             // I tried to beat their score
             youWonRound = secondPlayerWon  // I win if I beat them
-            roundWasTie = (secondAttempt.score == firstAttempt.score)
             youGotLetter = !secondPlayerWon  // I get letter if I didn't beat them
+            print("🔵 computeRoundResult: I played second - youWonRound=\(youWonRound), youGotLetter=\(youGotLetter)")
         }
 
         updatedPlayer1Letters = match.player1.letters.map { $0.displayCharacter }
