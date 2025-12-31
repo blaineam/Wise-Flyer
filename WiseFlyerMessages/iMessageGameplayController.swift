@@ -106,7 +106,7 @@ struct iMessageGameView: View {
                     }
 
                 // ATTACK Letters Scoreboard (shared view)
-                // Positioned just above the floor
+                // Positioned just above the floor (ignore safe area to match game scene)
                 VStack {
                     Spacer()
                     AttackScoreboardView(
@@ -120,6 +120,7 @@ struct iMessageGameView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 4)
                 }
+                .ignoresSafeArea(edges: .bottom)
                 .allowsHitTesting(false)
 
                 // Close button
