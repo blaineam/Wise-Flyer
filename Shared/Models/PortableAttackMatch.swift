@@ -348,17 +348,46 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         var deathTime = Float(ghost.deathTimestamp)
         data.append(Data(bytes: &deathTime, count: 4))
 
+        // Downsample snapshots to every 3rd frame (~20fps is enough for smooth replay)
+        let sampledSnapshots = ghost.snapshots.enumerated().compactMap { index, snap in
+            index % 3 == 0 ? snap : nil
+        }
+
         // Snapshots count (2 bytes)
-        var count = UInt16(ghost.snapshots.count)
+        var count = UInt16(sampledSnapshots.count)
         data.append(Data(bytes: &count, count: 2))
 
-        // Each snapshot: timestampMs(2) + yPos(2) + didTap(1) = 5 bytes
-        for snap in ghost.snapshots {
-            var ts = snap.timestampMs
-            data.append(Data(bytes: &ts, count: 2))
+        // Compact encoding: first timestamp full, then deltas + packed tap bits
+        // Format: firstTs(2) + [delta(1) + yPos(2)]... + tapBits(ceil(n/8) bytes)
+        guard !sampledSnapshots.isEmpty else { return }
+
+        // First timestamp (2 bytes)
+        var firstTs = sampledSnapshots[0].timestampMs
+        data.append(Data(bytes: &firstTs, count: 2))
+
+        // Y positions (2 bytes each) and timestamp deltas (1 byte each)
+        var prevTs = firstTs
+        for snap in sampledSnapshots {
+            // Delta timestamp (1 byte, clamped to 255)
+            let delta = UInt8(min(255, Int(snap.timestampMs) - Int(prevTs)))
+            data.append(delta)
+            prevTs = snap.timestampMs
+
+            // Y position (2 bytes)
             var y = snap.yPosition
             data.append(Data(bytes: &y, count: 2))
-            data.append(snap.didTap ? 1 : 0)
+        }
+
+        // Pack tap bits (8 per byte)
+        var tapByte: UInt8 = 0
+        for (i, snap) in sampledSnapshots.enumerated() {
+            if snap.didTap {
+                tapByte |= (1 << (i % 8))
+            }
+            if i % 8 == 7 || i == sampledSnapshots.count - 1 {
+                data.append(tapByte)
+                tapByte = 0
+            }
         }
     }
 
@@ -458,13 +487,49 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
                   let deathTime = readFloat(),
                   let count = readUInt16() else { return nil }
 
-            var snapshots: [GhostSnapshot] = []
-            for _ in 0..<count {
-                guard let ts = readUInt16(),
-                      let y = readInt16(),
-                      let tap = readUInt8() else { return nil }
-                snapshots.append(GhostSnapshot(timestampMs: ts, yPosition: y, didTap: tap == 1))
+            if count == 0 {
+                return GhostReplayData(finalScore: Int(score), deathTimestamp: TimeInterval(deathTime), snapshots: [])
             }
+
+            // Read first timestamp
+            guard let firstTs = readUInt16() else { return nil }
+
+            // Read delta timestamps and Y positions
+            var timestamps: [UInt16] = []
+            var yPositions: [Int16] = []
+            var currentTs = firstTs
+
+            for _ in 0..<count {
+                guard let delta = readUInt8(),
+                      let y = readInt16() else { return nil }
+                currentTs = UInt16(min(65535, Int(currentTs) + Int(delta)))
+                timestamps.append(currentTs)
+                yPositions.append(y)
+            }
+
+            // Read packed tap bits
+            let tapByteCount = (Int(count) + 7) / 8
+            var tapBits: [Bool] = []
+            for byteIndex in 0..<tapByteCount {
+                guard let tapByte = readUInt8() else { return nil }
+                for bitIndex in 0..<8 {
+                    let snapIndex = byteIndex * 8 + bitIndex
+                    if snapIndex < count {
+                        tapBits.append((tapByte & (1 << bitIndex)) != 0)
+                    }
+                }
+            }
+
+            // Build snapshots
+            var snapshots: [GhostSnapshot] = []
+            for i in 0..<Int(count) {
+                snapshots.append(GhostSnapshot(
+                    timestampMs: timestamps[i],
+                    yPosition: yPositions[i],
+                    didTap: tapBits[i]
+                ))
+            }
+
             return GhostReplayData(finalScore: Int(score), deathTimestamp: TimeInterval(deathTime), snapshots: snapshots)
         }
 
