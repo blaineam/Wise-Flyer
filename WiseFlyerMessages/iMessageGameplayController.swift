@@ -115,7 +115,7 @@ struct iMessageGameView: View {
                         isPlayer1: viewModel.isPlayer1
                     )
                     .padding(.horizontal, 20)
-                    .padding(.bottom, geo.size.height * 0.135)
+                    .padding(.bottom, 8)
                 }
                 .allowsHitTesting(false)
 
