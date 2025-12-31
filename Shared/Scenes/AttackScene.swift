@@ -103,11 +103,13 @@ class AttackScene: Scene {
         if let replay = opponentReplay {
             // Use floor height for proper playable area calculation
             let floorH = self.floor?.frame.size.height ?? 0
+            // Use 1.0 scale if forcePhoneScale is set (iMessage on iPad)
+            let ghostScale = forcePhoneScale ? 1.0 : deviceScale
             opponentGhost = GhostOwlNode(
                 replayData: replay,
                 sceneHeight: self.frame.height,
                 floorHeight: floorH,
-                deviceScale: deviceScale
+                deviceScale: ghostScale
             )
             print("👻 Ghost configured for replay (floorHeight: \(floorH))")
         } else {
