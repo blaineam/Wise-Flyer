@@ -42,10 +42,14 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     /// Optional seeded random generator for deterministic pipe generation (Attack mode)
     var seededRandom: SeededRandom? = nil
     
+    /// Set to true before startGame() to force iPhone-scale rendering (for iMessage extension on iPad)
+    var forcePhoneScale: Bool = false
+
     required override init(size: CGSize) {
         super.init(size: size);
 
         // Determine device scale (2x for iPad and Mac)
+        // This can be overridden by setting forcePhoneScale = true before startGame()
         if ProcessInfo.processInfo.isiOSAppOnMac {
             deviceScale = 3.0
         } else if UIDevice.current.userInterfaceIdiom == .pad {
@@ -75,6 +79,14 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         guard self.frame.height > 100, self.frame.width > 100 else {
             print("⚠️ Scene startGame called with invalid frame: \(self.frame.size)")
             return
+        }
+
+        // Override device scale if forced to phone scale (for iMessage on iPad)
+        if forcePhoneScale && deviceScale != 1.0 {
+            deviceScale = 1.0
+            BACK_SCROLLING_SPEED = 0.5 * deviceScale
+            FLOOR_SCROLLING_SPEED = 3.0 * deviceScale
+            print("📱 Forcing phone scale for iMessage container")
         }
 
         self.birdDeath = false;

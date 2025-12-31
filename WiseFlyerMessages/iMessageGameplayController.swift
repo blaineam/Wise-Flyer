@@ -316,6 +316,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         self.scene.scaleMode = .resizeFill
         self.scene.sceneDelegate = self
         self.scene.attackDelegate = self
+        // Force phone-scale rendering since iMessage renders in iPhone-sized container even on iPad
+        self.scene.forcePhoneScale = true
 
         updateMatchState()
         if let round = provider.match.currentRound {
