@@ -154,29 +154,23 @@ class iMessageMatchProvider {
         let firstAttempt = currentRound.attempts[0]
         let secondAttempt = currentRound.attempts[1]
 
-        let loserID: String?
-        if secondAttempt.score < firstAttempt.score {
-            loserID = secondAttempt.playerID
-        } else if secondAttempt.score > firstAttempt.score {
+        // RULE: Second player must BEAT (score >) first player to win
+        // If second <= first, first player wins (second player loses)
+        let loserID: String
+        if secondAttempt.score > firstAttempt.score {
+            // Second player beat the score - first player loses
             loserID = firstAttempt.playerID
         } else {
-            loserID = nil
+            // Second player failed to beat (< or ==) - second player loses
+            loserID = secondAttempt.playerID
         }
 
-        if let loserID = loserID {
-            match.assignLetter(to: loserID)
-        }
-
+        match.assignLetter(to: loserID)
         match.checkForMatchEnd()
 
         if match.status == .active {
-            let firstPlayerNextRound: String
-            if let loserID = loserID {
-                firstPlayerNextRound = loserID
-            } else {
-                firstPlayerNextRound = firstAttempt.playerID
-            }
-            match.startNewRound(firstPlayerID: firstPlayerNextRound)
+            // Loser goes first in next round
+            match.startNewRound(firstPlayerID: loserID)
         }
     }
 
@@ -201,40 +195,36 @@ class iMessageMatchProvider {
         // Only advance if round is complete
         guard currentRound.attempts.count >= 2 else { return }
 
-        // Process round end if not already done
         let firstAttempt = currentRound.attempts[0]
         let secondAttempt = currentRound.attempts[1]
 
-        let loserID: String?
-        if secondAttempt.score < firstAttempt.score {
-            loserID = secondAttempt.playerID
-        } else if secondAttempt.score > firstAttempt.score {
+        // RULE: Second player must BEAT (score >) first player to win
+        // If second <= first, second player loses
+        let loserID: String
+        if secondAttempt.score > firstAttempt.score {
             loserID = firstAttempt.playerID
         } else {
-            loserID = nil
+            loserID = secondAttempt.playerID
         }
 
-        // Assign letter if not already done
-        if let loserID = loserID {
-            // Check if letter already assigned by comparing letter counts
-            let expectedLetterCount = match.rounds.prefix(roundIndex + 1).filter { round in
-                guard round.attempts.count == 2 else { return false }
-                let first = round.attempts[0]
-                let second = round.attempts[1]
-                if second.score < first.score {
-                    return second.playerID == loserID
-                } else if second.score > first.score {
-                    return first.playerID == loserID
-                }
-                return false
-            }.count
-
-            let currentLetterCount = loserID == match.player1.playerID ?
-                match.player1.letters.count : (match.player2?.letters.count ?? 0)
-
-            if currentLetterCount < expectedLetterCount {
-                match.assignLetter(to: loserID)
+        // Check if letter already assigned by comparing letter counts
+        let expectedLetterCount = match.rounds.prefix(roundIndex + 1).filter { round in
+            guard round.attempts.count == 2 else { return false }
+            let first = round.attempts[0]
+            let second = round.attempts[1]
+            // Second must beat first; otherwise second loses
+            if second.score > first.score {
+                return first.playerID == loserID
+            } else {
+                return second.playerID == loserID
             }
+        }.count
+
+        let currentLetterCount = loserID == match.player1.playerID ?
+            match.player1.letters.count : (match.player2?.letters.count ?? 0)
+
+        if currentLetterCount < expectedLetterCount {
+            match.assignLetter(to: loserID)
         }
 
         match.checkForMatchEnd()
@@ -245,15 +235,8 @@ class iMessageMatchProvider {
             let hasNextRound = match.rounds.contains { $0.roundNumber == nextRoundNumber }
 
             if !hasNextRound {
-                let firstPlayerNextRound: String
-                if let loserID = loserID {
-                    firstPlayerNextRound = loserID
-                } else {
-                    firstPlayerNextRound = firstAttempt.playerID
-                }
-                match.startNewRound(firstPlayerID: firstPlayerNextRound)
+                match.startNewRound(firstPlayerID: loserID)
             } else {
-                // Just update current round number
                 match.currentRoundNumber = nextRoundNumber
             }
         }
