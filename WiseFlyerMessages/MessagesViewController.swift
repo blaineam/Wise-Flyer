@@ -61,23 +61,19 @@ class MessagesViewController: MSMessagesAppViewController {
             starsView.addSubview(star)
         }
 
-        // ATTACK letters with rounded font
-        let attackStack = UIStackView()
-        attackStack.axis = .horizontal
-        attackStack.spacing = 4
-        attackStack.translatesAutoresizingMaskIntoConstraints = false
-
-        let letters = ["A", "T", "T", "A", "C", "K"]
-        let colors: [UIColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple]
-        for (i, letter) in letters.enumerated() {
-            let label = UILabel()
-            label.text = letter
-            label.font = UIFont.systemFont(ofSize: 36, weight: .black).rounded()
-            label.textColor = colors[i]
-            label.textAlignment = .center
-            attackStack.addArrangedSubview(label)
-        }
-        view.addSubview(attackStack)
+        // ATTACK letters with orange glow
+        let attackLabel = UILabel()
+        attackLabel.text = "ATTACK"
+        attackLabel.font = UIFont.systemFont(ofSize: 36, weight: .black).rounded()
+        attackLabel.textColor = .systemOrange
+        attackLabel.textAlignment = .center
+        attackLabel.translatesAutoresizingMaskIntoConstraints = false
+        // Orange glow effect
+        attackLabel.layer.shadowColor = UIColor.systemOrange.cgColor
+        attackLabel.layer.shadowRadius = 8
+        attackLabel.layer.shadowOpacity = 0.8
+        attackLabel.layer.shadowOffset = .zero
+        view.addSubview(attackLabel)
 
         // Subtitle
         let subtitle = UILabel()
@@ -105,11 +101,11 @@ class MessagesViewController: MSMessagesAppViewController {
             starsView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             starsView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-            attackStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            attackStack.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -50),
+            attackLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            attackLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -50),
 
             subtitle.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            subtitle.topAnchor.constraint(equalTo: attackStack.bottomAnchor, constant: 8),
+            subtitle.topAnchor.constraint(equalTo: attackLabel.bottomAnchor, constant: 8),
 
             button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             button.topAnchor.constraint(equalTo: subtitle.bottomAnchor, constant: 30),
@@ -133,7 +129,7 @@ class MessagesViewController: MSMessagesAppViewController {
         view.addSubview(spinner)
 
         let label = UILabel()
-        label.text = "Loading game..."
+        label.text = "Tap to play"
         label.font = UIFont.systemFont(ofSize: 16, weight: .medium).rounded()
         label.textColor = .white.withAlphaComponent(0.7)
         label.translatesAutoresizingMaskIntoConstraints = false
