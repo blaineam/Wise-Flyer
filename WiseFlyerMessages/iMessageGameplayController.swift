@@ -10,6 +10,7 @@ import UIKit
 import SwiftUI
 import SpriteKit
 import Combine
+import AVFoundation
 
 // MARK: - Gameplay Host Controller
 
@@ -18,12 +19,18 @@ class iMessageGameplayController: UIViewController {
     private let provider: iMessageMatchProvider
     private let onTurnComplete: (PortableAttackMatch) -> Void
     private let onClose: () -> Void
+    private var viewModel: iMessageGameViewModel?
 
     init(provider: iMessageMatchProvider, onTurnComplete: @escaping (PortableAttackMatch) -> Void, onClose: @escaping () -> Void) {
         self.provider = provider
         self.onTurnComplete = onTurnComplete
         self.onClose = onClose
         super.init(nibName: nil, bundle: nil)
+    }
+
+    /// Called when extension is dismissed - saves any unsent attempt
+    func saveStateOnDismiss() {
+        viewModel?.saveStateOnDismiss()
     }
 
     required init?(coder: NSCoder) {
@@ -46,8 +53,12 @@ class iMessageGameplayController: UIViewController {
             turnCompleteHandler(match)
         }
 
+        // Create viewModel here so we can access it for forfeit handling
+        let vm = iMessageGameViewModel(provider: provider)
+        self.viewModel = vm
+
         let gameView = iMessageGameView(
-            provider: provider,
+            viewModel: vm,
             onClose: onClose
         )
 
@@ -70,17 +81,15 @@ class iMessageGameplayController: UIViewController {
 // MARK: - iMessage Game View
 
 struct iMessageGameView: View {
-    let provider: iMessageMatchProvider
+    @ObservedObject var viewModel: iMessageGameViewModel
     let onClose: () -> Void
 
-    @StateObject private var viewModel: iMessageGameViewModel
     @State private var lastSize: CGSize = .zero
     @State private var hasInitialized = false
 
-    init(provider: iMessageMatchProvider, onClose: @escaping () -> Void) {
-        self.provider = provider
+    init(viewModel: iMessageGameViewModel, onClose: @escaping () -> Void) {
+        self.viewModel = viewModel
         self.onClose = onClose
-        self._viewModel = StateObject(wrappedValue: iMessageGameViewModel(provider: provider))
     }
 
     var body: some View {
@@ -333,6 +342,7 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     let scene: AttackScene
     private let provider: iMessageMatchProvider
     private var musicPlayer: MusicPlayer?
+    private var deathSoundPlayer: AVAudioPlayer?
     private var isStartingGame = false
 
     private var isSceneReady = false
@@ -353,26 +363,43 @@ class iMessageGameViewModel: NSObject, ObservableObject {
             self.scoreToBeat = round.scoreToBeat
             self.currentRoundNumber = round.roundNumber
         }
-        setupMusicPlayer()
+        setupAudio()
     }
 
-    private func setupMusicPlayer() {
+    private func setupAudio() {
+        // Background music
         do {
             musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
         } catch {
             print("Failed to load music: \(error)")
+        }
+
+        // Death sound effect (preload for instant playback)
+        if let url = Bundle.main.url(forResource: "TechyOwlFlyerEnd", withExtension: "mp3") {
+            do {
+                deathSoundPlayer = try AVAudioPlayer(contentsOf: url)
+                deathSoundPlayer?.prepareToPlay()
+            } catch {
+                print("Failed to load death sound: \(error)")
+            }
         }
     }
 
     func startMusic() { musicPlayer?.play() }
     func stopMusic() { musicPlayer?.stop() }
 
+    private func playDeathSound() {
+        deathSoundPlayer?.currentTime = 0
+        deathSoundPlayer?.play()
+    }
+
     private func updateMatchState() {
         let match = provider.match
         let localID = provider.localPlayerID
         isPlayer1 = (match.player1.playerID == localID)
-        player1Name = match.player1.displayName
-        player2Name = match.player2?.displayName ?? "Opponent"
+        // Local player is always "YOU", opponent is always "THEM"
+        player1Name = isPlayer1 ? "YOU" : "THEM"
+        player2Name = isPlayer1 ? "THEM" : "YOU"
         player1Letters = match.player1.letters.map { $0.displayCharacter }
         player2Letters = match.player2?.letters.map { $0.displayCharacter } ?? []
         updatedPlayer1Letters = player1Letters
@@ -398,6 +425,30 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         showResult = false
         isViewingReceivedResult = false
         updateMatchState()
+
+        // Check if we have unsent results from a previous round
+        // This happens when a pending attempt was restored and completed a round
+        if provider.hasPendingAttempt() {
+            print("🔵 startGame: Has unsent results, finding completed round to display")
+            // Find the most recent completed round with our attempt
+            let previousRoundNumber = provider.match.currentRoundNumber - 1
+            if let previousRound = provider.match.rounds.first(where: { $0.roundNumber == previousRoundNumber }),
+               previousRound.attempts.count >= 2 {
+                let localID = provider.localPlayerID
+                if let myAttempt = previousRound.attempts.first(where: { $0.playerID == localID }),
+                   let theirAttempt = previousRound.attempts.first(where: { $0.playerID != localID }) {
+                    print("🔵 startGame: Showing result for completed round \(previousRoundNumber)")
+                    finalScore = myAttempt.score
+                    scoreToBeat = theirAttempt.score
+                    currentRoundNumber = previousRoundNumber
+                    completedRoundNumber = previousRoundNumber
+                    computeRoundResult(forRoundNumber: previousRoundNumber)
+                    showResult = true
+                    isStartingGame = false
+                    return
+                }
+            }
+        }
 
         // Check if this is a received completed match result
         // (match was already complete when we opened it)
@@ -462,6 +513,34 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         print("🔵 submitScore: provider.sendTurn() returned")
     }
 
+    /// Called when the extension is dismissed. Ensures any unsent attempt is saved.
+    func saveStateOnDismiss() {
+        stopMusic()
+
+        // If still actively playing (bird alive), record current score as the attempt
+        if scene.isActivelyPlaying {
+            print("🔵 saveStateOnDismiss: Mid-game dismiss, recording score=\(scene.currentScore)")
+            let currentScore = scene.currentScore
+            let ghostData = scene.captureGhostData()
+            provider.recordAttemptLocally(score: currentScore, ghostData: ghostData)
+            isPlaying = false
+            finalScore = currentScore
+            return
+        }
+
+        // If bird already died but turn wasn't sent, make sure it's saved
+        // (recordAttemptLocally already saves, but ensure it persists)
+        if let round = provider.match.currentRound {
+            let localAttempt = round.attempts.first { $0.playerID == provider.localPlayerID }
+            if let attempt = localAttempt {
+                print("🔵 saveStateOnDismiss: Ensuring unsent attempt is saved (score=\(attempt.score))")
+                if let ghost = attempt.ghostData {
+                    provider.savePendingAttempt(score: attempt.score, ghostData: ghost)
+                }
+            }
+        }
+    }
+
     private func computeRoundResult(forRoundNumber roundNum: Int? = nil) {
         let match = provider.match
         let localID = provider.localPlayerID
@@ -484,7 +563,7 @@ class iMessageGameViewModel: NSObject, ObservableObject {
             roundResult = AttackRoundResult(
                 yourScore: finalScore,
                 opponentScore: 0,
-                opponentName: player2Name,
+                opponentName: isPlayer1 ? player2Name : player1Name,
                 youWonRound: false,
                 isTie: false,
                 letterGained: nil,
@@ -574,7 +653,7 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         roundResult = AttackRoundResult(
             yourScore: myAttempt.score,
             opponentScore: theirAttempt.score,
-            opponentName: player2Name,
+            opponentName: isPlayer1 ? player2Name : player1Name,
             youWonRound: youWonRound,
             isTie: roundWasTie,
             letterGained: letterGained,
@@ -624,6 +703,7 @@ extension iMessageGameViewModel: SceneDelegate {
     func eventBirdDeath() {
         DispatchQueue.main.async {
             self.stopMusic()
+            self.playDeathSound()
         }
     }
 
@@ -650,5 +730,11 @@ extension iMessageGameViewModel: AttackSceneDelegate {
             self.showResult = true
             self.isPlaying = false
         }
+    }
+
+    func attackScoreChanged(score: Int) {
+        // Save progress after each gate - capture current ghost data
+        let ghostData = scene.captureGhostData()
+        provider.savePendingAttempt(score: score, ghostData: ghostData)
     }
 }

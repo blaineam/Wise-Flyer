@@ -13,6 +13,9 @@ import SpriteKit
 protocol AttackSceneDelegate: AnyObject, SceneDelegate {
     /// Called when the player completes their attempt (dies)
     func attackRoundComplete(score: Int, ghostData: GhostReplayData)
+
+    /// Called when player passes a gate (score increments) - for progress saving
+    func attackScoreChanged(score: Int)
 }
 
 /// Scene for Wise Flyer Attack challenge gameplay.
@@ -163,6 +166,17 @@ class AttackScene: Scene {
         super.touchesBegan(touches, with: event)
     }
 
+    // MARK: - Score Tracking
+
+    override func updateScore(_ currentTime: TimeInterval) {
+        let previousScore = score
+        super.updateScore(currentTime)
+        // Notify delegate if score changed (gate passed)
+        if score > previousScore {
+            attackDelegate?.attackScoreChanged(score: score)
+        }
+    }
+
     // MARK: - Update Loop
 
     override func update(_ currentTime: TimeInterval) {
@@ -247,5 +261,20 @@ class AttackScene: Scene {
     var didTieScore: Bool {
         guard let target = scoreToBeat else { return false }
         return score == target
+    }
+
+    /// Current score (exposed for forfeit handling)
+    var currentScore: Int { score }
+
+    /// Whether the player is actively playing (has started but not died)
+    var isActivelyPlaying: Bool { isPlayingGame && !birdDeath }
+
+    /// Capture current ghost data for forfeit (partial game)
+    func captureGhostData() -> GhostReplayData {
+        if let data = ghostRecorder?.finalize(score: score, deathTime: CACurrentMediaTime()) {
+            return data
+        }
+        // Return empty ghost data if no recorder
+        return GhostReplayData(finalScore: score, deathTimestamp: 0, snapshots: [])
     }
 }

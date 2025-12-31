@@ -83,6 +83,14 @@ class iMessageMatchProvider {
                 displayName: playerName,
                 letters: []
             )
+
+            // When player2 joins, it's their turn to play:
+            // - If no one has played (attempts == 0): Player 2 can go first
+            // - If player1 has played (attempts == 1): Player 2's turn to beat the score
+            if let currentRound = match.currentRound, currentRound.attempts.count <= 1 {
+                print("🔵 joinMatch: Setting currentTurnPlayerID to player2 (\(playerID.prefix(8))...)")
+                match.currentTurnPlayerID = playerID
+            }
         }
     }
 
@@ -110,6 +118,11 @@ class iMessageMatchProvider {
 
         currentRound.attempts.append(attempt)
 
+        // Save to UserDefaults so it persists if extension is dismissed before sending
+        if let ghost = ghostData {
+            savePendingAttempt(score: score, ghostData: ghost)
+        }
+
         if currentRound.attempts.count == 1 {
             currentRound.scoreToBeat = score
             match.rounds[roundIndex] = currentRound
@@ -130,6 +143,10 @@ class iMessageMatchProvider {
     /// Call this only when player is done with all their consecutive turns.
     func sendTurn() {
         print("📱 [Provider] sendTurn called - status: \(match.status), onTurnComplete set: \(onTurnComplete != nil)")
+
+        // Clear any pending attempt now that we're sending
+        clearPendingAttempt()
+
         if match.status == .completed {
             let winnerID = match.player1.hasLost ? (match.player2?.playerID ?? "") : match.player1.playerID
             print("📱 [Provider] Match completed, calling onMatchComplete")
@@ -255,17 +272,112 @@ class iMessageMatchProvider {
     }
 
     static func generatePlayerID() -> String {
-        let key = "WiseFlyerMessagePlayerID"
+        // Use device-specific key to ensure different devices get different IDs
+        // (UserDefaults can sync via iCloud backup/restore)
+        let deviceID = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+        let key = "WiseFlyerMessagePlayerID_\(deviceID)"
+
+        print("🔵 generatePlayerID: deviceID=\(deviceID.prefix(8))..., key=\(key.suffix(20))...")
+
         if let existing = UserDefaults.standard.string(forKey: key) {
+            print("🔵 generatePlayerID: returning existing=\(existing.prefix(12))...")
             return existing
         }
 
-        let newID = UUID().uuidString
+        // Include device identifier in the player ID to guarantee uniqueness across devices
+        let newID = "\(deviceID.prefix(8))-\(UUID().uuidString)"
         UserDefaults.standard.set(newID, forKey: key)
+        print("🔵 generatePlayerID: created new=\(newID.prefix(12))...")
         return newID
     }
 
     static func getLocalPlayerName() -> String {
         return UIDevice.current.name.prefix(20).description
+    }
+
+    // MARK: - Pending Attempt Persistence
+
+    /// Key for storing pending attempts that were recorded but not sent (round-specific)
+    private static func pendingAttemptKey(matchID: String, roundNumber: Int) -> String {
+        return "PendingAttempt_\(matchID)_\(roundNumber)"
+    }
+
+    /// Key for tracking unsent turn results (match-level, not round-specific)
+    private static func unsentResultsKey(matchID: String) -> String {
+        return "UnsentResults_\(matchID)"
+    }
+
+    /// Save a pending attempt to UserDefaults (for when extension is dismissed mid-game)
+    func savePendingAttempt(score: Int, ghostData: GhostReplayData) {
+        let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
+        let data: [String: Any] = [
+            "score": score,
+            "playerID": localPlayerID,
+            "timestamp": Date().timeIntervalSince1970,
+            "roundNumber": match.currentRoundNumber
+        ]
+        // Store ghost data separately as encoded data
+        if let ghostEncoded = try? JSONEncoder().encode(ghostData) {
+            UserDefaults.standard.set(ghostEncoded, forKey: "\(roundKey)_ghost")
+        }
+        UserDefaults.standard.set(data, forKey: roundKey)
+
+        // Also set match-level flag for unsent results
+        let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
+        UserDefaults.standard.set(true, forKey: unsentKey)
+
+        print("🔵 Saved pending attempt: score=\(score), round=\(match.currentRoundNumber)")
+    }
+
+    /// Check for and restore any pending attempt for current round
+    func restorePendingAttemptIfNeeded() {
+        let key = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
+        guard let data = UserDefaults.standard.dictionary(forKey: key),
+              let score = data["score"] as? Int,
+              let playerID = data["playerID"] as? String,
+              playerID == localPlayerID else {
+            return
+        }
+
+        // Check if this attempt is already in the match
+        if let round = match.currentRound,
+           round.attempts.contains(where: { $0.playerID == localPlayerID }) {
+            // Already recorded, clean up
+            clearPendingAttempt()
+            return
+        }
+
+        // Restore ghost data
+        var ghostData: GhostReplayData?
+        if let ghostEncoded = UserDefaults.standard.data(forKey: "\(key)_ghost") {
+            ghostData = try? JSONDecoder().decode(GhostReplayData.self, from: ghostEncoded)
+        }
+
+        print("🔵 Restoring pending attempt: score=\(score), round=\(match.currentRoundNumber)")
+        recordAttemptLocally(score: score, ghostData: ghostData)
+        // NOTE: Don't clear pending here - it will be cleared when sendTurn() is called
+        // The match-level unsentResults flag ensures we know there's data to send
+    }
+
+    /// Clear pending attempt after it's been sent
+    func clearPendingAttempt() {
+        // Clear round-specific data
+        let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
+        UserDefaults.standard.removeObject(forKey: roundKey)
+        UserDefaults.standard.removeObject(forKey: "\(roundKey)_ghost")
+
+        // Clear match-level unsent results flag
+        let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
+        UserDefaults.standard.removeObject(forKey: unsentKey)
+        print("🔵 Cleared pending attempt and unsent results flag")
+    }
+
+    /// Check if there's a pending (unsent) attempt for this match
+    /// Uses match-level flag that persists even after round advancement
+    func hasPendingAttempt() -> Bool {
+        let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
+        let hasUnsent = UserDefaults.standard.bool(forKey: unsentKey)
+        print("🔵 hasPendingAttempt: \(hasUnsent) (matchID: \(match.matchID.prefix(8))...)")
+        return hasUnsent
     }
 }

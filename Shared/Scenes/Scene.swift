@@ -81,6 +81,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             return
         }
 
+        // Set background color to match the sky - prevents gray showing on rubber-band scroll
+        self.backgroundColor = SKColor(red: 0.31, green: 0.63, blue: 0.79, alpha: 1.0)
+
         // Override device scale if forced to phone scale (for iMessage on iPad)
         if forcePhoneScale && deviceScale != 1.0 {
             deviceScale = 1.0
