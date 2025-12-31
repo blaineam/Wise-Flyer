@@ -261,10 +261,11 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
             data.append(0)
         }
 
-        // Encode rounds
+        // Encode rounds - only include ghost data for current round to save space
         data.append(UInt8(rounds.count))
         for round in rounds {
-            encodeRound(round, to: &data)
+            let includeGhosts = (round.roundNumber == currentRoundNumber)
+            encodeRound(round, includeGhostData: includeGhosts, to: &data)
         }
 
         // Compress
@@ -290,7 +291,7 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         data.append(UInt8(player.letters.count))
     }
 
-    private func encodeRound(_ round: PortableRound, to data: inout Data) {
+    private func encodeRound(_ round: PortableRound, includeGhostData: Bool, to data: inout Data) {
         // Round number (2 bytes)
         var roundNum = UInt16(round.roundNumber)
         data.append(Data(bytes: &roundNum, count: 2))
@@ -303,14 +304,16 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         var score = Int16(round.scoreToBeat ?? -1)
         data.append(Data(bytes: &score, count: 2))
 
-        // Attempts
+        // Attempts - only include ghost for first attempt in current round (opponent needs to see it)
         data.append(UInt8(round.attempts.count))
-        for attempt in round.attempts {
-            encodeAttempt(attempt, to: &data)
+        for (index, attempt) in round.attempts.enumerated() {
+            // Only include ghost data for first attempt of current round
+            let includeGhost = includeGhostData && index == 0
+            encodeAttempt(attempt, includeGhostData: includeGhost, to: &data)
         }
     }
 
-    private func encodeAttempt(_ attempt: PortableAttempt, to data: inout Data) {
+    private func encodeAttempt(_ attempt: PortableAttempt, includeGhostData: Bool = true, to data: inout Data) {
         // Player ID
         let idData = Data(attempt.playerID.utf8)
         data.append(UInt8(idData.count))
@@ -327,8 +330,8 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         // Is complete (1 byte)
         data.append(attempt.isComplete ? 1 : 0)
 
-        // Ghost data (compact binary)
-        if let ghost = attempt.ghostData {
+        // Ghost data (compact binary) - only include if requested
+        if includeGhostData, let ghost = attempt.ghostData {
             data.append(1)
             encodeGhost(ghost, to: &data)
         } else {
