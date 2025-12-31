@@ -90,17 +90,28 @@ struct iMessageGameView: View {
                 SpriteView(scene: viewModel.scene)
                     .ignoresSafeArea()
                     .onAppear {
-                        viewModel.scene.size = geo.size
-                        lastSize = geo.size
-                        viewModel.startGame()
-                        hasInitialized = true
+                        // Delay slightly to ensure view is fully rendered
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                            guard geo.size.width > 0 && geo.size.height > 0 else {
+                                print("⚠️ onAppear: Invalid geometry size, will retry on size change")
+                                return
+                            }
+                            viewModel.scene.size = geo.size
+                            lastSize = geo.size
+                            viewModel.startGame()
+                            hasInitialized = true
+                        }
                     }
                     .onChange(of: geo.size) { oldSize, newSize in
-                        if newSize != lastSize {
+                        if newSize != lastSize && newSize.width > 0 && newSize.height > 0 {
                             viewModel.scene.size = newSize
                             lastSize = newSize
-                            // NEVER restart due to geometry changes after initial setup
-                            // Swipe gestures can cause size changes - ignore them completely
+                            // If we haven't initialized yet and now have valid size, start the game
+                            if !hasInitialized {
+                                print("🔵 Starting game on valid geometry change")
+                                viewModel.startGame()
+                                hasInitialized = true
+                            }
                         }
                     }
 
