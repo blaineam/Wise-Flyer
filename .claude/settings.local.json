@@ -32,7 +32,12 @@
       "Bash(xcrun --sdk iphoneos assetutil:*)",
       "Bash(unzip:*)",
       "Bash(chmod:*)",
-      "Bash(do echo \"=== $f ===\")"
+      "Bash(do echo \"=== $f ===\")",
+      "Bash(xcrun xctrace:*)",
+      "Bash(log stream --device 00008150-00160DCE1440401C --level debug)",
+      "Bash(log stream:*)",
+      "Bash(xcrun devicectl device info:*)",
+      "Bash(git checkout:*)"
     ],
     "deny": [],
     "ask": []
