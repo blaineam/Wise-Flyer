@@ -127,11 +127,15 @@ class iMessageMatchProvider {
             currentRound.scoreToBeat = score
             match.rounds[roundIndex] = currentRound
 
+            // Set turn to the OTHER player
+            // If player2 hasn't joined yet, leave currentTurnPlayerID as empty
+            // The isWaitingForOpponent logic will handle it by checking actual attempts
             if localPlayerID == match.player1.playerID {
-                match.currentTurnPlayerID = match.player2?.playerID ?? match.player1.playerID
+                match.currentTurnPlayerID = match.player2?.playerID ?? ""
             } else {
                 match.currentTurnPlayerID = match.player1.playerID
             }
+            print("🔵 recordAttemptLocally: Set currentTurnPlayerID to \(match.currentTurnPlayerID.prefix(8))...")
 
         } else if currentRound.attempts.count == 2 {
             match.rounds[roundIndex] = currentRound
@@ -144,8 +148,12 @@ class iMessageMatchProvider {
     func sendTurn() {
         print("📱 [Provider] sendTurn called - status: \(match.status), onTurnComplete set: \(onTurnComplete != nil)")
 
-        // Clear any pending attempt now that we're sending
-        clearPendingAttempt()
+        // NOTE: Do NOT clear pending attempt or saved match state here!
+        // The user might delete the message from the text field before actually sending.
+        // These will be cleared when we receive the opponent's response, confirming
+        // that our turn was successfully delivered.
+        // See restorePendingAttemptIfNeeded() and restoreSavedMatchStateIfNeeded()
+        // which clear these when the incoming URL contains our attempt.
 
         if match.status == .completed {
             let winnerID = match.player1.hasLost ? (match.player2?.playerID ?? "") : match.player1.playerID
@@ -307,6 +315,11 @@ class iMessageMatchProvider {
         return "UnsentResults_\(matchID)"
     }
 
+    /// Key for storing full match state (for when player takes consecutive turns)
+    private static func savedMatchStateKey(matchID: String) -> String {
+        return "SavedMatchState_\(matchID)"
+    }
+
     /// Save a pending attempt to UserDefaults (for when extension is dismissed mid-game)
     func savePendingAttempt(score: Int, ghostData: GhostReplayData) {
         let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
@@ -331,6 +344,37 @@ class iMessageMatchProvider {
 
     /// Check for and restore any pending attempt for current round
     func restorePendingAttemptIfNeeded() {
+        // First, clean up pending data for PREVIOUS rounds that are confirmed delivered
+        // This handles the case where match advanced to a new round after opponent responded
+        var clearedPreviousRounds = false
+        for round in match.rounds where round.roundNumber < match.currentRoundNumber {
+            let prevKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: round.roundNumber)
+            if let prevData = UserDefaults.standard.dictionary(forKey: prevKey),
+               let prevPlayerID = prevData["playerID"] as? String,
+               prevPlayerID == localPlayerID {
+                // We have pending data for a previous round - check if it's in the match
+                if round.attempts.contains(where: { $0.playerID == localPlayerID }) {
+                    // Our previous round attempt is confirmed, clear just this round's pending data
+                    print("🔵 restorePendingAttemptIfNeeded: Previous round \(round.roundNumber) confirmed delivery, clearing its pending data")
+                    UserDefaults.standard.removeObject(forKey: prevKey)
+                    UserDefaults.standard.removeObject(forKey: "\(prevKey)_ghost")
+                    clearedPreviousRounds = true
+                }
+            }
+        }
+
+        // Check if current round has pending data
+        let currentKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
+        let hasCurrentPending = UserDefaults.standard.dictionary(forKey: currentKey) != nil
+
+        // If we cleared previous rounds but have no current pending, clear the match-level flag
+        if clearedPreviousRounds && !hasCurrentPending {
+            let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
+            UserDefaults.standard.removeObject(forKey: unsentKey)
+            print("🔵 restorePendingAttemptIfNeeded: Cleared match-level unsent flag (no current pending)")
+            return
+        }
+
         let key = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
         guard let data = UserDefaults.standard.dictionary(forKey: key),
               let score = data["score"] as? Int,
@@ -342,8 +386,17 @@ class iMessageMatchProvider {
         // Check if this attempt is already in the match
         if let round = match.currentRound,
            round.attempts.contains(where: { $0.playerID == localPlayerID }) {
-            // Already recorded, clean up
-            clearPendingAttempt()
+            // Our attempt is in the match, but we should ONLY clear pending
+            // when the round is COMPLETE (both players have played).
+            // If only we have played, we still need to SEND this turn!
+            if round.attempts.count >= 2 {
+                // Round is complete - opponent has responded, safe to clear
+                print("🔵 restorePendingAttemptIfNeeded: Round complete, clearing pending")
+                clearPendingAttempt()
+            } else {
+                // Round not complete - we have an unsent attempt
+                print("🔵 restorePendingAttemptIfNeeded: Our attempt in match but round incomplete, keeping pending flag")
+            }
             return
         }
 
@@ -360,16 +413,20 @@ class iMessageMatchProvider {
     }
 
     /// Clear pending attempt after it's been sent
+    /// Clears ALL pending attempts for all rounds (handles consecutive turns)
     func clearPendingAttempt() {
-        // Clear round-specific data
-        let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
-        UserDefaults.standard.removeObject(forKey: roundKey)
-        UserDefaults.standard.removeObject(forKey: "\(roundKey)_ghost")
+        // Clear pending attempts for ALL rounds in this match
+        // This handles consecutive turns where multiple rounds might have pending data
+        for round in match.rounds {
+            let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: round.roundNumber)
+            UserDefaults.standard.removeObject(forKey: roundKey)
+            UserDefaults.standard.removeObject(forKey: "\(roundKey)_ghost")
+        }
 
         // Clear match-level unsent results flag
         let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
         UserDefaults.standard.removeObject(forKey: unsentKey)
-        print("🔵 Cleared pending attempt and unsent results flag")
+        print("🔵 Cleared ALL pending attempts (\(match.rounds.count) rounds) and unsent results flag")
     }
 
     /// Check if there's a pending (unsent) attempt for this match
@@ -379,5 +436,87 @@ class iMessageMatchProvider {
         let hasUnsent = UserDefaults.standard.bool(forKey: unsentKey)
         print("🔵 hasPendingAttempt: \(hasUnsent) (matchID: \(match.matchID.prefix(8))...)")
         return hasUnsent
+    }
+
+    /// Save the full match state for restoration after extension is dismissed
+    /// This is critical for consecutive turns (when player loses and must play next round)
+    func saveMatchState() {
+        // Validate match state before saving - ensure current round exists
+        let currentRoundExists = match.rounds.contains { $0.roundNumber == match.currentRoundNumber }
+        if !currentRoundExists {
+            print("🔴 Cannot save corrupted match state (round \(match.currentRoundNumber) doesn't exist in rounds \(match.rounds.map { $0.roundNumber }))")
+            return
+        }
+
+        guard let encoded = match.encodeToURLString() else {
+            print("🔴 Failed to encode match state for saving")
+            return
+        }
+        let key = Self.savedMatchStateKey(matchID: match.matchID)
+        UserDefaults.standard.set(encoded, forKey: key)
+        print("🔵 Saved full match state (round \(match.currentRoundNumber), rounds: \(match.rounds.map { $0.roundNumber }), status: \(match.status))")
+    }
+
+    /// Restore saved match state if it exists and is more recent than the provided match
+    /// Returns true if a more recent state was restored
+    static func restoreSavedMatchStateIfNeeded(into match: inout PortableAttackMatch, localPlayerID: String) -> Bool {
+        let key = savedMatchStateKey(matchID: match.matchID)
+        guard let encoded = UserDefaults.standard.string(forKey: key),
+              let savedMatch = PortableAttackMatch.decode(from: encoded) else {
+            print("🔵 No saved match state found for \(match.matchID.prefix(8))...")
+            return false
+        }
+
+        // Validate saved match state - currentRoundNumber must have a corresponding round
+        let savedRoundExists = savedMatch.rounds.contains { $0.roundNumber == savedMatch.currentRoundNumber }
+        if !savedRoundExists {
+            print("🔴 Saved match state is corrupted (round \(savedMatch.currentRoundNumber) missing), clearing")
+            UserDefaults.standard.removeObject(forKey: key)
+            return false
+        }
+
+        // Compare which state is more recent by looking at:
+        // 1. Higher round number = more recent
+        // 2. Same round but more attempts = more recent
+        let urlRound = match.currentRound
+        let savedRound = savedMatch.currentRound
+
+        let urlRoundNum = urlRound?.roundNumber ?? 0
+        let savedRoundNum = savedRound?.roundNumber ?? 0
+        let urlAttempts = urlRound?.attempts.count ?? 0
+        let savedAttempts = savedRound?.attempts.count ?? 0
+
+        // Also check if saved state has our attempt when URL state doesn't
+        let urlHasOurAttempt = urlRound?.attempts.contains { $0.playerID == localPlayerID } ?? false
+        let savedHasOurAttempt = savedRound?.attempts.contains { $0.playerID == localPlayerID } ?? false
+
+        print("🔵 Comparing states - URL: round \(urlRoundNum) (\(urlAttempts) attempts, hasOurs: \(urlHasOurAttempt)), Saved: round \(savedRoundNum) (\(savedAttempts) attempts, hasOurs: \(savedHasOurAttempt))")
+        print("🔵 URL rounds: \(match.rounds.map { $0.roundNumber }), Saved rounds: \(savedMatch.rounds.map { $0.roundNumber })")
+
+        // Saved is more recent if:
+        // - Higher round number, OR
+        // - Same round but more attempts, OR
+        // - Same round/attempts but saved has our attempt while URL doesn't
+        let savedIsMoreRecent = savedRoundNum > urlRoundNum ||
+            (savedRoundNum == urlRoundNum && savedAttempts > urlAttempts) ||
+            (savedRoundNum == urlRoundNum && savedAttempts == urlAttempts && savedHasOurAttempt && !urlHasOurAttempt)
+
+        if savedIsMoreRecent {
+            print("🔵 Restoring saved match state (round \(savedRoundNum) is more recent)")
+            match = savedMatch
+            return true
+        }
+
+        print("🔵 URL match state is current, clearing saved state")
+        // URL state is current, clear the saved state
+        UserDefaults.standard.removeObject(forKey: key)
+        return false
+    }
+
+    /// Clear saved match state after successfully sending turn
+    func clearSavedMatchState() {
+        let key = Self.savedMatchStateKey(matchID: match.matchID)
+        UserDefaults.standard.removeObject(forKey: key)
+        print("🔵 Cleared saved match state")
     }
 }

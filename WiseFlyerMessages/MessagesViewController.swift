@@ -25,6 +25,11 @@ class MessagesViewController: MSMessagesAppViewController {
     private var gameplayController: iMessageGameplayController?
     private var isGameplayPresented = false
 
+    /// Debounce rapid transition events to prevent crash from rapid swipes
+    private var lastTransitionTime: Date = .distantPast
+    private let transitionDebounceInterval: TimeInterval = 0.3
+    private var isProcessingTransition = false
+
     // MARK: - Lifecycle
 
     override func viewDidLoad() {
@@ -237,19 +242,29 @@ class MessagesViewController: MSMessagesAppViewController {
            let url = message.url,
            let match = extractMatchFromURL(url) {
             print("🔵 Found existing match")
-            // Check if player has already played (waiting for opponent)
-            let localID = iMessageMatchProvider.generatePlayerID()
-            let waiting = isWaitingForOpponent(in: match, localPlayerID: localID)
-            // Show loading UI while setting up (not "Send Challenge")
-            setupLoadingUI(waitingForOpponent: waiting)
+            // Show loading UI while setting up
+            setupLoadingUI(waitingForOpponent: false)
+            // Setup match - this may restore saved state
             setupMatch(match, conversation: conversation)
+
+            // Now check waiting status using the potentially restored match
+            guard let provider = matchProvider else { return }
+            let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+
             if presentationStyle == .expanded {
-                // If player has already played, don't present game - show waiting
-                if waiting {
+                // If there's a pending attempt, present gameplay to show result
+                if provider.hasPendingAttempt() {
+                    print("🔵 Has pending attempt, presenting gameplay")
+                    presentGameplay()
+                } else if waiting {
                     print("🔵 Player already played, showing waiting UI")
+                    setupLoadingUI(waitingForOpponent: true)
                 } else {
                     presentGameplay()
                 }
+            } else {
+                // Update loading UI with correct waiting status
+                setupLoadingUI(waitingForOpponent: waiting)
             }
         } else {
             // No existing match - show the challenge screen
@@ -257,9 +272,88 @@ class MessagesViewController: MSMessagesAppViewController {
         }
     }
 
+    /// Stored reference to disabled sheet gestures
+    private var disabledSheetGestures: [UIGestureRecognizer] = []
+
+    override func willTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
+        super.willTransition(to: presentationStyle)
+        print("🔵 willTransition to: \(presentationStyle.rawValue), gameplayController: \(gameplayController != nil)")
+
+        // Prevent collapsing anytime gameplay is visible (not just when bird is flying)
+        // The SpriteKit view can crash from rapid layoutSubviews during sheet transitions
+        if presentationStyle == .compact && gameplayController != nil && isGameplayPresented {
+            print("🔵 Preventing collapse while gameplay is visible")
+            // Request to stay expanded
+            DispatchQueue.main.async {
+                self.requestPresentationStyle(.expanded)
+            }
+            return
+        }
+
+        // Pause scene before transition to reduce GPU load during animation
+        gameplayController?.pauseScene()
+    }
+
+    /// Disable sheet gestures to prevent collapse during gameplay
+    func disableSheetGestures() {
+        guard disabledSheetGestures.isEmpty else { return }
+
+        // Walk up from our view to find and disable pan gestures
+        var currentView: UIView? = view
+        while let v = currentView {
+            for gesture in v.gestureRecognizers ?? [] {
+                if gesture is UIPanGestureRecognizer && gesture.isEnabled {
+                    gesture.isEnabled = false
+                    disabledSheetGestures.append(gesture)
+                    print("🔵 Disabled gesture on: \(type(of: v))")
+                }
+            }
+            currentView = v.superview
+        }
+
+        // Also check the window
+        if let window = view.window {
+            for gesture in window.gestureRecognizers ?? [] {
+                if gesture is UIPanGestureRecognizer && gesture.isEnabled {
+                    gesture.isEnabled = false
+                    disabledSheetGestures.append(gesture)
+                    print("🔵 Disabled gesture on window")
+                }
+            }
+        }
+
+        print("🔵 Total disabled gestures: \(disabledSheetGestures.count)")
+    }
+
+    /// Re-enable sheet gestures
+    func enableSheetGestures() {
+        for gesture in disabledSheetGestures {
+            gesture.isEnabled = true
+        }
+        print("🔵 Re-enabled \(disabledSheetGestures.count) gestures")
+        disabledSheetGestures.removeAll()
+    }
+
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.didTransition(to: presentationStyle)
         print("🔵 didTransition to: \(presentationStyle.rawValue)")
+
+        // Debounce rapid transitions to prevent crash from rapid swipes
+        let now = Date()
+        let timeSinceLastTransition = now.timeIntervalSince(lastTransitionTime)
+        guard timeSinceLastTransition >= transitionDebounceInterval else {
+            print("🔵 Debouncing rapid transition (interval: \(timeSinceLastTransition)s)")
+            return
+        }
+        lastTransitionTime = now
+
+        // Prevent concurrent transition handling
+        guard !isProcessingTransition else {
+            print("🔵 Already processing a transition, skipping")
+            return
+        }
+        isProcessingTransition = true
+        defer { isProcessingTransition = false }
 
         guard activeConversation != nil else { return }
 
@@ -281,6 +375,12 @@ class MessagesViewController: MSMessagesAppViewController {
         } else if presentationStyle == .compact {
             // Extension collapsed - save any unsent attempt
             gameplayController?.saveStateOnDismiss()
+        }
+
+        // Resume scene after transition completes (if still expanded and game is active)
+        if presentationStyle == .expanded {
+            // Force restart the scene to recover from any broken state after collapse
+            gameplayController?.restartSceneIfNeeded()
         }
     }
 
@@ -304,11 +404,8 @@ class MessagesViewController: MSMessagesAppViewController {
 
         print("🔵 didSelect: Reloading match data")
 
-        // Check if player has already played (waiting for opponent)
-        let localID = iMessageMatchProvider.generatePlayerID()
-        let waiting = isWaitingForOpponent(in: match, localPlayerID: localID)
         // Show loading UI while reloading
-        setupLoadingUI(waitingForOpponent: waiting)
+        setupLoadingUI(waitingForOpponent: false)
 
         // Reset gameplay state to force reload
         isGameplayPresented = false
@@ -317,23 +414,35 @@ class MessagesViewController: MSMessagesAppViewController {
         gameplayController?.removeFromParent()
         gameplayController = nil
 
-        // Setup with new match data
+        // Setup with new match data - this may restore saved state
         setupMatch(match, conversation: conversation)
+
+        // Now check waiting status using the potentially restored match
+        guard let provider = matchProvider else { return }
+        let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
         // Present if already expanded
         if presentationStyle == .expanded {
-            // If player has already played, don't present game - show waiting
-            if waiting {
+            // If there's a pending attempt, present gameplay to show result
+            if provider.hasPendingAttempt() {
+                print("🔵 didSelect: Has pending attempt, presenting gameplay")
+                presentGameplay()
+            } else if waiting {
                 print("🔵 didSelect: Player already played, showing waiting UI")
+                setupLoadingUI(waitingForOpponent: true)
             } else {
                 presentGameplay()
             }
+        } else {
+            // Update loading UI with correct waiting status
+            setupLoadingUI(waitingForOpponent: waiting)
         }
     }
 
     // MARK: - Match Setup
 
     /// Check if the local player is waiting for opponent to play
+    /// This now derives turn state from actual attempts rather than relying on currentTurnPlayerID
     private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
         guard let currentRound = match.currentRound else {
             print("🔵 isWaitingForOpponent: No current round found")
@@ -341,36 +450,49 @@ class MessagesViewController: MSMessagesAppViewController {
         }
 
         let localAttempt = currentRound.attempts.first { $0.playerID == localPlayerID }
+        let opponentAttempt = currentRound.attempts.first { $0.playerID != localPlayerID }
         let attemptCount = currentRound.attempts.count
-        let isMyTurn = match.currentTurnPlayerID == localPlayerID
 
         print("🔵 isWaitingForOpponent: Round \(currentRound.roundNumber), attempts: \(attemptCount)")
         print("🔵   localID: \(localPlayerID.prefix(8))..., player1ID: \(match.player1.playerID.prefix(8))..., player2: \(match.player2?.playerID.prefix(8) ?? "nil")")
-        print("🔵   hasLocalAttempt: \(localAttempt != nil), isMyTurn: \(isMyTurn), currentTurnID: \(match.currentTurnPlayerID.prefix(8))...")
+        print("🔵   hasLocalAttempt: \(localAttempt != nil), hasOpponentAttempt: \(opponentAttempt != nil)")
 
-        // Round complete - not waiting
+        // Round complete (2 attempts) - not waiting, show result
         if attemptCount >= 2 { return false }
 
         // Local player already played this round - waiting for opponent
         if localAttempt != nil { return true }
 
-        // Special case: Player 2 joining the match
-        // If player2 is nil and local player is NOT player1, this is player2 joining
-        let isPlayer2Joining = match.player2 == nil && localPlayerID != match.player1.playerID
-        print("🔵   isPlayer2Joining: \(isPlayer2Joining) (player2==nil: \(match.player2 == nil), localID!=p1: \(localPlayerID != match.player1.playerID))")
-
-        if isPlayer2Joining {
-            // Player 2 can always play when joining - either:
-            // - No one has played yet (attemptCount == 0): Player 2 can go first
-            // - Player 1 has played (attemptCount == 1): Player 2's turn to beat the score
-            if attemptCount <= 1 {
-                print("🔵 isWaitingForOpponent: Player 2 joining - their turn to play! (attempts: \(attemptCount))")
-                return false
-            }
+        // Local player hasn't played yet
+        // If opponent has played (1 attempt), it's definitely our turn to respond
+        if opponentAttempt != nil {
+            print("🔵 isWaitingForOpponent: Opponent already played, our turn to respond")
+            return false
         }
 
-        // Round has 0 or 1 attempts, local player hasn't played yet
-        // Check if it's actually their turn
+        // No one has played yet (0 attempts)
+        // Check if we're player 2 joining OR if we're supposed to go first
+
+        // Player 2 joining - they can always play
+        let isPlayer2Joining = match.player2 == nil && localPlayerID != match.player1.playerID
+        if isPlayer2Joining {
+            print("🔵 isWaitingForOpponent: Player 2 joining - their turn to play!")
+            return false
+        }
+
+        // Round has 0 attempts - use currentTurnPlayerID to determine who goes first
+        // But also check if local player is one of the match players
+        let isLocalPlayerInMatch = localPlayerID == match.player1.playerID ||
+                                   localPlayerID == match.player2?.playerID
+
+        if !isLocalPlayerInMatch {
+            print("🔵 isWaitingForOpponent: Local player not in match yet")
+            return false // Allow them to join
+        }
+
+        let isMyTurn = match.currentTurnPlayerID == localPlayerID
+        print("🔵   isMyTurn: \(isMyTurn), currentTurnID: \(match.currentTurnPlayerID.prefix(8))...")
+
         if !isMyTurn {
             // Not my turn - waiting for opponent to go first
             return true
@@ -384,15 +506,23 @@ class MessagesViewController: MSMessagesAppViewController {
         let playerID = iMessageMatchProvider.generatePlayerID()
         let playerName = iMessageMatchProvider.getLocalPlayerName()
 
+        // Check if there's a saved match state that's more recent than the URL state
+        // This handles the case where player took consecutive turns and dismissed mid-game
+        var matchToUse = match
+        let restoredFromSaved = iMessageMatchProvider.restoreSavedMatchStateIfNeeded(into: &matchToUse, localPlayerID: playerID)
+        if restoredFromSaved {
+            print("🔵 setupMatch: Using restored match state instead of URL state")
+        }
+
         let provider = iMessageMatchProvider(
             conversation: conversation,
             extensionContext: extensionContext,
-            existingMatch: match,
+            existingMatch: matchToUse,
             playerID: playerID,
             playerName: playerName
         )
 
-        if match.player2 == nil && match.player1.playerID != playerID {
+        if matchToUse.player2 == nil && matchToUse.player1.playerID != playerID {
             provider.joinMatch(playerID: playerID, playerName: playerName)
         }
 
@@ -505,12 +635,19 @@ class MessagesViewController: MSMessagesAppViewController {
             },
             onClose: { [weak self] in
                 guard let self = self else { return }
+                // Mark as abandoning BEFORE any state saving happens
+                // This prevents saving corrupted state when user presses X
+                self.gameplayController?.abandonAttempt()
+                // Re-enable sheet gestures when closing gameplay
+                self.enableSheetGestures()
+                // Mark gameplay as not presented BEFORE requesting compact
+                // This allows willTransition to permit the collapse
+                self.isGameplayPresented = false
                 // Check if match is complete - if so, reset to challenge screen
                 if self.matchProvider?.match.status == .completed {
                     print("🔵 Match completed, resetting to challenge screen")
                     self.matchProvider = nil
                     self.currentMatch = nil
-                    self.isGameplayPresented = false
                     self.gameplayController?.willMove(toParent: nil)
                     self.gameplayController?.view.removeFromSuperview()
                     self.gameplayController?.removeFromParent()
@@ -536,10 +673,19 @@ class MessagesViewController: MSMessagesAppViewController {
         controller.didMove(toParent: self)
         self.gameplayController = controller
         print("🔵 Gameplay controller presented")
+
+        // Disable sheet gestures immediately when gameplay is shown
+        // This prevents collapsing before the bird even starts flying
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.disableSheetGestures()
+        }
     }
 
     private func sendTurnMessage(match: PortableAttackMatch) {
         print("🔵 sendTurnMessage called - round: \(match.currentRoundNumber), status: \(match.status)")
+        // Re-enable sheet gestures and mark gameplay as not presented before collapsing
+        enableSheetGestures()
+        isGameplayPresented = false
 
         let isMatchComplete = match.status == .completed
 
