@@ -118,10 +118,16 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
     
     func createBackground() {
-        self.back = SKScrollingNode.scrollingNode("back", containerSize: self.frame.size);
-        //self.setScale(2.0);
+        // Extend background above visible area to handle iMessage sheet rubber-banding
+        // The extra padding ensures no gap shows when the view temporarily shifts
+        let topPadding: CGFloat = 100
+        let extendedSize = CGSize(width: self.frame.size.width, height: self.frame.size.height + topPadding)
+
+        self.back = SKScrollingNode.scrollingNode("back", containerSize: extendedSize);
         self.back!.scrollingSpeed = BACK_SCROLLING_SPEED;
         self.back!.anchorPoint = CGPoint.zero;
+        // Background positioned at origin - the extra height extends above the visible frame
+        self.back!.position = CGPoint.zero
         self.back!.physicsBody = SKPhysicsBody(edgeLoopFrom: self.frame);
         self.back!.physicsBody!.categoryBitMask = Constants.BACK_BIT_MASK;
         self.back!.physicsBody!.contactTestBitMask = Constants.BIRD_BIT_MASK;
