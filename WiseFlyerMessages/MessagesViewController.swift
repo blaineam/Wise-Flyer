@@ -45,6 +45,9 @@ class MessagesViewController: MSMessagesAppViewController {
         // Clear existing subviews
         for subview in view.subviews { subview.removeFromSuperview() }
 
+        // Remove any existing tap gestures
+        view.gestureRecognizers?.forEach { view.removeGestureRecognizer($0) }
+
         // Stars background (dark with particle-like effect)
         let starsView = UIView()
         starsView.backgroundColor = UIColor(red: 0.02, green: 0.04, blue: 0.12, alpha: 1.0)
@@ -124,6 +127,9 @@ class MessagesViewController: MSMessagesAppViewController {
     private func setupLoadingUI(waitingForOpponent: Bool = false) {
         // Clear existing subviews
         for subview in view.subviews { subview.removeFromSuperview() }
+
+        // Remove any existing tap gestures
+        view.gestureRecognizers?.forEach { view.removeGestureRecognizer($0) }
 
         // Dark space background
         view.backgroundColor = UIColor(red: 0.02, green: 0.04, blue: 0.12, alpha: 1.0)
@@ -224,6 +230,17 @@ class MessagesViewController: MSMessagesAppViewController {
             spinner.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 16),
             spinner.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
         ])
+
+        // Add tap gesture to expand when showing "TAP TO PLAY"
+        if !waitingForOpponent {
+            let tapGesture = UITapGestureRecognizer(target: self, action: #selector(loadingViewTapped))
+            view.addGestureRecognizer(tapGesture)
+        }
+    }
+
+    @objc private func loadingViewTapped() {
+        print("🔵 Loading view tapped, requesting expanded presentation")
+        requestPresentationStyle(.expanded)
     }
 
     override func viewDidAppear(_ animated: Bool) {
