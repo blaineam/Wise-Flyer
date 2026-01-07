@@ -623,9 +623,15 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         // Check if this is a received completed match result
         // (match was already complete when we opened it)
+        // BUT if we have pending match results to send, we're NOT just viewing - we need to send!
         if provider.match.status == .completed {
-            print("🔵 startGame: Match already completed, viewing received result")
-            isViewingReceivedResult = true
+            if provider.hasPendingMatchResult() {
+                print("🔵 startGame: Match completed but we have pending results to send")
+                isViewingReceivedResult = false
+            } else {
+                print("🔵 startGame: Match already completed, viewing received result")
+                isViewingReceivedResult = true
+            }
         }
 
         guard let round = provider.match.currentRound else {
@@ -694,8 +700,16 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     }
 
     func submitScore() {
-        print("🔵 submitScore called, onTurnComplete set: \(provider.onTurnComplete != nil)")
+        print("🔵 submitScore called, onTurnComplete set: \(provider.onTurnComplete != nil), isMatchOver: \(isMatchOver)")
         hasSubmittedTurn = true  // Prevent saveStateOnDismiss from saving after we've sent
+
+        // If match is complete, save pending match result before sending
+        // This allows us to show the result screen again if user doesn't actually send
+        if isMatchOver {
+            print("🔵 submitScore: Match is over, saving pending match result")
+            provider.savePendingMatchResult()
+        }
+
         provider.sendTurn()
         print("🔵 submitScore: provider.sendTurn() returned")
     }

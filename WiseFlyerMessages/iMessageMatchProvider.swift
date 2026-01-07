@@ -320,6 +320,11 @@ class iMessageMatchProvider {
         return "SavedMatchState_\(matchID)"
     }
 
+    /// Key for tracking pending match completion results (match is over but results not sent)
+    private static func pendingMatchResultKey(matchID: String) -> String {
+        return "PendingMatchResult_\(matchID)"
+    }
+
     /// Save a pending attempt to UserDefaults (for when extension is dismissed mid-game)
     func savePendingAttempt(score: Int, ghostData: GhostReplayData) {
         let roundKey = Self.pendingAttemptKey(matchID: match.matchID, roundNumber: match.currentRoundNumber)
@@ -518,5 +523,65 @@ class iMessageMatchProvider {
         let key = Self.savedMatchStateKey(matchID: match.matchID)
         UserDefaults.standard.removeObject(forKey: key)
         print("🔵 Cleared saved match state")
+    }
+
+    // MARK: - Pending Match Results Persistence
+
+    /// Save pending match results when match is complete but user hasn't sent the message yet
+    func savePendingMatchResult() {
+        guard match.status == .completed else {
+            print("🔵 savePendingMatchResult: Match not completed, skipping")
+            return
+        }
+        guard let encoded = match.encodeToURLString() else {
+            print("🔴 savePendingMatchResult: Failed to encode match")
+            return
+        }
+        let key = Self.pendingMatchResultKey(matchID: match.matchID)
+        UserDefaults.standard.set(encoded, forKey: key)
+        print("🔵 Saved pending match result for match \(match.matchID.prefix(8))...")
+    }
+
+    /// Check if there are pending match results that haven't been sent
+    func hasPendingMatchResult() -> Bool {
+        let key = Self.pendingMatchResultKey(matchID: match.matchID)
+        let hasPending = UserDefaults.standard.string(forKey: key) != nil
+        print("🔵 hasPendingMatchResult: \(hasPending) for match \(match.matchID.prefix(8))...")
+        return hasPending
+    }
+
+    /// Restore pending match result state if exists
+    /// Returns the restored match if found, nil otherwise
+    static func restorePendingMatchResult(matchID: String) -> PortableAttackMatch? {
+        let key = pendingMatchResultKey(matchID: matchID)
+        guard let encoded = UserDefaults.standard.string(forKey: key),
+              let restoredMatch = PortableAttackMatch.decode(from: encoded) else {
+            print("🔵 restorePendingMatchResult: No pending result for \(matchID.prefix(8))...")
+            return nil
+        }
+        print("🔵 restorePendingMatchResult: Found pending result for \(matchID.prefix(8))...")
+        return restoredMatch
+    }
+
+    /// Clear pending match results after they've been confirmed sent
+    func clearPendingMatchResult() {
+        let key = Self.pendingMatchResultKey(matchID: match.matchID)
+        UserDefaults.standard.removeObject(forKey: key)
+        print("🔵 Cleared pending match result for \(match.matchID.prefix(8))...")
+    }
+
+    /// Clear all pending data for a match (used when starting fresh)
+    func clearAllPendingData() {
+        clearPendingAttempt()
+        clearPendingMatchResult()
+        clearSavedMatchState()
+        print("🔵 Cleared all pending data for match \(match.matchID.prefix(8))...")
+    }
+
+    /// Static method to clear pending match result by matchID
+    static func clearPendingMatchResult(matchID: String) {
+        let key = pendingMatchResultKey(matchID: matchID)
+        UserDefaults.standard.removeObject(forKey: key)
+        print("🔵 Cleared pending match result for \(matchID.prefix(8))...")
     }
 }
