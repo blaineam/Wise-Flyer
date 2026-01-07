@@ -695,11 +695,15 @@ class MessagesViewController: MSMessagesAppViewController {
         message.url = url
         message.summaryText = "challenges you to Wise Flyer Attack!"
 
-        conversation.insert(message) { error in
+        conversation.insert(message) { [weak self] error in
             if let error = error {
                 print("🔴 Error inserting challenge: \(error)")
             } else {
                 print("🔵 Challenge message inserted successfully")
+                // Collapse so user sees the message to send
+                DispatchQueue.main.async {
+                    self?.requestPresentationStyle(.compact)
+                }
             }
         }
     }
