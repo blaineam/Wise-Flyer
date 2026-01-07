@@ -245,32 +245,66 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        print("🔵 MessagesViewController viewDidAppear")
+        print("🔵 MessagesViewController viewDidAppear - presentationStyle: \(presentationStyle.rawValue)")
+
+        // Fallback: If we're expanded but gameplay isn't presented, try to present it
+        // This handles edge cases where didTransition doesn't fire properly
+        if presentationStyle == .expanded && !isGameplayPresented {
+            if let provider = matchProvider {
+                let hasPendingMatchResult = provider.hasPendingMatchResult()
+                let hasPendingAttempt = provider.hasPendingAttempt()
+                let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+
+                print("🔵 viewDidAppear fallback check - hasPendingMatch: \(hasPendingMatchResult), hasPendingAttempt: \(hasPendingAttempt), waiting: \(waiting)")
+
+                if hasPendingMatchResult || hasPendingAttempt {
+                    print("🔵 viewDidAppear: Fallback presenting gameplay for pending results")
+                    presentGameplay()
+                } else if !waiting {
+                    print("🔵 viewDidAppear: Fallback presenting gameplay")
+                    presentGameplay()
+                }
+            }
+        }
     }
 
     // MARK: - Conversation Handling
 
     override func willBecomeActive(with conversation: MSConversation) {
         super.willBecomeActive(with: conversation)
-        print("🔵 willBecomeActive called")
+        print("🔵 willBecomeActive called - presentationStyle: \(presentationStyle.rawValue)")
 
         // Check for existing match
         if let message = conversation.selectedMessage,
            let url = message.url,
            let match = extractMatchFromURL(url) {
-            print("🔵 Found existing match")
+            print("🔵 Found existing match: \(match.matchID.prefix(8))...")
             // Show loading UI while setting up
             setupLoadingUI(waitingForOpponent: false)
-            // Setup match - this may restore saved state
+            // Setup match - this may restore saved state or pending match result
             setupMatch(match, conversation: conversation)
 
             // Now check waiting status using the potentially restored match
-            guard let provider = matchProvider else { return }
+            guard let provider = matchProvider else {
+                print("🔴 willBecomeActive: matchProvider is nil after setup, falling back to simple UI")
+                setupSimpleUI()
+                return
+            }
             let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
+            // Check if match is complete with pending results (user needs to send the results)
+            let hasPendingMatchResult = provider.hasPendingMatchResult()
+            let hasPendingAttempt = provider.hasPendingAttempt()
+
+            print("🔵 willBecomeActive state - waiting: \(waiting), pendingMatchResult: \(hasPendingMatchResult), pendingAttempt: \(hasPendingAttempt)")
+
             if presentationStyle == .expanded {
-                // If there's a pending attempt, present gameplay to show result
-                if provider.hasPendingAttempt() {
+                // If there's a pending match result, present gameplay to show the result screen
+                if hasPendingMatchResult {
+                    print("🔵 Has pending match result, presenting gameplay to show result screen")
+                    presentGameplay()
+                } else if hasPendingAttempt {
+                    // If there's a pending attempt (turn not sent), present gameplay to show result
                     print("🔵 Has pending attempt, presenting gameplay")
                     presentGameplay()
                 } else if waiting {
@@ -281,10 +315,16 @@ class MessagesViewController: MSMessagesAppViewController {
                 }
             } else {
                 // Update loading UI with correct waiting status
-                setupLoadingUI(waitingForOpponent: waiting)
+                // For pending match results or pending attempts, show "TAP TO PLAY" to prompt user to expand and send
+                if hasPendingMatchResult || hasPendingAttempt {
+                    setupLoadingUI(waitingForOpponent: false)
+                } else {
+                    setupLoadingUI(waitingForOpponent: waiting)
+                }
             }
         } else {
             // No existing match - show the challenge screen
+            print("🔵 No existing match found, showing simple UI")
             setupSimpleUI()
         }
     }
@@ -375,8 +415,15 @@ class MessagesViewController: MSMessagesAppViewController {
         guard activeConversation != nil else { return }
 
         if presentationStyle == .expanded, let provider = matchProvider {
-            // If there's a pending (unsent) attempt, present gameplay to show result with Send Turn
-            if provider.hasPendingAttempt() {
+            // Check if match is complete with pending results
+            let hasPendingMatchResult = provider.hasPendingMatchResult()
+
+            if hasPendingMatchResult {
+                // Show the result screen so user can send the results
+                print("🔵 Has pending match result, presenting gameplay to show result screen")
+                presentGameplay()
+            } else if provider.hasPendingAttempt() {
+                // If there's a pending (unsent) attempt, present gameplay to show result with Send Turn
                 print("🔵 Has pending unsent attempt, presenting gameplay for Send Turn")
                 presentGameplay()
             } else {
@@ -431,17 +478,24 @@ class MessagesViewController: MSMessagesAppViewController {
         gameplayController?.removeFromParent()
         gameplayController = nil
 
-        // Setup with new match data - this may restore saved state
+        // Setup with new match data - this may restore saved state or pending match result
         setupMatch(match, conversation: conversation)
 
         // Now check waiting status using the potentially restored match
         guard let provider = matchProvider else { return }
         let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
+        // Check if match is complete with pending results
+        let hasPendingMatchResult = provider.hasPendingMatchResult()
+
         // Present if already expanded
         if presentationStyle == .expanded {
-            // If there's a pending attempt, present gameplay to show result
-            if provider.hasPendingAttempt() {
+            // If there's a pending match result, present gameplay to show the result screen
+            if hasPendingMatchResult {
+                print("🔵 didSelect: Has pending match result, presenting gameplay to show result screen")
+                presentGameplay()
+            } else if provider.hasPendingAttempt() {
+                // If there's a pending attempt, present gameplay to show result
                 print("🔵 didSelect: Has pending attempt, presenting gameplay")
                 presentGameplay()
             } else if waiting {
@@ -452,7 +506,11 @@ class MessagesViewController: MSMessagesAppViewController {
             }
         } else {
             // Update loading UI with correct waiting status
-            setupLoadingUI(waitingForOpponent: waiting)
+            if hasPendingMatchResult {
+                setupLoadingUI(waitingForOpponent: false)
+            } else {
+                setupLoadingUI(waitingForOpponent: waiting)
+            }
         }
     }
 
@@ -523,12 +581,33 @@ class MessagesViewController: MSMessagesAppViewController {
         let playerID = iMessageMatchProvider.generatePlayerID()
         let playerName = iMessageMatchProvider.getLocalPlayerName()
 
-        // Check if there's a saved match state that's more recent than the URL state
-        // This handles the case where player took consecutive turns and dismissed mid-game
+        // Check if there's a pending match result (match completed but not sent)
+        // This takes priority over other saved states
         var matchToUse = match
-        let restoredFromSaved = iMessageMatchProvider.restoreSavedMatchStateIfNeeded(into: &matchToUse, localPlayerID: playerID)
-        if restoredFromSaved {
-            print("🔵 setupMatch: Using restored match state instead of URL state")
+        if let pendingResult = iMessageMatchProvider.restorePendingMatchResult(matchID: match.matchID) {
+            // Check if the URL state indicates the message was delivered
+            // If the URL match is different (e.g., opponent has responded in a new game),
+            // or if this is a completely new conversation, clear the pending result
+            let urlMatchID = match.matchID
+            let pendingMatchID = pendingResult.matchID
+
+            if urlMatchID != pendingMatchID {
+                // Different match - the conversation has moved on, clear old pending result
+                print("🔵 setupMatch: URL has different match, clearing old pending result")
+                iMessageMatchProvider.clearPendingMatchResult(matchID: pendingMatchID)
+                // Use URL state since it's a different match
+            } else {
+                // Same match - use the pending result so user can send it
+                print("🔵 setupMatch: Found pending match result, using that state")
+                matchToUse = pendingResult
+            }
+        } else {
+            // Check if there's a saved match state that's more recent than the URL state
+            // This handles the case where player took consecutive turns and dismissed mid-game
+            let restoredFromSaved = iMessageMatchProvider.restoreSavedMatchStateIfNeeded(into: &matchToUse, localPlayerID: playerID)
+            if restoredFromSaved {
+                print("🔵 setupMatch: Using restored match state instead of URL state")
+            }
         }
 
         let provider = iMessageMatchProvider(
@@ -568,6 +647,13 @@ class MessagesViewController: MSMessagesAppViewController {
         guard let conversation = activeConversation else {
             print("🔴 No active conversation")
             return
+        }
+
+        // Clear any pending match results from previous matches
+        // User is starting a new challenge, so old pending results should be cleared
+        if let oldMatchID = currentMatch?.matchID {
+            print("🔵 sendChallengeTapped: Clearing pending data from old match \(oldMatchID.prefix(8))...")
+            iMessageMatchProvider.clearPendingMatchResult(matchID: oldMatchID)
         }
 
         let playerID = iMessageMatchProvider.generatePlayerID()
@@ -660,16 +746,32 @@ class MessagesViewController: MSMessagesAppViewController {
                 // Mark gameplay as not presented BEFORE requesting compact
                 // This allows willTransition to permit the collapse
                 self.isGameplayPresented = false
-                // Check if match is complete - if so, reset to challenge screen
+
+                // Check if match is complete
                 if self.matchProvider?.match.status == .completed {
-                    print("🔵 Match completed, resetting to challenge screen")
-                    self.matchProvider = nil
-                    self.currentMatch = nil
-                    self.gameplayController?.willMove(toParent: nil)
-                    self.gameplayController?.view.removeFromSuperview()
-                    self.gameplayController?.removeFromParent()
-                    self.gameplayController = nil
-                    self.setupSimpleUI()
+                    // Check if there are pending match results (user hasn't sent them yet)
+                    let hasPendingResults = self.matchProvider?.hasPendingMatchResult() ?? false
+                    if hasPendingResults {
+                        // Keep the match state - user needs to send the results
+                        // Just collapse and clean up gameplay UI
+                        print("🔵 Match completed with pending results, collapsing (not resetting)")
+                        self.gameplayController?.willMove(toParent: nil)
+                        self.gameplayController?.view.removeFromSuperview()
+                        self.gameplayController?.removeFromParent()
+                        self.gameplayController = nil
+                        self.setupLoadingUI(waitingForOpponent: false)
+                        self.requestPresentationStyle(.compact)
+                    } else {
+                        // No pending results (user was viewing received result) - reset to challenge screen
+                        print("🔵 Match completed (viewing received result), resetting to challenge screen")
+                        self.matchProvider = nil
+                        self.currentMatch = nil
+                        self.gameplayController?.willMove(toParent: nil)
+                        self.gameplayController?.view.removeFromSuperview()
+                        self.gameplayController?.removeFromParent()
+                        self.gameplayController = nil
+                        self.setupSimpleUI()
+                    }
                 } else {
                     self.requestPresentationStyle(.compact)
                 }
@@ -751,19 +853,23 @@ class MessagesViewController: MSMessagesAppViewController {
             }
             // UI modifications must be on main thread
             DispatchQueue.main.async {
-                // If match is complete, reset to challenge screen after sending
+                // For match completion, DO NOT reset to challenge screen immediately.
+                // The pending match result is saved, and user needs to actually send the message.
+                // If they delete it and reopen the extension, they'll see the result screen again.
+                // Only collapse to let them see the message to send.
                 if isMatchComplete {
-                    self?.matchProvider = nil
-                    self?.currentMatch = nil
+                    print("🔵 sendTurnMessage: Match complete - collapsing to show message (not resetting yet)")
+                    // Keep matchProvider and currentMatch intact
+                    // Just clean up the gameplay UI and collapse
                     self?.isGameplayPresented = false
                     self?.gameplayController?.willMove(toParent: nil)
                     self?.gameplayController?.view.removeFromSuperview()
                     self?.gameplayController?.removeFromParent()
                     self?.gameplayController = nil
-                    self?.setupSimpleUI()
-                } else {
-                    self?.requestPresentationStyle(.compact)
+                    // Show a simple loading UI while collapsed, not the Send Challenge screen
+                    self?.setupLoadingUI(waitingForOpponent: false)
                 }
+                self?.requestPresentationStyle(.compact)
             }
         }
     }
