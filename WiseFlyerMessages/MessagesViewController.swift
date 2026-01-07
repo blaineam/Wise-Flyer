@@ -853,24 +853,50 @@ class MessagesViewController: MSMessagesAppViewController {
             }
             // UI modifications must be on main thread
             DispatchQueue.main.async {
-                // For match completion, DO NOT reset to challenge screen immediately.
-                // The pending match result is saved, and user needs to actually send the message.
-                // If they delete it and reopen the extension, they'll see the result screen again.
-                // Only collapse to let them see the message to send.
                 if isMatchComplete {
-                    print("🔵 sendTurnMessage: Match complete - collapsing to show message (not resetting yet)")
-                    // Keep matchProvider and currentMatch intact
-                    // Just clean up the gameplay UI and collapse
+                    print("🔵 sendTurnMessage: Match complete - message queued, waiting for user to send")
+                    // DON'T clear state yet - wait for didStartSending to confirm user actually sent
+                    // Just clean up gameplay UI and show loading (tap to play will re-queue if needed)
                     self?.isGameplayPresented = false
                     self?.gameplayController?.willMove(toParent: nil)
                     self?.gameplayController?.view.removeFromSuperview()
                     self?.gameplayController?.removeFromParent()
                     self?.gameplayController = nil
-                    // Show a simple loading UI while collapsed, not the Send Challenge screen
                     self?.setupLoadingUI(waitingForOpponent: false)
                 }
                 self?.requestPresentationStyle(.compact)
             }
         }
+    }
+
+    // MARK: - Message Sending
+
+    override func didStartSending(_ message: MSMessage, conversation: MSConversation) {
+        super.didStartSending(message, conversation: conversation)
+        print("🔵 didStartSending: User sent the message!")
+
+        // Check if this was a completed match - if so, reset to challenge screen
+        if matchProvider?.match.status == .completed {
+            print("🔵 didStartSending: Match was complete, clearing state and resetting")
+            // Clear all pending data since the message is actually sent
+            matchProvider?.clearPendingMatchResult()
+            matchProvider?.clearPendingAttempt()
+            matchProvider?.clearSavedMatchState()
+            // Reset to fresh state
+            matchProvider = nil
+            currentMatch = nil
+            // Show the Send Challenge screen
+            setupSimpleUI()
+        } else {
+            // Regular turn sent - clear pending attempt data
+            matchProvider?.clearPendingAttempt()
+        }
+    }
+
+    override func didCancelSending(_ message: MSMessage, conversation: MSConversation) {
+        super.didCancelSending(message, conversation: conversation)
+        print("🔵 didCancelSending: User cancelled/deleted the message")
+        // Keep the pending state so user can re-queue the message
+        // The result screen will show again when they tap to expand
     }
 }
