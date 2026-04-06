@@ -861,9 +861,7 @@ class MatchEndCelebrationScene: SKScene {
     MatchEndCelebrationView(
         opponentName: "TestOpponent",
         didWin: false,
-        #if DEBUG
         onDismiss: { print("Dismissed") }
-        #endif
     )
 }
 
@@ -871,8 +869,6 @@ class MatchEndCelebrationScene: SKScene {
     MatchEndCelebrationView(
         opponentName: "TestOpponent",
         didWin: true,
-        #if DEBUG
         onDismiss: { print("Dismissed") }
-        #endif
     )
 }
