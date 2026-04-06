@@ -25,7 +25,9 @@ struct WiseFlyerApp: SwiftUI.App {
             try audioSession.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try audioSession.setActive(true)
         } catch {
+            #if DEBUG
             print("Failed to configure audio session: \(error)")
+            #endif
         }
     }
 

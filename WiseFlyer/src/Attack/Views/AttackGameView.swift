@@ -179,7 +179,9 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
 
     func setup() {
         guard scene.size.width > 200, scene.size.height > 200 else {
+            #if DEBUG
             print("⚠️ Scene size too small, deferring setup: \(scene.size)")
+            #endif
             return
         }
 
@@ -189,7 +191,9 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
             roundNumber: match.currentRoundNumber
         )
         if !match.isLocalPlayerTurn || locallySubmitted {
+            #if DEBUG
             print("⚠️ Not our turn - isLocalPlayerTurn: \(match.isLocalPlayerTurn), locallySubmitted: \(locallySubmitted)")
+            #endif
             DispatchQueue.main.async {
                 self.waitingForOpponent = true
                 self.roundResult = AttackRoundResult(
@@ -210,14 +214,18 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
         }
 
         hasSetupScene = true
+        #if DEBUG
         print("✅ Scene setup with size: \(scene.size)")
+        #endif
 
         var roundToUse: AttackRound
 
         if let currentRound = match.currentRound {
             roundToUse = currentRound
         } else {
+            #if DEBUG
             print("⚠️ No current round found - creating one")
+            #endif
             let newRound = AttackRound(
                 roundNumber: 1,
                 seed: SeededRandom.generateSeed(),
@@ -234,14 +242,18 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
 
     private func setupWithRound(_ currentRound: AttackRound) {
         cachedScoreToBeat = currentRound.scoreToBeat
+        #if DEBUG
         print("📊 Setup round \(currentRound.roundNumber) - scoreToBeat: \(cachedScoreToBeat?.description ?? "nil")")
+        #endif
 
         let localPlayerID = GKLocalPlayer.local.gamePlayerID
         let opponentAttempt = currentRound.attempts.first { $0.playerID != localPlayerID }
         let opponentGhost = opponentAttempt?.ghostData
 
+        #if DEBUG
         print("👻 Round \(currentRound.roundNumber) attempts: \(currentRound.attempts.count)")
         print("👻 Using opponent ghost: \(opponentGhost != nil)")
+        #endif
 
         scene.setupForChallenge(
             seed: currentRound.seed,
@@ -297,12 +309,16 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
 
     func attackRoundComplete(score: Int, ghostData: GhostReplayData) {
         guard !hasSubmittedThisRound else {
+            #if DEBUG
             print("⚠️ attackRoundComplete called twice - ignoring")
+            #endif
             return
         }
         hasSubmittedThisRound = true
 
+        #if DEBUG
         print("🎯 attackRoundComplete: score=\(score), cachedScoreToBeat=\(cachedScoreToBeat?.description ?? "nil")")
+        #endif
 
         AttackMatchManager.shared.submitRoundAttempt(score: score, ghostData: ghostData)
 
@@ -311,7 +327,9 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
         let isTie = score == opponentScore && cachedScoreToBeat != nil
         let isFirstPlayer = cachedScoreToBeat == nil
 
+        #if DEBUG
         print("🎯 isFirstPlayer=\(isFirstPlayer), youWon=\(youWon), isTie=\(isTie)")
+        #endif
 
         let letterGained: String?
         let youGotLetter: Bool

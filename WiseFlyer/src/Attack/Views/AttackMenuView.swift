@@ -177,7 +177,9 @@ struct AttackMenuView: View {
             // Auto-start matchmaking if requested (from iMessage deep link)
             if autoStartMatch && !hasAutoStarted && viewModel.isGameCenterReady {
                 hasAutoStarted = true
+                #if DEBUG
                 print("🎮 Auto-starting matchmaker from iMessage deep link")
+                #endif
                 // Small delay to let the view fully appear
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     showMatchmaker = true
@@ -188,7 +190,9 @@ struct AttackMenuView: View {
             // Handle case where GameCenter wasn't ready on appear but becomes ready
             if autoStartMatch && !hasAutoStarted && isReady {
                 hasAutoStarted = true
+                #if DEBUG
                 print("🎮 GameCenter now ready - auto-starting matchmaker")
+                #endif
                 showMatchmaker = true
             }
         }
@@ -390,7 +394,9 @@ class AttackMenuViewModel: ObservableObject {
     init() {
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
         AttackMatchManager.shared.registerForEvents()
+        #if DEBUG
         print("🎮 GameCenter authenticated: \(isGameCenterReady)")
+        #endif
     }
 
     /// Handle match found from GameCenter matchmaker
@@ -402,11 +408,15 @@ class AttackMenuViewModel: ObservableObject {
         if let data = gkMatch.matchData, !data.isEmpty,
            let attackMatch = try? AttackMatchCoder.decode(data) {
             // Existing match with data
+            #if DEBUG
             print("✅ Loaded existing match: \(gkMatch.matchID)")
+            #endif
             activeMatch = attackMatch
         } else {
             // New match - create initial state
+            #if DEBUG
             print("✅ Creating new match: \(gkMatch.matchID)")
+            #endif
 
             // Load and set as current match
             AttackMatchManager.shared.setCurrentMatch(
@@ -438,7 +448,9 @@ class AttackMenuViewModel: ObservableObject {
             DispatchQueue.main.async {
                 let activeMatches = matches.filter { $0.status == .active }
 
+                #if DEBUG
                 print("📋 Categorizing \(activeMatches.count) active matches:")
+                #endif
 
                 // Check both server state AND local tracking
                 let canPlay: (AttackMatch) -> Bool = { match in
@@ -449,7 +461,9 @@ class AttackMenuViewModel: ObservableObject {
                     )
                     let canPlayResult = serverSaysOurTurn && !locallySubmitted
 
+                    #if DEBUG
                     print("   Match \(match.matchID.prefix(8))...: round=\(match.currentRoundNumber), serverOurTurn=\(serverSaysOurTurn), locallySubmitted=\(locallySubmitted) → canPlay=\(canPlayResult)")
+                    #endif
 
                     return canPlayResult
                 }
@@ -459,7 +473,9 @@ class AttackMenuViewModel: ObservableObject {
                 // Matches where we're waiting for opponent (either server says so, or we locally submitted)
                 self?.waitingMatches = activeMatches.filter { !canPlay($0) }
 
+                #if DEBUG
                 print("📋 Result: \(self?.pendingMatches.count ?? 0) pending, \(self?.waitingMatches.count ?? 0) waiting")
+                #endif
             }
         }
     }
@@ -546,12 +562,16 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
                 if let winner = match.winner(), winner.playerID == localPlayerID {
                     // We WON!
                     self.matchEndNotification = MatchEndNotification(opponentName: opponentName, didWin: true)
+                    #if DEBUG
                     print("🎆 Local player WON! Showing celebration")
+                    #endif
                     return
                 } else if let loser = match.loser(), loser.playerID == localPlayerID {
                     // We LOST
                     self.matchEndNotification = MatchEndNotification(opponentName: opponentName, didWin: false)
+                    #if DEBUG
                     print("💀 Local player LOST! Showing notification")
+                    #endif
                     return
                 }
                 // Match completed but we're neither winner nor loser (shouldn't happen)
@@ -561,7 +581,9 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
 
             // If match was abandoned (opponent quit), just refresh - don't open
             if match.status == .abandoned {
+                #if DEBUG
                 print("🚪 Match abandoned - opponent quit, just refreshing list")
+                #endif
                 return
             }
 
@@ -580,7 +602,9 @@ extension AttackMenuViewModel: AttackMatchManagerDelegate {
     }
 
     func matchManager(_ manager: AttackMatchManager, didFailWithError error: Error) {
+        #if DEBUG
         print("❌ Match error: \(error.localizedDescription)")
+        #endif
         DispatchQueue.main.async {
             self.errorMessage = error.localizedDescription
         }
@@ -837,7 +861,9 @@ class MatchEndCelebrationScene: SKScene {
     MatchEndCelebrationView(
         opponentName: "TestOpponent",
         didWin: false,
+        #if DEBUG
         onDismiss: { print("Dismissed") }
+        #endif
     )
 }
 
@@ -845,6 +871,8 @@ class MatchEndCelebrationScene: SKScene {
     MatchEndCelebrationView(
         opponentName: "TestOpponent",
         didWin: true,
+        #if DEBUG
         onDismiss: { print("Dismissed") }
+        #endif
     )
 }

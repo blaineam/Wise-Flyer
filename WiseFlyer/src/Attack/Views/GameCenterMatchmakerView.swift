@@ -49,19 +49,25 @@ struct GameCenterMatchmakerView: UIViewControllerRepresentable {
         }
 
         func turnBasedMatchmakerViewControllerWasCancelled(_ viewController: GKTurnBasedMatchmakerViewController) {
+            #if DEBUG
             print("🎮 Matchmaker cancelled by user")
+            #endif
             parent.onCancel?()
             parent.dismiss()
         }
 
         func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, didFailWithError error: Error) {
+            #if DEBUG
             print("❌ Matchmaker error: \(error.localizedDescription)")
+            #endif
             parent.onError?(error)
             parent.dismiss()
         }
 
         func turnBasedMatchmakerViewController(_ viewController: GKTurnBasedMatchmakerViewController, didFind match: GKTurnBasedMatch) {
+            #if DEBUG
             print("✅ Match found: \(match.matchID)")
+            #endif
             parent.onMatchFound(match)
             parent.dismiss()
         }

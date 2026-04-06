@@ -100,7 +100,9 @@ class AttackMatchManager: NSObject {
     /// Register for turn-based match notifications
     func registerForEvents() {
         GKLocalPlayer.local.register(self)
+        #if DEBUG
         print("🎮 AttackMatchManager registered for events")
+        #endif
     }
 
     // MARK: - Find/Create Match
@@ -179,11 +181,15 @@ class AttackMatchManager: NSObject {
     ///   - attackMatch: The decoded AttackMatch (used as fallback if no data in GKMatch)
     ///   - completion: Called when the GKMatch is loaded and set, returns the updated match
     func setCurrentMatch(_ attackMatch: AttackMatch, completion: @escaping (Bool) -> Void) {
+        #if DEBUG
         print("🎮 Setting current match: \(attackMatch.matchID.prefix(8))...")
+        #endif
 
         GKTurnBasedMatch.load(withID: attackMatch.matchID) { [weak self] gkMatch, error in
             guard let self = self, let gkMatch = gkMatch else {
+                #if DEBUG
                 print("❌ Failed to load GKMatch: \(error?.localizedDescription ?? "unknown")")
+                #endif
                 completion(false)
                 return
             }
@@ -196,18 +202,24 @@ class AttackMatchManager: NSObject {
             if let data = gkMatch.matchData, !data.isEmpty,
                let decodedMatch = try? AttackMatchCoder.decode(data) {
                 freshMatch = decodedMatch
+                #if DEBUG
                 print("✅ Re-decoded fresh match data from GameCenter")
+                #endif
             } else {
                 // Fallback to passed match if no data in GameCenter
                 freshMatch = attackMatch
+                #if DEBUG
                 print("⚠️ Using passed match data (no fresh data in GameCenter)")
+                #endif
             }
 
             // Sync player turn state from GameCenter
             freshMatch = self.updatePlayersFromGKMatch(freshMatch, gkMatch: gkMatch)
             self.currentMatch = freshMatch
 
+            #if DEBUG
             print("✅ Current match set: round \(freshMatch.currentRoundNumber), \(freshMatch.currentRound?.attempts.count ?? 0) attempts")
+            #endif
             completion(true)
         }
     }
@@ -216,29 +228,41 @@ class AttackMatchManager: NSObject {
     func loadActiveMatches(completion: @escaping ([AttackMatch]) -> Void) {
         GKTurnBasedMatch.loadMatches { [weak self] matches, error in
             guard let self = self, let matches = matches else {
+                #if DEBUG
                 print("🎮 loadActiveMatches: no matches or error: \(error?.localizedDescription ?? "nil")")
+                #endif
                 completion([])
                 return
             }
 
+            #if DEBUG
             print("🎮 Loading \(matches.count) matches from GameCenter...")
+            #endif
             var attackMatches: [AttackMatch] = []
 
             let localPlayerID = GKLocalPlayer.local.gamePlayerID
 
             for match in matches {
+                #if DEBUG
                 print("🎮 Match \(match.matchID):")
                 print("   - Status: \(match.status.rawValue)")
                 print("   - Participants: \(match.participants.count)")
+                #endif
                 for (i, p) in match.participants.enumerated() {
+                    #if DEBUG
                     print("     [\(i)] player: \(p.player?.displayName ?? "nil") (\(p.player?.gamePlayerID ?? "nil")), status: \(p.status.rawValue)")
+                    #endif
                 }
+                #if DEBUG
                 print("   - Current participant: \(match.currentParticipant?.player?.displayName ?? "nil")")
                 print("   - Has match data: \(match.matchData?.isEmpty == false)")
+                #endif
 
                 // Skip ended matches
                 if match.status == .ended {
+                    #if DEBUG
                     print("   ⏭️ Skipping ended match")
+                    #endif
                     continue
                 }
 
@@ -247,14 +271,18 @@ class AttackMatchManager: NSObject {
                 if let status = localParticipant?.status {
                     // Status values: unknown=0, invited=1, declined=2, matching=3, active=4, done=5
                     if status == .declined {
+                        #if DEBUG
                         print("   ⏭️ Skipping - local player declined")
+                        #endif
                         continue
                     }
                 }
 
                 // Check if local player's matchOutcome indicates they quit
                 if let outcome = localParticipant?.matchOutcome, outcome == .quit {
+                    #if DEBUG
                     print("   ⏭️ Skipping - local player quit")
+                    #endif
                     continue
                 }
 
@@ -268,7 +296,9 @@ class AttackMatchManager: NSObject {
                         // (opponent played and new round started)
                         let trackedRound = self.submittedMatchRounds[attackMatch.matchID]
                         if let tracked = trackedRound, tracked != attackMatch.currentRoundNumber {
+                            #if DEBUG
                             print("🔄 Round advanced from \(tracked) to \(attackMatch.currentRoundNumber) - clearing submission tracking")
+                            #endif
                             self.clearSubmissionTracking(matchID: attackMatch.matchID)
                         }
 
@@ -284,7 +314,9 @@ class AttackMatchManager: NSObject {
                 }
             }
 
+            #if DEBUG
             print("🎮 Loaded \(attackMatches.count) active matches from \(matches.count) total")
+            #endif
 
             // Cleanup stale submission tracking for ended/abandoned matches
             let activeMatchIDs = Set(attackMatches.map { $0.matchID })
@@ -303,11 +335,13 @@ class AttackMatchManager: NSObject {
         var updatedMatch = attackMatch
         let currentParticipantID = gkMatch.currentParticipant?.player?.gamePlayerID
 
+        #if DEBUG
         print("🔧 Updating match from GK data:")
         print("   - Current round number: \(attackMatch.currentRoundNumber)")
         print("   - Rounds count: \(attackMatch.rounds.count)")
         print("   - Rounds: \(attackMatch.rounds.map { "Round \($0.roundNumber)" })")
         print("   - GK currentParticipant: \(currentParticipantID ?? "nil")")
+        #endif
 
         // Remove any placeholder players (those with IDs starting with "pending_")
         updatedMatch.players.removeAll { $0.playerID.hasPrefix("pending_") }
@@ -321,7 +355,9 @@ class AttackMatchManager: NSObject {
             let player = updatedMatch.players[i]
             let shouldBeCurrentTurn = player.playerID == currentParticipantID
             if player.isCurrentTurn != shouldBeCurrentTurn {
+                #if DEBUG
                 print("🔄 Updating isCurrentTurn for \(player.displayName): \(player.isCurrentTurn) → \(shouldBeCurrentTurn)")
+                #endif
                 updatedMatch.players[i].isCurrentTurn = shouldBeCurrentTurn
             }
         }
@@ -339,14 +375,18 @@ class AttackMatchManager: NSObject {
                         isCurrentTurn: isCurrentTurn
                     )
                     updatedMatch.players.append(newPlayer)
+                    #if DEBUG
                     print("🎮 Added missing player: \(player.displayName) (\(player.gamePlayerID))")
+                    #endif
                 }
             }
         }
 
         // Ensure we have at least one round
         if updatedMatch.rounds.isEmpty {
+            #if DEBUG
             print("⚠️ Match has no rounds - creating round 1")
+            #endif
             let firstRound = AttackRound(
                 roundNumber: 1,
                 seed: SeededRandom.generateSeed(),
@@ -360,7 +400,9 @@ class AttackMatchManager: NSObject {
         // Fix round numbers if they don't match currentRoundNumber
         // (This can happen if rounds were serialized incorrectly)
         if updatedMatch.currentRound == nil && !updatedMatch.rounds.isEmpty {
+            #if DEBUG
             print("⚠️ Current round not found - fixing round numbers")
+            #endif
             // Renumber rounds sequentially
             for i in 0..<updatedMatch.rounds.count {
                 updatedMatch.rounds[i] = AttackRound(
@@ -372,7 +414,9 @@ class AttackMatchManager: NSObject {
             }
             // Set currentRoundNumber to the last round
             updatedMatch.currentRoundNumber = updatedMatch.rounds.count
+            #if DEBUG
             print("   - Fixed to \(updatedMatch.rounds.count) rounds, current: \(updatedMatch.currentRoundNumber)")
+            #endif
         }
 
         return updatedMatch
@@ -409,17 +453,21 @@ class AttackMatchManager: NSObject {
         // Determine whose turn it is based on GameCenter's currentParticipant
         let currentParticipantID = gkMatch.currentParticipant?.player?.gamePlayerID
 
+        #if DEBUG
         print("🎮 Creating new match:")
         print("   - Local player ID: \(localPlayer.gamePlayerID)")
         print("   - Current participant ID: \(currentParticipantID ?? "nil")")
         print("   - Participant count: \(gkMatch.participants.count)")
+        #endif
 
         var players: [AttackPlayer] = []
         for (index, participant) in gkMatch.participants.enumerated() {
             if let player = participant.player {
                 // Resolved player
                 let isCurrentTurn = player.gamePlayerID == currentParticipantID
+                #if DEBUG
                 print("   - Participant \(index): \(player.displayName) (\(player.gamePlayerID)), isCurrentTurn: \(isCurrentTurn)")
+                #endif
                 players.append(AttackPlayer(
                     playerID: player.gamePlayerID,
                     displayName: player.displayName,
@@ -428,7 +476,9 @@ class AttackMatchManager: NSObject {
                 ))
             } else {
                 // Unresolved participant - use placeholder (will be updated when they join)
+                #if DEBUG
                 print("   - Participant \(index): UNRESOLVED")
+                #endif
                 let placeholderID = "pending_\(index)"
                 players.append(AttackPlayer(
                     playerID: placeholderID,
@@ -441,7 +491,9 @@ class AttackMatchManager: NSObject {
 
         // If current participant is the local player, it's our turn
         let isOurTurn = currentParticipantID == localPlayer.gamePlayerID
+        #if DEBUG
         print("   - Is our turn: \(isOurTurn)")
+        #endif
 
         // First player generates seed for round 1
         let firstRound = AttackRound(
@@ -463,14 +515,35 @@ class AttackMatchManager: NSObject {
 
     // MARK: - Turn Management
 
+    /// Maximum plausible score for validation
+    private static let maxPlausibleScore = 9999
+
     /// Submit the current player's round attempt
     /// - Parameters:
     ///   - score: Score achieved
     ///   - ghostData: Ghost replay data for this attempt
     func submitRoundAttempt(score: Int, ghostData: GhostReplayData) {
+        // Validate score is within plausible range
+        guard score >= 0, score <= Self.maxPlausibleScore else {
+            #if DEBUG
+            print("🔴 Rejected implausible score: \(score)")
+            #endif
+            return
+        }
+
+        // Cross-validate score with ghost replay data
+        guard ghostData.finalScore == score else {
+            #if DEBUG
+            print("🔴 Score mismatch: submitted \(score), ghost says \(ghostData.finalScore)")
+            #endif
+            return
+        }
+
         guard var currentMatch = currentMatch,
               currentGKMatch != nil else {
+            #if DEBUG
             print("❌ Cannot submit: no active match")
+            #endif
             return
         }
 
@@ -478,7 +551,9 @@ class AttackMatchManager: NSObject {
 
         // Find current round index (use last round)
         guard !currentMatch.rounds.isEmpty else {
+            #if DEBUG
             print("❌ Cannot submit: no current round")
+            #endif
             return
         }
 
@@ -503,7 +578,9 @@ class AttackMatchManager: NSObject {
         if currentRound.attempts.count == 1 {
             // First attempt - set score to beat
             currentRound.scoreToBeat = score
+            #if DEBUG
             print("📊 First attempt complete - Score to beat: \(score)")
+            #endif
 
             // Update the round in match BEFORE any new rounds are added
             currentMatch.rounds[roundIndex] = currentRound
@@ -521,7 +598,9 @@ class AttackMatchManager: NSObject {
         // Track that we've submitted for the round we just played (not the new round)
         // This prevents replaying the same round if the async save is slow
         markAsSubmitted(matchID: currentMatch.matchID, roundNumber: submittedRoundNumber)
+        #if DEBUG
         print("📝 Marked round \(submittedRoundNumber) as submitted for match \(currentMatch.matchID.prefix(8))")
+        #endif
 
         // Advance turn
         saveAndAdvanceTurn(match: currentMatch)
@@ -537,13 +616,19 @@ class AttackMatchManager: NSObject {
         let loserID: String?
         if secondAttempt.score < firstAttempt.score {
             loserID = secondAttempt.playerID
+            #if DEBUG
             print("📉 Second player failed to beat score")
+            #endif
         } else if secondAttempt.score > firstAttempt.score {
             loserID = firstAttempt.playerID
+            #if DEBUG
             print("📈 Second player beat the score!")
+            #endif
         } else {
             loserID = nil
+            #if DEBUG
             print("🤝 Tie - no letter assigned")
+            #endif
         }
 
         // Assign letter if there's a loser
@@ -562,11 +647,15 @@ class AttackMatchManager: NSObject {
             if let loserID = loserID {
                 // Loser sets the score next round
                 firstPlayerNextRound = loserID
+                #if DEBUG
                 print("🔄 Loser (\(loserID)) goes first next round")
+                #endif
             } else {
                 // Tie - first player goes first again
                 firstPlayerNextRound = firstAttempt.playerID
+                #if DEBUG
                 print("🔄 Tie - same player (\(firstAttempt.playerID)) goes first again")
+                #endif
             }
             match.startNewRound(firstPlayerID: firstPlayerNextRound)
         }
@@ -598,17 +687,23 @@ class AttackMatchManager: NSObject {
                     }
                 }
 
+                #if DEBUG
                 print("🏆 Ending match - Winner: \(match.winner()?.displayName ?? "nil"), Loser: \(match.loser()?.displayName ?? "nil")")
+                #endif
 
                 // End the match
                 gkMatch.endMatchInTurn(
                     withMatch: data,
                     completionHandler: { [weak self] error in
                         if let error = error {
+                            #if DEBUG
                             print("❌ Failed to end match: \(error.localizedDescription)")
+                            #endif
                             self?.delegate?.matchManager(self!, didFailWithError: error)
                         } else {
+                            #if DEBUG
                             print("🏆 Match ended successfully")
+                            #endif
                         }
                     }
                 )
@@ -623,16 +718,22 @@ class AttackMatchManager: NSObject {
                         // Check which player is marked as current turn
                         if let firstPlayer = match.players.first(where: { $0.isCurrentTurn }) {
                             nextPlayerID = firstPlayer.playerID
+                            #if DEBUG
                             print("🔄 New round - passing to first player: \(firstPlayer.displayName)")
+                            #endif
                         } else {
                             // Fallback: pass to opponent
                             nextPlayerID = match.opponentPlayer()?.playerID ?? ""
+                            #if DEBUG
                             print("🔄 New round - fallback to opponent")
+                            #endif
                         }
                     } else if currentRound.attempts.count == 1 {
                         // First player done, pass to second player (opponent)
                         nextPlayerID = match.opponentPlayer()?.playerID ?? ""
+                        #if DEBUG
                         print("🔄 First player done - passing to opponent to try to beat")
+                        #endif
                     } else {
                         // Shouldn't happen (round complete = new round created)
                         nextPlayerID = match.opponentPlayer()?.playerID ?? ""
@@ -659,7 +760,9 @@ class AttackMatchManager: NSObject {
                         if let error = error {
                             self?.delegate?.matchManager(self!, didFailWithError: error)
                         } else {
+                            #if DEBUG
                             print("➡️ Turn ended, passed to next player")
+                            #endif
                         }
                     }
                 )
@@ -698,7 +801,9 @@ class AttackMatchManager: NSObject {
     func cleanupAllMatches(completion: @escaping (Int) -> Void) {
         GKTurnBasedMatch.loadMatches { [weak self] matches, error in
             guard let self = self, let matches = matches else {
+                #if DEBUG
                 print("❌ Failed to load matches for cleanup: \(error?.localizedDescription ?? "unknown")")
+                #endif
                 completion(0)
                 return
             }
@@ -707,12 +812,16 @@ class AttackMatchManager: NSObject {
             var cleanedCount = 0
             let group = DispatchGroup()
 
+            #if DEBUG
             print("🧹 Attempting to clean up \(matches.count) matches...")
+            #endif
 
             for match in matches {
                 // Skip already ended matches
                 if match.status == .ended {
+                    #if DEBUG
                     print("⏭️ Skipping ended match: \(match.matchID)")
+                    #endif
                     continue
                 }
 
@@ -727,7 +836,9 @@ class AttackMatchManager: NSObject {
                 let isOurTurn = match.currentParticipant?.player?.gamePlayerID == localPlayerID
                 let hasCurrentParticipant = match.currentParticipant != nil
 
+                #if DEBUG
                 print("🔍 Match \(match.matchID.prefix(8))...: isOurTurn=\(isOurTurn), hasCurrentParticipant=\(hasCurrentParticipant), status=\(match.status.rawValue)")
+                #endif
 
                 if isOurTurn {
                     // It's our turn - try to quit in turn
@@ -740,17 +851,25 @@ class AttackMatchManager: NSObject {
                     ) { error in
                         if error == nil {
                             cleanedCount += 1
+                            #if DEBUG
                             print("✅ Cleaned up match (in turn): \(match.matchID)")
+                            #endif
                             group.leave()
                         } else {
+                            #if DEBUG
                             print("⚠️ Failed quitInTurn for \(match.matchID): \(error?.localizedDescription ?? ""), trying remove...")
+                            #endif
                             // Try to remove the match entirely as fallback
                             match.remove { removeError in
                                 if removeError == nil {
                                     cleanedCount += 1
+                                    #if DEBUG
                                     print("✅ Removed match: \(match.matchID)")
+                                    #endif
                                 } else {
+                                    #if DEBUG
                                     print("❌ Failed to remove match \(match.matchID): \(removeError?.localizedDescription ?? "")")
+                                    #endif
                                 }
                                 group.leave()
                             }
@@ -761,17 +880,25 @@ class AttackMatchManager: NSObject {
                     match.participantQuitOutOfTurn(with: .quit) { error in
                         if error == nil {
                             cleanedCount += 1
+                            #if DEBUG
                             print("✅ Cleaned up match (out of turn): \(match.matchID)")
+                            #endif
                             group.leave()
                         } else {
+                            #if DEBUG
                             print("⚠️ Failed quitOutOfTurn for \(match.matchID): \(error?.localizedDescription ?? ""), trying remove...")
+                            #endif
                             // Try to remove the match entirely as fallback
                             match.remove { removeError in
                                 if removeError == nil {
                                     cleanedCount += 1
+                                    #if DEBUG
                                     print("✅ Removed match: \(match.matchID)")
+                                    #endif
                                 } else {
+                                    #if DEBUG
                                     print("❌ Failed to remove match \(match.matchID): \(removeError?.localizedDescription ?? "")")
+                                    #endif
                                 }
                                 group.leave()
                             }
@@ -779,13 +906,19 @@ class AttackMatchManager: NSObject {
                     }
                 } else {
                     // No current participant - try to remove directly
+                    #if DEBUG
                     print("🔧 Match has no current participant, trying remove...")
+                    #endif
                     match.remove { error in
                         if error == nil {
                             cleanedCount += 1
+                            #if DEBUG
                             print("✅ Removed orphan match: \(match.matchID)")
+                            #endif
                         } else {
+                            #if DEBUG
                             print("❌ Failed to remove orphan match \(match.matchID): \(error?.localizedDescription ?? "")")
+                            #endif
                         }
                         group.leave()
                     }
@@ -795,7 +928,9 @@ class AttackMatchManager: NSObject {
             group.notify(queue: .main) {
                 // Clear all local submission tracking
                 self.submittedMatchRounds = [:]
+                #if DEBUG
                 print("🧹 Cleanup complete: \(cleanedCount) matches cleaned, submission tracking cleared")
+                #endif
                 completion(cleanedCount)
             }
         }
@@ -808,7 +943,9 @@ class AttackMatchManager: NSObject {
 
         GKTurnBasedMatch.load(withID: matchID) { match, error in
             guard let match = match else {
+                #if DEBUG
                 print("❌ Could not load match to quit: \(error?.localizedDescription ?? "unknown")")
+                #endif
                 completion(false)
                 return
             }
@@ -820,10 +957,14 @@ class AttackMatchManager: NSObject {
             let tryRemove: () -> Void = {
                 match.remove { removeError in
                     if removeError == nil {
+                        #if DEBUG
                         print("✅ Removed match: \(matchID)")
+                        #endif
                         completion(true)
                     } else {
+                        #if DEBUG
                         print("❌ Failed to remove match: \(removeError?.localizedDescription ?? "")")
+                        #endif
                         completion(false)
                     }
                 }
@@ -839,20 +980,28 @@ class AttackMatchManager: NSObject {
                     match: match.matchData ?? Data()
                 ) { error in
                     if error == nil {
+                        #if DEBUG
                         print("✅ Quit match successfully (in turn)")
+                        #endif
                         completion(true)
                     } else {
+                        #if DEBUG
                         print("⚠️ Failed to quit in turn: \(error?.localizedDescription ?? ""), trying remove...")
+                        #endif
                         tryRemove()
                     }
                 }
             } else {
                 match.participantQuitOutOfTurn(with: .quit) { error in
                     if error == nil {
+                        #if DEBUG
                         print("✅ Quit match successfully (out of turn)")
+                        #endif
                         completion(true)
                     } else {
+                        #if DEBUG
                         print("⚠️ Failed to quit out of turn: \(error?.localizedDescription ?? ""), trying remove...")
+                        #endif
                         tryRemove()
                     }
                 }
@@ -865,7 +1014,9 @@ class AttackMatchManager: NSObject {
     private func presentViewController(_ viewController: UIViewController) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let rootVC = windowScene.windows.first?.rootViewController else {
+            #if DEBUG
             print("❌ Could not find root view controller")
+            #endif
             return
         }
 
@@ -903,7 +1054,9 @@ extension AttackMatchManager: GKTurnBasedMatchmakerViewControllerDelegate {
 extension AttackMatchManager: GKLocalPlayerListener {
 
     func player(_ player: GKPlayer, receivedTurnEventFor match: GKTurnBasedMatch, didBecomeActive: Bool) {
+        #if DEBUG
         print("📬 Received turn event for match: \(match.matchID), didBecomeActive: \(didBecomeActive), status: \(match.status.rawValue)")
+        #endif
 
         // Check if match has ended or a participant quit
         let hasQuitParticipant = match.participants.contains { participant in
@@ -912,7 +1065,9 @@ extension AttackMatchManager: GKLocalPlayerListener {
         let isMatchEnded = match.status == .ended
 
         if isMatchEnded || hasQuitParticipant {
+            #if DEBUG
             print("📬 Match ended or has quit participant - not opening")
+            #endif
             // Just notify delegate to refresh the list, don't try to open
             if let data = match.matchData, !data.isEmpty,
                var attackMatch = try? AttackMatchCoder.decode(data) {
@@ -946,7 +1101,9 @@ extension AttackMatchManager: GKLocalPlayerListener {
             }
         } else {
             // New match with empty data - create initial state
+            #if DEBUG
             print("📬 Match has no data - creating new match state")
+            #endif
             let attackMatch = createNewMatch(gkMatch: match)
             currentMatch = attackMatch
 
@@ -963,7 +1120,9 @@ extension AttackMatchManager: GKLocalPlayerListener {
     }
 
     func player(_ player: GKPlayer, matchEnded match: GKTurnBasedMatch) {
+        #if DEBUG
         print("🏁 Match ended: \(match.matchID)")
+        #endif
         if match.matchID == currentGKMatch?.matchID {
             // Refresh the match data
             if let data = match.matchData, let attackMatch = try? AttackMatchCoder.decode(data) {

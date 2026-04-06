@@ -54,7 +54,9 @@ class AttackScene: Scene {
         // Set preferred frame rate for smooth gameplay
         view.preferredFramesPerSecond = 60
         view.ignoresSiblingOrder = true
+        #if DEBUG
         print("🎮 AttackScene moved to view, isPaused: \(self.isPaused)")
+        #endif
     }
 
     /// Preload textures and audio to avoid lag on first frame
@@ -90,7 +92,9 @@ class AttackScene: Scene {
     func setupForChallenge(seed: UInt64, opponentReplay: GhostReplayData?, scoreToBeat: Int?) {
         // Validate scene size before setup
         guard self.frame.height > 100, self.frame.width > 100 else {
+            #if DEBUG
             print("⚠️ Attack scene frame invalid for setup: \(self.frame.size)")
+            #endif
             return
         }
 
@@ -114,12 +118,18 @@ class AttackScene: Scene {
                 floorHeight: floorH,
                 deviceScale: ghostScale
             )
+            #if DEBUG
             print("👻 Ghost configured for replay (floorHeight: \(floorH))")
+            #endif
         } else {
+            #if DEBUG
             print("👻 No ghost for this round (setting score)")
+            #endif
         }
 
+        #if DEBUG
         print("🎯 Attack scene configured - Seed: \(seed), Score to beat: \(scoreToBeat ?? -1), Frame: \(self.frame.size)")
+        #endif
     }
 
     // MARK: - Game Lifecycle
@@ -127,7 +137,9 @@ class AttackScene: Scene {
     override func startGame() {
         // Validate scene has proper size before starting
         guard self.frame.height > 100, self.frame.width > 100 else {
+            #if DEBUG
             print("⚠️ Attack scene cannot start - invalid frame: \(self.frame.size)")
+            #endif
             return
         }
 
@@ -142,7 +154,9 @@ class AttackScene: Scene {
         // Reset ghost recorder with floor height for proper normalization
         let floorH = self.floor?.frame.size.height ?? 0
         ghostRecorder = GhostRecorder(sceneHeight: self.frame.height, floorHeight: floorH)
+        #if DEBUG
         print("🎬 Ghost recorder initialized (sceneHeight: \(self.frame.height), floorHeight: \(floorH))")
+        #endif
 
         // Add opponent ghost to scene if available
         if let ghost = opponentGhost {
@@ -152,7 +166,9 @@ class AttackScene: Scene {
             }
             ghost.reset()
             addChild(ghost)
+            #if DEBUG
             print("👻 Opponent ghost added to scene")
+            #endif
         }
     }
 
@@ -192,7 +208,9 @@ class AttackScene: Scene {
             gameplayStartTime = currentTime
             ghostRecorder?.start(at: currentTime)
             opponentGhost?.startReplay(at: currentTime)
+            #if DEBUG
             print("🎮 Attack gameplay started")
+            #endif
         }
 
         // Record ghost frame during gameplay
@@ -215,7 +233,9 @@ class AttackScene: Scene {
             // Handle death ourselves to avoid fireworks from parent class
             birdDeath = true
             run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
+            #if DEBUG
             print("🎮 Attack: Bird died with score: \(score)")
+            #endif
 
             // Don't register score or show fireworks - Attack mode handles scoring differently
             // Fireworks will be shown at match end by the result view
@@ -225,7 +245,9 @@ class AttackScene: Scene {
 
             // Notify attack delegate with results
             if let data = ghostData {
+                #if DEBUG
                 print("💀 Attack round complete - Score: \(score)")
+                #endif
                 attackDelegate?.attackRoundComplete(score: score, ghostData: data)
             }
         }
@@ -237,7 +259,9 @@ class AttackScene: Scene {
     /// Only shows fireworks for winners - losers don't get fireworks
     func celebrateMatchWin() {
         FireworksNode.createFireworksCelebration(for: .platinum, in: self)
+        #if DEBUG
         print("🎆 Attack match WIN celebration!")
+        #endif
     }
 
     // MARK: - UI Helpers

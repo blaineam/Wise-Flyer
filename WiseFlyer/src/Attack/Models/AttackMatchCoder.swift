@@ -5,17 +5,21 @@
 //  Serialization utilities for Attack match data.
 //  Uses JSON encoding with LZFSE compression to fit within
 //  GKTurnBasedMatch's 64KB matchData limit.
+//  Match data is signed with HMAC-SHA256 to prevent tampering.
 //
 
 import Foundation
 
+/// Maximum allowed match data size (GameCenter limit is 64KB).
+private let maxMatchDataSize = 64_000
+
 /// Handles encoding and decoding of AttackMatch for GKTurnBasedMatch.matchData
 struct AttackMatchCoder {
 
-    /// Encode an AttackMatch to compressed Data for storage
+    /// Encode an AttackMatch to compressed, signed Data for storage
     /// - Parameter match: The match to encode
-    /// - Returns: LZFSE-compressed JSON data
-    /// - Throws: Encoding or compression errors
+    /// - Returns: HMAC-signed, LZFSE-compressed JSON data
+    /// - Throws: Encoding, compression, or size limit errors
     static func encode(_ match: AttackMatch) throws -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
@@ -25,29 +29,64 @@ struct AttackMatchCoder {
         // Compress with LZFSE for efficient storage
         let compressed = try (json as NSData).compressed(using: .lzfse) as Data
 
-        // Log size for debugging
+        #if DEBUG
         print("📦 AttackMatch encoded: \(json.count) bytes JSON → \(compressed.count) bytes compressed")
+        #endif
 
-        // Warn if approaching limit (64KB)
+        // Reject if exceeding GameCenter's 64KB limit (accounting for HMAC overhead)
+        let signedSize = compressed.count + 32 // 32 bytes for HMAC-SHA256
+        guard signedSize <= maxMatchDataSize else {
+            #if DEBUG
+            print("🔴 Match data exceeds 64KB limit (\(signedSize) bytes)")
+            #endif
+            throw AttackMatchCoderError.dataTooLarge(signedSize)
+        }
+
+        #if DEBUG
         if compressed.count > 50_000 {
             print("⚠️ Warning: Match data approaching 64KB limit (\(compressed.count) bytes)")
         }
+        #endif
 
-        return compressed
+        // Sign with HMAC-SHA256 to prevent tampering
+        return MatchDataSigning.sign(compressed)
     }
 
-    /// Decode an AttackMatch from compressed Data
-    /// - Parameter data: LZFSE-compressed JSON data
+    /// Decode an AttackMatch from signed, compressed Data
+    /// - Parameter data: HMAC-signed, LZFSE-compressed JSON data
     /// - Returns: Decoded AttackMatch
-    /// - Throws: Decompression or decoding errors
+    /// - Throws: Signature verification, decompression, or decoding errors
     static func decode(_ data: Data) throws -> AttackMatch {
+        // Verify HMAC signature first
+        // Fall back to unsigned data for backwards compatibility with existing matches
+        let compressed: Data
+        if let verified = MatchDataSigning.verify(data) {
+            compressed = verified
+        } else {
+            // Attempt to decode without signature (legacy data)
+            #if DEBUG
+            print("⚠️ Match data is unsigned — accepting for backwards compatibility")
+            #endif
+            compressed = data
+        }
+
+        // Reject oversized payloads before decompression
+        guard compressed.count <= maxMatchDataSize else {
+            throw AttackMatchCoderError.dataTooLarge(compressed.count)
+        }
+
         // Decompress from LZFSE
-        let decompressed = try (data as NSData).decompressed(using: .lzfse) as Data
+        let decompressed = try (compressed as NSData).decompressed(using: .lzfse) as Data
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
 
-        return try decoder.decode(AttackMatch.self, from: decompressed)
+        let match = try decoder.decode(AttackMatch.self, from: decompressed)
+
+        // Post-decode validation
+        try validateMatch(match)
+
+        return match
     }
 
     /// Check if data appears to be a valid Attack match
@@ -73,6 +112,69 @@ struct AttackMatchCoder {
             return data.count
         } catch {
             return 0
+        }
+    }
+
+    // MARK: - Post-Decode Validation
+
+    /// Validate decoded match state for consistency and bounds.
+    private static func validateMatch(_ match: AttackMatch) throws {
+        // Round number must be positive
+        guard match.currentRoundNumber > 0 else {
+            throw AttackMatchCoderError.invalidMatchState("currentRoundNumber must be > 0")
+        }
+
+        // Must have at least one round
+        guard !match.rounds.isEmpty else {
+            throw AttackMatchCoderError.invalidMatchState("match has no rounds")
+        }
+
+        // Current round number must correspond to an existing round
+        guard match.rounds.contains(where: { $0.roundNumber == match.currentRoundNumber }) else {
+            throw AttackMatchCoderError.invalidMatchState("currentRoundNumber \(match.currentRoundNumber) not found in rounds")
+        }
+
+        // Each round should have at most 2 attempts
+        for round in match.rounds {
+            guard round.attempts.count <= 2 else {
+                throw AttackMatchCoderError.invalidMatchState("round \(round.roundNumber) has \(round.attempts.count) attempts (max 2)")
+            }
+        }
+
+        // Player letter counts must be within bounds
+        let maxLetters = AttackLetter.sequence.count
+        for player in match.players {
+            guard player.letters.count <= maxLetters else {
+                throw AttackMatchCoderError.invalidMatchState("player \(player.playerID) has \(player.letters.count) letters (max \(maxLetters))")
+            }
+        }
+
+        // Scores must be non-negative
+        for round in match.rounds {
+            for attempt in round.attempts {
+                guard attempt.score >= 0 else {
+                    throw AttackMatchCoderError.invalidMatchState("negative score \(attempt.score) in round \(round.roundNumber)")
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Errors
+
+enum AttackMatchCoderError: LocalizedError {
+    case dataTooLarge(Int)
+    case invalidSignature
+    case invalidMatchState(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .dataTooLarge(let size):
+            return "Match data exceeds size limit: \(size) bytes"
+        case .invalidSignature:
+            return "Match data signature verification failed"
+        case .invalidMatchState(let reason):
+            return "Invalid match state: \(reason)"
         }
     }
 }

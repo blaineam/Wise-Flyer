@@ -10,11 +10,17 @@ import Foundation
 
 struct Score {
     static func registerScore(_ score: Int, onNewBest: ((Int) -> Void)? = nil) {
+        #if DEBUG
         print("📝 Registering score: \(score)")
+        #endif
         Score.bestScore { (bestScore) in
+            #if DEBUG
             print("📊 Current best score: \(bestScore), New score: \(score)")
+            #endif
             if(score > bestScore) {
+                #if DEBUG
                 print("✨ New best score detected! Old: \(bestScore), New: \(score)")
+                #endif
                 setBestScore(bestScore: score)
 
                 // Track new best score for app store rating
@@ -22,33 +28,32 @@ struct Score {
                 AppStoreRatingManager.shared.requestReviewIfAppropriate()
 
                 // Notify caller of new best score
+                #if DEBUG
                 print("🔔 Calling onNewBest callback")
+                #endif
                 onNewBest?(score)
             } else {
+                #if DEBUG
                 print("❌ Not a new best score. Best: \(bestScore), Current: \(score)")
+                #endif
             }
         }
 
     }
-    
+
     static func setBestScore(bestScore: Int) {
-        GameCenter().reportScore(score:bestScore);
-        let userDefaults = UserDefaults.standard
-        userDefaults.set(bestScore, forKey: "bestScore")
-        userDefaults.synchronize()
+        GameCenter().reportScore(score: bestScore)
+        UserDefaults.standard.set(bestScore, forKey: "bestScore")
     }
-    
+
     static func bestScore(done: @escaping (Int) -> Void) {
-//        return UserDefaults.standard.integer(forKey: "bestScore")
         GameCenter().getBestScore { (score) in
-            let userDefaults = UserDefaults.standard
-            userDefaults.set(score, forKey: "bestScore")
-            userDefaults.synchronize()
-            done(Int(score));
+            UserDefaults.standard.set(score, forKey: "bestScore")
+            done(Int(score))
         }
     }
-    
-    
+
+
     static func bestScoreCache() -> Int {
         return UserDefaults.standard.integer(forKey: "bestScore")
     }

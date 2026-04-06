@@ -151,10 +151,12 @@ struct AttackMatch: Codable, Identifiable {
 
         guard let localPlayer = foundLocalPlayer,
               let round = currentRound else {
+            #if DEBUG
             print("⚠️ isLocalPlayerTurn = false: localPlayer=\(foundLocalPlayer?.displayName ?? "nil"), round=\(currentRound != nil)")
             print("   - GK Local Player ID: \(gkLocalPlayerID)")
             print("   - Players in match: \(players.map { "\($0.displayName) (\($0.playerID))" })")
             print("   - Current round number: \(currentRoundNumber), rounds: \(rounds.map { $0.roundNumber })")
+            #endif
             return false
         }
 
@@ -165,7 +167,9 @@ struct AttackMatch: Codable, Identifiable {
 
         if hasSubmitted {
             // Already played this round
+            #if DEBUG
             print("🔍 isLocalPlayerTurn for round \(round.roundNumber): already submitted → false")
+            #endif
             return false
         }
 
@@ -174,12 +178,16 @@ struct AttackMatch: Codable, Identifiable {
         if round.attempts.isEmpty {
             // New round - only the player marked as going first should play
             result = localPlayer.isCurrentTurn
+            #if DEBUG
             print("🔍 isLocalPlayerTurn for round \(round.roundNumber): no attempts, isCurrentTurn=\(localPlayer.isCurrentTurn) → \(result)")
+            #endif
         } else {
             // One attempt exists - the other player (second) should play
             let firstPlayerID = round.attempts[0].playerID
             result = (firstPlayerID != localPlayerID)
+            #if DEBUG
             print("🔍 isLocalPlayerTurn for round \(round.roundNumber): 1 attempt by \(firstPlayerID == localPlayerID ? "local" : "opponent"), we go second → \(result)")
+            #endif
         }
 
         return result
@@ -229,7 +237,9 @@ struct AttackMatch: Codable, Identifiable {
     mutating func checkForMatchEnd() {
         if let loser = players.first(where: { $0.hasLost }) {
             status = .completed
+            #if DEBUG
             print("🏆 Match ended! \(loser.displayName) lost with ATTACK")
+            #endif
         }
     }
 }
