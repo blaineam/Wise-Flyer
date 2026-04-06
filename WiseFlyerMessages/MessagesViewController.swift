@@ -35,7 +35,9 @@ class MessagesViewController: MSMessagesAppViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.05, green: 0.08, blue: 0.15, alpha: 1.0)
+        #if DEBUG
         print("🔵 MessagesViewController viewDidLoad")
+        #endif
 
         // Show simple UI immediately
         setupSimpleUI()
@@ -121,7 +123,9 @@ class MessagesViewController: MSMessagesAppViewController {
             button.heightAnchor.constraint(equalToConstant: 54)
         ])
 
+        #if DEBUG
         print("🔵 setupSimpleUI complete")
+        #endif
     }
 
     private func setupLoadingUI(waitingForOpponent: Bool = false) {
@@ -239,13 +243,17 @@ class MessagesViewController: MSMessagesAppViewController {
     }
 
     @objc private func loadingViewTapped() {
+        #if DEBUG
         print("🔵 Loading view tapped, requesting expanded presentation")
+        #endif
         requestPresentationStyle(.expanded)
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        #if DEBUG
         print("🔵 MessagesViewController viewDidAppear - presentationStyle: \(presentationStyle.rawValue)")
+        #endif
 
         // Fallback: If we're expanded but gameplay isn't presented, try to present it
         // This handles edge cases where didTransition doesn't fire properly
@@ -255,13 +263,19 @@ class MessagesViewController: MSMessagesAppViewController {
                 let hasPendingAttempt = provider.hasPendingAttempt()
                 let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
+                #if DEBUG
                 print("🔵 viewDidAppear fallback check - hasPendingMatch: \(hasPendingMatchResult), hasPendingAttempt: \(hasPendingAttempt), waiting: \(waiting)")
+                #endif
 
                 if hasPendingMatchResult || hasPendingAttempt {
+                    #if DEBUG
                     print("🔵 viewDidAppear: Fallback presenting gameplay for pending results")
+                    #endif
                     presentGameplay()
                 } else if !waiting {
+                    #if DEBUG
                     print("🔵 viewDidAppear: Fallback presenting gameplay")
+                    #endif
                     presentGameplay()
                 }
             }
@@ -272,13 +286,17 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func willBecomeActive(with conversation: MSConversation) {
         super.willBecomeActive(with: conversation)
+        #if DEBUG
         print("🔵 willBecomeActive called - presentationStyle: \(presentationStyle.rawValue)")
+        #endif
 
         // Check for existing match
         if let message = conversation.selectedMessage,
            let url = message.url,
            let match = extractMatchFromURL(url) {
+            #if DEBUG
             print("🔵 Found existing match: \(match.matchID.prefix(8))...")
+            #endif
             // Show loading UI while setting up
             setupLoadingUI(waitingForOpponent: false)
             // Setup match - this may restore saved state or pending match result
@@ -286,7 +304,9 @@ class MessagesViewController: MSMessagesAppViewController {
 
             // Now check waiting status using the potentially restored match
             guard let provider = matchProvider else {
+                #if DEBUG
                 print("🔴 willBecomeActive: matchProvider is nil after setup, falling back to simple UI")
+                #endif
                 setupSimpleUI()
                 return
             }
@@ -296,19 +316,27 @@ class MessagesViewController: MSMessagesAppViewController {
             let hasPendingMatchResult = provider.hasPendingMatchResult()
             let hasPendingAttempt = provider.hasPendingAttempt()
 
+            #if DEBUG
             print("🔵 willBecomeActive state - waiting: \(waiting), pendingMatchResult: \(hasPendingMatchResult), pendingAttempt: \(hasPendingAttempt)")
+            #endif
 
             if presentationStyle == .expanded {
                 // If there's a pending match result, present gameplay to show the result screen
                 if hasPendingMatchResult {
+                    #if DEBUG
                     print("🔵 Has pending match result, presenting gameplay to show result screen")
+                    #endif
                     presentGameplay()
                 } else if hasPendingAttempt {
                     // If there's a pending attempt (turn not sent), present gameplay to show result
+                    #if DEBUG
                     print("🔵 Has pending attempt, presenting gameplay")
+                    #endif
                     presentGameplay()
                 } else if waiting {
+                    #if DEBUG
                     print("🔵 Player already played, showing waiting UI")
+                    #endif
                     setupLoadingUI(waitingForOpponent: true)
                 } else {
                     presentGameplay()
@@ -324,7 +352,9 @@ class MessagesViewController: MSMessagesAppViewController {
             }
         } else {
             // No existing match - show the challenge screen
+            #if DEBUG
             print("🔵 No existing match found, showing simple UI")
+            #endif
             setupSimpleUI()
         }
     }
@@ -334,12 +364,16 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func willTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.willTransition(to: presentationStyle)
+        #if DEBUG
         print("🔵 willTransition to: \(presentationStyle.rawValue), gameplayController: \(gameplayController != nil)")
+        #endif
 
         // Prevent collapsing anytime gameplay is visible (not just when bird is flying)
         // The SpriteKit view can crash from rapid layoutSubviews during sheet transitions
         if presentationStyle == .compact && gameplayController != nil && isGameplayPresented {
+            #if DEBUG
             print("🔵 Preventing collapse while gameplay is visible")
+            #endif
             // Request to stay expanded
             DispatchQueue.main.async {
                 self.requestPresentationStyle(.expanded)
@@ -362,7 +396,9 @@ class MessagesViewController: MSMessagesAppViewController {
                 if gesture is UIPanGestureRecognizer && gesture.isEnabled {
                     gesture.isEnabled = false
                     disabledSheetGestures.append(gesture)
+                    #if DEBUG
                     print("🔵 Disabled gesture on: \(type(of: v))")
+                    #endif
                 }
             }
             currentView = v.superview
@@ -374,12 +410,16 @@ class MessagesViewController: MSMessagesAppViewController {
                 if gesture is UIPanGestureRecognizer && gesture.isEnabled {
                     gesture.isEnabled = false
                     disabledSheetGestures.append(gesture)
+                    #if DEBUG
                     print("🔵 Disabled gesture on window")
+                    #endif
                 }
             }
         }
 
+        #if DEBUG
         print("🔵 Total disabled gestures: \(disabledSheetGestures.count)")
+        #endif
     }
 
     /// Re-enable sheet gestures
@@ -387,26 +427,34 @@ class MessagesViewController: MSMessagesAppViewController {
         for gesture in disabledSheetGestures {
             gesture.isEnabled = true
         }
+        #if DEBUG
         print("🔵 Re-enabled \(disabledSheetGestures.count) gestures")
+        #endif
         disabledSheetGestures.removeAll()
     }
 
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.didTransition(to: presentationStyle)
+        #if DEBUG
         print("🔵 didTransition to: \(presentationStyle.rawValue)")
+        #endif
 
         // Debounce rapid transitions to prevent crash from rapid swipes
         let now = Date()
         let timeSinceLastTransition = now.timeIntervalSince(lastTransitionTime)
         guard timeSinceLastTransition >= transitionDebounceInterval else {
+            #if DEBUG
             print("🔵 Debouncing rapid transition (interval: \(timeSinceLastTransition)s)")
+            #endif
             return
         }
         lastTransitionTime = now
 
         // Prevent concurrent transition handling
         guard !isProcessingTransition else {
+            #if DEBUG
             print("🔵 Already processing a transition, skipping")
+            #endif
             return
         }
         isProcessingTransition = true
@@ -420,17 +468,23 @@ class MessagesViewController: MSMessagesAppViewController {
 
             if hasPendingMatchResult {
                 // Show the result screen so user can send the results
+                #if DEBUG
                 print("🔵 Has pending match result, presenting gameplay to show result screen")
+                #endif
                 presentGameplay()
             } else if provider.hasPendingAttempt() {
                 // If there's a pending (unsent) attempt, present gameplay to show result with Send Turn
+                #if DEBUG
                 print("🔵 Has pending unsent attempt, presenting gameplay for Send Turn")
+                #endif
                 presentGameplay()
             } else {
                 // Check if player has already played - if so, show waiting UI instead of game
                 let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
                 if waiting {
+                    #if DEBUG
                     print("🔵 Player already played this round, showing waiting UI")
+                    #endif
                     setupLoadingUI(waitingForOpponent: true)
                 } else {
                     presentGameplay()
@@ -450,23 +504,31 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func willResignActive(with conversation: MSConversation) {
         super.willResignActive(with: conversation)
+        #if DEBUG
         print("🔵 willResignActive - saving state on dismiss")
+        #endif
         // Extension being dismissed - save any unsent attempt
         gameplayController?.saveStateOnDismiss()
     }
 
     override func didSelect(_ message: MSMessage, conversation: MSConversation) {
         super.didSelect(message, conversation: conversation)
+        #if DEBUG
         print("🔵 didSelect message called")
+        #endif
 
         // User tapped a message - reload the match data
         guard let url = message.url,
               let match = extractMatchFromURL(url) else {
+            #if DEBUG
             print("🔴 didSelect: Failed to extract match from message")
+            #endif
             return
         }
 
+        #if DEBUG
         print("🔵 didSelect: Reloading match data")
+        #endif
 
         // Show loading UI while reloading
         setupLoadingUI(waitingForOpponent: false)
@@ -492,14 +554,20 @@ class MessagesViewController: MSMessagesAppViewController {
         if presentationStyle == .expanded {
             // If there's a pending match result, present gameplay to show the result screen
             if hasPendingMatchResult {
+                #if DEBUG
                 print("🔵 didSelect: Has pending match result, presenting gameplay to show result screen")
+                #endif
                 presentGameplay()
             } else if provider.hasPendingAttempt() {
                 // If there's a pending attempt, present gameplay to show result
+                #if DEBUG
                 print("🔵 didSelect: Has pending attempt, presenting gameplay")
+                #endif
                 presentGameplay()
             } else if waiting {
+                #if DEBUG
                 print("🔵 didSelect: Player already played, showing waiting UI")
+                #endif
                 setupLoadingUI(waitingForOpponent: true)
             } else {
                 presentGameplay()
@@ -520,7 +588,9 @@ class MessagesViewController: MSMessagesAppViewController {
     /// This now derives turn state from actual attempts rather than relying on currentTurnPlayerID
     private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
         guard let currentRound = match.currentRound else {
+            #if DEBUG
             print("🔵 isWaitingForOpponent: No current round found")
+            #endif
             return false
         }
 
@@ -528,9 +598,11 @@ class MessagesViewController: MSMessagesAppViewController {
         let opponentAttempt = currentRound.attempts.first { $0.playerID != localPlayerID }
         let attemptCount = currentRound.attempts.count
 
+        #if DEBUG
         print("🔵 isWaitingForOpponent: Round \(currentRound.roundNumber), attempts: \(attemptCount)")
         print("🔵   localID: \(localPlayerID.prefix(8))..., player1ID: \(match.player1.playerID.prefix(8))..., player2: \(match.player2?.playerID.prefix(8) ?? "nil")")
         print("🔵   hasLocalAttempt: \(localAttempt != nil), hasOpponentAttempt: \(opponentAttempt != nil)")
+        #endif
 
         // Round complete (2 attempts) - not waiting, show result
         if attemptCount >= 2 { return false }
@@ -541,7 +613,9 @@ class MessagesViewController: MSMessagesAppViewController {
         // Local player hasn't played yet
         // If opponent has played (1 attempt), it's definitely our turn to respond
         if opponentAttempt != nil {
+            #if DEBUG
             print("🔵 isWaitingForOpponent: Opponent already played, our turn to respond")
+            #endif
             return false
         }
 
@@ -551,7 +625,9 @@ class MessagesViewController: MSMessagesAppViewController {
         // Player 2 joining - they can always play
         let isPlayer2Joining = match.player2 == nil && localPlayerID != match.player1.playerID
         if isPlayer2Joining {
+            #if DEBUG
             print("🔵 isWaitingForOpponent: Player 2 joining - their turn to play!")
+            #endif
             return false
         }
 
@@ -561,12 +637,16 @@ class MessagesViewController: MSMessagesAppViewController {
                                    localPlayerID == match.player2?.playerID
 
         if !isLocalPlayerInMatch {
+            #if DEBUG
             print("🔵 isWaitingForOpponent: Local player not in match yet")
+            #endif
             return false // Allow them to join
         }
 
         let isMyTurn = match.currentTurnPlayerID == localPlayerID
+        #if DEBUG
         print("🔵   isMyTurn: \(isMyTurn), currentTurnID: \(match.currentTurnPlayerID.prefix(8))...")
+        #endif
 
         if !isMyTurn {
             // Not my turn - waiting for opponent to go first
@@ -593,12 +673,16 @@ class MessagesViewController: MSMessagesAppViewController {
 
             if urlMatchID != pendingMatchID {
                 // Different match - the conversation has moved on, clear old pending result
+                #if DEBUG
                 print("🔵 setupMatch: URL has different match, clearing old pending result")
+                #endif
                 iMessageMatchProvider.clearPendingMatchResult(matchID: pendingMatchID)
                 // Use URL state since it's a different match
             } else {
                 // Same match - use the pending result so user can send it
+                #if DEBUG
                 print("🔵 setupMatch: Found pending match result, using that state")
+                #endif
                 matchToUse = pendingResult
             }
         } else {
@@ -606,7 +690,9 @@ class MessagesViewController: MSMessagesAppViewController {
             // This handles the case where player took consecutive turns and dismissed mid-game
             let restoredFromSaved = iMessageMatchProvider.restoreSavedMatchStateIfNeeded(into: &matchToUse, localPlayerID: playerID)
             if restoredFromSaved {
+                #if DEBUG
                 print("🔵 setupMatch: Using restored match state instead of URL state")
+                #endif
             }
         }
 
@@ -643,16 +729,22 @@ class MessagesViewController: MSMessagesAppViewController {
     // MARK: - Actions
 
     @objc private func sendChallengeTapped() {
+        #if DEBUG
         print("🔵 sendChallengeTapped")
+        #endif
         guard let conversation = activeConversation else {
+            #if DEBUG
             print("🔴 No active conversation")
+            #endif
             return
         }
 
         // Clear any pending match results from previous matches
         // User is starting a new challenge, so old pending results should be cleared
         if let oldMatchID = currentMatch?.matchID {
+            #if DEBUG
             print("🔵 sendChallengeTapped: Clearing pending data from old match \(oldMatchID.prefix(8))...")
+            #endif
             iMessageMatchProvider.clearPendingMatchResult(matchID: oldMatchID)
         }
 
@@ -671,10 +763,14 @@ class MessagesViewController: MSMessagesAppViewController {
         self.currentMatch = provider.match
 
         guard let urlString = provider.match.encodeToURLString() else {
+            #if DEBUG
             print("🔴 Failed to encode match")
+            #endif
             return
         }
+        #if DEBUG
         print("🔵 sendChallengeTapped: Encoded match, length: \(urlString.count)")
+        #endif
 
         var components = URLComponents()
         components.scheme = "https"
@@ -682,7 +778,9 @@ class MessagesViewController: MSMessagesAppViewController {
         components.path = "/match"
         components.queryItems = [URLQueryItem(name: "d", value: urlString)]
         guard let url = components.url else {
+            #if DEBUG
             print("🔴 Failed to create URL")
+            #endif
             return
         }
 
@@ -697,9 +795,13 @@ class MessagesViewController: MSMessagesAppViewController {
 
         conversation.insert(message) { [weak self] error in
             if let error = error {
+                #if DEBUG
                 print("🔴 Error inserting challenge: \(error)")
+                #endif
             } else {
+                #if DEBUG
                 print("🔵 Challenge message inserted successfully")
+                #endif
                 // Collapse so user sees the message to send
                 DispatchQueue.main.async {
                     self?.requestPresentationStyle(.compact)
@@ -711,11 +813,15 @@ class MessagesViewController: MSMessagesAppViewController {
     // MARK: - Gameplay (lazy-loaded)
 
     private func presentGameplay() {
+        #if DEBUG
         print("🔵 presentGameplay called, isGameplayPresented: \(isGameplayPresented)")
+        #endif
 
         // Prevent double presentation
         guard !isGameplayPresented else {
+            #if DEBUG
             print("🔵 Gameplay already presented, skipping")
+            #endif
             return
         }
 
@@ -728,7 +834,9 @@ class MessagesViewController: MSMessagesAppViewController {
         }
 
         guard let provider = matchProvider else {
+            #if DEBUG
             print("🔴 No match provider")
+            #endif
             setupSimpleUI()
             return
         }
@@ -758,7 +866,9 @@ class MessagesViewController: MSMessagesAppViewController {
                     if hasPendingResults {
                         // Keep the match state - user needs to send the results
                         // Just collapse and clean up gameplay UI
+                        #if DEBUG
                         print("🔵 Match completed with pending results, collapsing (not resetting)")
+                        #endif
                         self.gameplayController?.willMove(toParent: nil)
                         self.gameplayController?.view.removeFromSuperview()
                         self.gameplayController?.removeFromParent()
@@ -767,7 +877,9 @@ class MessagesViewController: MSMessagesAppViewController {
                         self.requestPresentationStyle(.compact)
                     } else {
                         // No pending results (user was viewing received result) - reset to challenge screen
+                        #if DEBUG
                         print("🔵 Match completed (viewing received result), resetting to challenge screen")
+                        #endif
                         self.matchProvider = nil
                         self.currentMatch = nil
                         self.gameplayController?.willMove(toParent: nil)
@@ -795,7 +907,9 @@ class MessagesViewController: MSMessagesAppViewController {
 
         controller.didMove(toParent: self)
         self.gameplayController = controller
+        #if DEBUG
         print("🔵 Gameplay controller presented")
+        #endif
 
         // Disable sheet gestures immediately when gameplay is shown
         // This prevents collapsing before the bird even starts flying
@@ -805,7 +919,9 @@ class MessagesViewController: MSMessagesAppViewController {
     }
 
     private func sendTurnMessage(match: PortableAttackMatch) {
+        #if DEBUG
         print("🔵 sendTurnMessage called - round: \(match.currentRoundNumber), status: \(match.status)")
+        #endif
         // Re-enable sheet gestures and mark gameplay as not presented before collapsing
         enableSheetGestures()
         isGameplayPresented = false
@@ -813,16 +929,24 @@ class MessagesViewController: MSMessagesAppViewController {
         let isMatchComplete = match.status == .completed
 
         guard let conversation = activeConversation else {
+            #if DEBUG
             print("🔴 sendTurnMessage: No active conversation")
+            #endif
             return
         }
+        #if DEBUG
         print("🔵 sendTurnMessage: Have active conversation")
+        #endif
 
         guard let urlString = match.encodeToURLString() else {
+            #if DEBUG
             print("🔴 sendTurnMessage: Failed to encode match")
+            #endif
             return
         }
+        #if DEBUG
         print("🔵 sendTurnMessage: Encoded match, length: \(urlString.count)")
+        #endif
 
         var components = URLComponents()
         components.scheme = "https"
@@ -830,11 +954,15 @@ class MessagesViewController: MSMessagesAppViewController {
         components.path = "/match"
         components.queryItems = [URLQueryItem(name: "d", value: urlString)]
         guard let url = components.url else {
+            #if DEBUG
             print("🔴 sendTurnMessage: Failed to create URL from components")
+            #endif
             return
         }
 
+        #if DEBUG
         print("🔵 sendTurnMessage: Created URL, inserting message...")
+        #endif
 
         let layout = MSMessageTemplateLayout()
         if isMatchComplete {
@@ -851,14 +979,20 @@ class MessagesViewController: MSMessagesAppViewController {
 
         conversation.insert(message) { [weak self] error in
             if let error = error {
+                #if DEBUG
                 print("🔴 Error inserting message: \(error)")
+                #endif
             } else {
+                #if DEBUG
                 print("🔵 sendTurnMessage: Message inserted successfully!")
+                #endif
             }
             // UI modifications must be on main thread
             DispatchQueue.main.async {
                 if isMatchComplete {
+                    #if DEBUG
                     print("🔵 sendTurnMessage: Match complete - message queued, waiting for user to send")
+                    #endif
                     // DON'T clear state yet - wait for didStartSending to confirm user actually sent
                     // Just clean up gameplay UI and show loading (tap to play will re-queue if needed)
                     self?.isGameplayPresented = false
@@ -877,11 +1011,15 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func didStartSending(_ message: MSMessage, conversation: MSConversation) {
         super.didStartSending(message, conversation: conversation)
+        #if DEBUG
         print("🔵 didStartSending: User sent the message!")
+        #endif
 
         // Check if this was a completed match - if so, reset to challenge screen
         if matchProvider?.match.status == .completed {
+            #if DEBUG
             print("🔵 didStartSending: Match was complete, clearing state and resetting")
+            #endif
             // Clear all pending data since the message is actually sent
             matchProvider?.clearPendingMatchResult()
             matchProvider?.clearPendingAttempt()
@@ -899,7 +1037,9 @@ class MessagesViewController: MSMessagesAppViewController {
 
     override func didCancelSending(_ message: MSMessage, conversation: MSConversation) {
         super.didCancelSending(message, conversation: conversation)
+        #if DEBUG
         print("🔵 didCancelSending: User cancelled/deleted the message")
+        #endif
         // Keep the pending state so user can re-queue the message
         // The result screen will show again when they tap to expand
     }

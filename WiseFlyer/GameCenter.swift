@@ -7,10 +7,14 @@
 //
 import GameKit
 
+/// Maximum plausible score for a single game session.
+/// Used to reject obviously tampered score submissions.
+private let maxPlausibleScore = 9999
+
 class GameCenter: NSObject {
     var leaderboardIdentifier = "Rankings"
     var gcDefaultLeaderBoard = ""
-    
+
     // MARK: - AUTHENTICATE LOCAL PLAYER
     func authenticateLocalPlayer() {
         let localPlayer: GKLocalPlayer = GKLocalPlayer.local
@@ -19,46 +23,66 @@ class GameCenter: NSObject {
             if((ViewController) != nil) {
                 // 1. Show login if player is not logged in
                 guard let topViewController = self.getTopViewController() else {
+                    #if DEBUG
                     print("Could not find top view controller for Game Center authentication")
+                    #endif
                     return
                 }
                 topViewController.present(ViewController!, animated: true, completion: nil)
             } else if (localPlayer.isAuthenticated) {
                 // 2. Player is already authenticated & logged in, load game center
-                UserDefaults.standard.set(true, forKey: "gcEnabled")
-                UserDefaults.standard.synchronize()
+                SecureStorage.migrateFromUserDefaults(key: "gcEnabled")
+                _ = SecureStorage.setBool(true, forKey: "gcEnabled")
                 // Get the default leaderboard ID
                 localPlayer.loadDefaultLeaderboardIdentifier(completionHandler: { (leaderboardIdentifer, error) in
-                    if error != nil { print(error ?? "Error Authenticating Game Center")
+                    if error != nil {
+                        #if DEBUG
+                        print(error ?? "Error Authenticating Game Center")
+                        #endif
                     } else { self.gcDefaultLeaderBoard = leaderboardIdentifer! }
                 })
-                
+
             } else {
                 // 3. Game center is not enabled on the users device
-                UserDefaults.standard.set(false, forKey: "gcEnabled")
-                UserDefaults.standard.synchronize()
+                _ = SecureStorage.setBool(false, forKey: "gcEnabled")
+                #if DEBUG
                 print("Local player could not be authenticated!")
                 print(error ?? "Error Authenticating Game Center")
+                #endif
             }
         }
     }
-    
+
     func gcEnabled() -> Bool {
-        return UserDefaults.standard.bool(forKey: "gcEnabled");
+        // Check Keychain first, fall back to UserDefaults for migration
+        if let _ = SecureStorage.getString(forKey: "gcEnabled") {
+            return SecureStorage.getBool(forKey: "gcEnabled")
+        }
+        return UserDefaults.standard.bool(forKey: "gcEnabled")
     }
-    
+
     @objc func reportScore(score: Int){
         if !self.gcEnabled() {
             return
         }
 
+        // Validate score is within plausible range
+        guard score >= 0, score <= maxPlausibleScore else {
+            #if DEBUG
+            print("🔴 Rejected implausible score: \(score)")
+            #endif
+            return
+        }
+
         GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [leaderboardIdentifier]) { error in
+            #if DEBUG
             if let error = error {
                 print("Error reporting score: \(error)")
             }
+            #endif
         }
     }
-    
+
     @objc func getBestScore(completionHandler: @escaping (Int64) -> Void){
         if !self.gcEnabled() {
             completionHandler( 0 )
@@ -80,17 +104,18 @@ class GameCenter: NSObject {
             }
         }
     }
-    
-    
+
+
     @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @objc func showLeaderboard(delegate: GKGameCenterControllerDelegate) {
         if !self.gcEnabled() {
-            // TODO: inform user they are not signed into game center
             return
         }
 
         guard let topViewController = getTopViewController() else {
+            #if DEBUG
             print("Could not find top view controller")
+            #endif
             return
         }
 

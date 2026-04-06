@@ -126,7 +126,9 @@ class FireworksNode: SKNode {
 
     private func playFireworksSound() {
         guard let path = Bundle.main.path(forResource: "fireworks", ofType: "mp3") else {
+            #if DEBUG
             print("⚠️ Could not find fireworks.mp3")
+            #endif
             return
         }
 
@@ -152,9 +154,13 @@ class FireworksNode: SKNode {
                 self?.audioPlayer = nil
             }
 
+            #if DEBUG
             print("🎵 Playing fireworks sound from \(randomStartTime)s for \(playDuration)s")
+            #endif
         } catch {
+            #if DEBUG
             print("⚠️ Error playing fireworks sound: \(error)")
+            #endif
         }
     }
 
@@ -186,7 +192,9 @@ class FireworksNode: SKNode {
 
     /// Create fireworks for any SKScene (standalone celebration, no tracking)
     static func createFireworksCelebration(for medal: MedalTier, in skScene: SKScene) {
+        #if DEBUG
         print("🎆 Creating \(medal) tier fireworks celebration (standalone)")
+        #endif
 
         // If it's our custom Scene, use the tracking version
         if let scene = skScene as? Scene {
@@ -251,7 +259,9 @@ class FireworksNode: SKNode {
 
     /// Create fireworks for our custom Scene class (with tracking)
     private static func createFireworksCelebrationTracked(for medal: MedalTier, in scene: Scene) {
+        #if DEBUG
         print("🎆 Creating \(medal) tier fireworks celebration (tracked)")
+        #endif
 
         // Define color palette
         let colorPalette: [FireworkColor] = [
@@ -318,7 +328,9 @@ class FireworksNode: SKNode {
                         scene.addChild(firework)
                         scene.activeFireworks.append(firework)
 
+                        #if DEBUG
                         print("🎆 Firework \(index + 1) of sequence \(sequence + 1) at \(position)")
+                        #endif
                     }
                 ]))
             }

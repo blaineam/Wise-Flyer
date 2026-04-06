@@ -372,15 +372,21 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         if decoded.hasPrefix("c") {
             let base64String = String(decoded.dropFirst())
             guard let compressedData = Data(base64Encoded: base64String),
-                  let jsonData = try? (compressedData as NSData).decompressed(using: .lzfse) as Data else {
+                  let jsonData = try? (compressedData as NSData).decompressed(using: .lzfse) as Data,
+                  let match = try? JSONDecoder().decode(PortableAttackMatch.self, from: jsonData),
+                  match.validate() else {
                 return nil
             }
-            return try? JSONDecoder().decode(PortableAttackMatch.self, from: jsonData)
+            return match
         }
 
         // Legacy uncompressed JSON format
-        guard let data = Data(base64Encoded: decoded) else { return nil }
-        return try? JSONDecoder().decode(PortableAttackMatch.self, from: data)
+        guard let data = Data(base64Encoded: decoded),
+              let match = try? JSONDecoder().decode(PortableAttackMatch.self, from: data),
+              match.validate() else {
+            return nil
+        }
+        return match
     }
 
     private static func decodeBinary(_ base64String: String) -> PortableAttackMatch? {
@@ -544,7 +550,7 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
             rounds.append(round)
         }
 
-        return PortableAttackMatch(
+        let match = PortableAttackMatch(
             matchID: matchID,
             createdAt: createdAt,
             currentRoundNumber: Int(roundNum),
@@ -554,6 +560,43 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
             status: status,
             currentTurnPlayerID: turnPlayerID
         )
+
+        // Post-decode validation
+        guard match.validate() else { return nil }
+
+        return match
+    }
+
+    // MARK: - Validation
+
+    /// Validate match state invariants after decoding.
+    /// Returns false if any invariant is violated.
+    public func validate() -> Bool {
+        // Round number must be positive
+        guard currentRoundNumber > 0 else { return false }
+
+        // Must have at least one round
+        guard !rounds.isEmpty else { return false }
+
+        // Current round must exist
+        guard rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
+
+        // Letter counts must be within bounds
+        let maxLetters = AttackLetter.sequence.count
+        guard player1.letters.count <= maxLetters else { return false }
+        if let p2 = player2 {
+            guard p2.letters.count <= maxLetters else { return false }
+        }
+
+        // Each round: max 2 attempts, non-negative scores
+        for round in rounds {
+            guard round.attempts.count <= 2 else { return false }
+            for attempt in round.attempts {
+                guard attempt.score >= 0 else { return false }
+            }
+        }
+
+        return true
     }
 
     // MARK: - Initialization

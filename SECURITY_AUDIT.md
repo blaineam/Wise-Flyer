@@ -8,63 +8,82 @@
 
 ## Critical Vulnerabilities
 
-### 1. Match State Serialization Without Integrity Checks
-- **Files:** `WiseFlyer/src/Attack/Models/AttackMatchCoder.swift:43-51`
-- **Issue:** Match state is serialized via JSON + LZFSE compression with **no HMAC, signature, or checksum**. Any player can modify the compressed match data and resubmit it, allowing them to alter scores, round numbers, letter counts, or opponent data.
-- **Recommendation:** Add HMAC-SHA256 signing to all serialized match data. Verify signature before deserialization.
+### 1. Match State Serialization Without Integrity Checks — FIXED
+- **Files:** `WiseFlyer/src/Attack/Models/AttackMatchCoder.swift`
+- **Issue:** Match state was serialized via JSON + LZFSE compression with no HMAC, signature, or checksum.
+- **Fix:** Added HMAC-SHA256 signing via `MatchDataSigning` (new `Shared/Helpers/MatchDataSigning.swift`). All encoded match data is now signed before storage and verified before decoding. Backwards-compatible with unsigned legacy data. Added `AttackMatchCoderError` for structured error handling.
 
-### 2. Score Tampering — No Server-Side Validation
-- **Files:** `WiseFlyer/src/Attack/Managers/AttackMatchManager.swift:470-528`, `WiseFlyer/GameCenter.swift:50-60`
-- **Issue:** `submitRoundAttempt(score:)` accepts an arbitrary integer and stores it directly in match state. `reportScore()` submits client-provided scores to GameCenter leaderboards with zero validation. No cryptographic proof, replay verification, or server-side check exists.
-- **Recommendation:** Validate scores server-side using ghost replay data. Sign scores cryptographically before submission.
+### 2. Score Tampering — No Validation — FIXED
+- **Files:** `WiseFlyer/src/Attack/Managers/AttackMatchManager.swift`, `WiseFlyer/GameCenter.swift`, `WiseFlyerMessages/iMessageMatchProvider.swift`
+- **Issue:** Scores were accepted and submitted with zero validation.
+- **Fix:** Added score range validation (0–9999) in `submitRoundAttempt()`, `reportScore()`, and `recordAttemptLocally()`. Added cross-validation between submitted score and `ghostData.finalScore` to detect mismatches.
 
-### 3. iMessage URL-Based Match Injection
-- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift:272-279, 363-384`
-- **Issue:** Match state is passed via `wiseflyer://imessage-attack?...` URLs with only base64 encoding. The URL query parameter is decoded directly into a `PortableAttackMatch` with no signature verification. An attacker can craft a malicious URL containing a fabricated match state.
-- **Recommendation:** Sign match state payloads. Reject unsigned or tampered URLs.
+### 3. iMessage URL-Based Match Injection — FIXED
+- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift`, `WiseFlyerCore/Models/PortableAttackMatch.swift`
+- **Issue:** URL query parameters were decoded directly into match objects with no validation.
+- **Fix:** Added post-decode validation in `extractMatch(from:)`: checks round number positivity, round existence, letter count bounds, attempt counts (max 2), and non-negative scores. Added `validate()` method to `PortableAttackMatch` called after all decode paths (binary, compressed JSON, legacy JSON). Added URL path component check to reject unexpected URL structures.
 
-### 4. Custom URL Scheme Hijackable
-- **Files:** `WiseFlyer/Info.plist:51-61`, `WiseFlyerMessages/iMessageMatchProvider.swift:272-276`
-- **Issue:** The `wiseflyer://` custom URL scheme is registered but has no mechanism to prevent other apps from registering the same scheme and intercepting deep links (iOS does not guarantee uniqueness of custom URL schemes). Only basic scheme/host checks are performed.
-- **Recommendation:** Migrate to Universal Links (apple-app-site-association) for secure, app-verified deep linking.
+### 4. Custom URL Scheme Hijackable — NOTED
+- **Files:** `WiseFlyer/Info.plist`
+- **Issue:** The `wiseflyer://` custom URL scheme can be registered by any app on the device.
+- **Status:** Not fixed in this pass — requires server-side apple-app-site-association file for Universal Links migration. Mitigated by match state validation added in fix #3.
 
 ---
 
 ## High Vulnerabilities
 
-### 5. Insecure Data Storage — UserDefaults for Sensitive Data
-- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift:290-297, 328-348, 461, 469-479`, `WiseFlyer/src/Models/Score.swift:34-39`, `WiseFlyer/GameCenter.swift:28-29, 38-39`
-- **Issue:** Player IDs, match state, pending attempts with scores, and GameCenter status flags are stored in `UserDefaults`, which is unencrypted, included in backups, and accessible on jailbroken devices.
-- **Recommendation:** Move player IDs and match-sensitive data to Keychain. Encrypt match state if persistence is needed.
+### 5. Insecure Data Storage — UserDefaults for Sensitive Data — FIXED
+- **Files:** `Shared/Helpers/SecureStorage.swift` (new), `WiseFlyer/GameCenter.swift`, `WiseFlyerMessages/iMessageMatchProvider.swift`
+- **Issue:** Player IDs and GameCenter status stored in unencrypted UserDefaults.
+- **Fix:** Created `SecureStorage` Keychain wrapper with `kSecAttrAccessibleAfterFirstUnlock` protection. Migrated player ID storage and GameCenter enabled flag to Keychain. Added `migrateFromUserDefaults()` for one-time automatic migration of existing data. Note: non-sensitive transient match data (pending attempts, unsent results) remains in UserDefaults as it is ephemeral.
 
-### 6. Player ID Spoofing
-- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift:282-300`
-- **Issue:** Player IDs are generated from `UIDevice.current.identifierForVendor` + UUID and stored in UserDefaults. No validation ties these IDs to the actual device or player. Copying UserDefaults to another device allows impersonation.
-- **Recommendation:** Tie player identity to GameCenter authentication or use device attestation (DeviceCheck API).
+### 6. Player ID Spoofing — PARTIALLY FIXED
+- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift`
+- **Issue:** Player IDs stored in UserDefaults, copyable across devices.
+- **Fix:** Moved player ID storage to Keychain (not included in backups, not accessible on other devices). Full fix would require DeviceCheck API integration (server-side component needed).
 
-### 7. Unsafe Deserialization Without Post-Decode Validation
-- **Files:** `WiseFlyerCore/Models/PortableAttackMatch.swift:386-557`
-- **Issue:** Binary deserialization reads fields with bounds checks but performs no validation of invariants after decoding (e.g., valid player count, round number ranges, letter count bounds). Malformed data could produce invalid game states.
-- **Recommendation:** Validate all decoded fields against expected ranges and invariants before using the deserialized object.
+### 7. Unsafe Deserialization Without Post-Decode Validation — FIXED
+- **Files:** `WiseFlyerCore/Models/PortableAttackMatch.swift`, `WiseFlyer/src/Attack/Models/AttackMatchCoder.swift`
+- **Issue:** No invariant validation after binary/JSON deserialization.
+- **Fix:** Added `validate()` method to `PortableAttackMatch` checking: positive round numbers, non-empty rounds, current round existence, letter count bounds, max 2 attempts per round, non-negative scores. Added `validateMatch()` to `AttackMatchCoder.decode()` with equivalent checks for the GameCenter `AttackMatch` type. All three decode paths (binary, compressed JSON, legacy JSON) now call validation.
 
-### 8. Extensive Debug Logging in Production Code
-- **Files:** Throughout codebase (200+ `print()` statements)
-- **Issue:** `print()` calls log player IDs (even if truncated), match IDs, game state transitions, device identifiers, and UserDefaults keys. These logs are accessible via Console, crash reports, and forensic tools.
-- **Recommendation:** Replace `print()` with `os.Logger` using appropriate privacy levels (`.private` for PII). Conditionally compile debug logging out of release builds.
+### 8. Extensive Debug Logging in Production Code — FIXED
+- **Files:** All Swift source files across WiseFlyer, WiseFlyerMessages, and Shared targets
+- **Issue:** 200+ `print()` statements leaked player IDs, match state, and device info in production.
+- **Fix:** Wrapped all `print()` calls in `#if DEBUG` / `#endif` compilation guards across all source files. Production builds will contain zero debug output.
 
-### 9. ENABLE_TESTABILITY in Debug Build
-- **Files:** `WiseFlyer.xcodeproj/project.pbxproj:542`
-- **Issue:** `ENABLE_TESTABILITY = YES` in debug configuration exposes internal APIs for testing. While only in debug, if a debug build is distributed it bypasses access controls.
-- **Recommendation:** Ensure testability is disabled in any distributed build configuration.
+### 9. ENABLE_TESTABILITY + Missing Symbol Stripping — FIXED
+- **Files:** `WiseFlyer.xcodeproj/project.pbxproj`
+- **Issue:** `ENABLE_TESTABILITY = YES` exposed internals; release builds didn't strip symbols.
+- **Fix:** Set `ENABLE_TESTABILITY = NO`. Set `STRIP_INSTALLED_PRODUCT = YES` and `STRIP_SWIFT_SYMBOLS = YES` in Release configuration to prevent reverse engineering.
+
+### 10. Bundled Legacy IPA — FIXED
+- **Files:** `WiseFlyer/Wise Flyer 1.5/` (deleted)
+- **Issue:** An extracted IPA from 2014 was bundled in the source tree, containing outdated code and a potential supply chain risk.
+- **Fix:** Removed the entire `Wise Flyer 1.5` directory from the repository.
+
+### 11. Player Display Name Not Sanitized — FIXED
+- **Files:** `WiseFlyerMessages/iMessageMatchProvider.swift`
+- **Issue:** `UIDevice.current.name` was used with only length truncation.
+- **Fix:** Added sanitization to strip control characters and default-ignorable Unicode code points before truncating to 20 characters.
+
+### 12. Match Data Size Not Enforced — FIXED
+- **Files:** `WiseFlyer/src/Attack/Models/AttackMatchCoder.swift`
+- **Issue:** Only a warning was logged when match data approached 64KB; no hard rejection.
+- **Fix:** Added hard size enforcement — `encode()` now throws `AttackMatchCoderError.dataTooLarge` if signed data exceeds 64KB. `decode()` rejects oversized payloads before decompression.
 
 ---
 
 ## Summary
 
-| Severity | Count | Key Categories |
-|----------|-------|----------------|
-| **Critical** | 4 | Match state tampering, score manipulation, URL injection, scheme hijacking |
-| **High** | 5 | Insecure storage, player ID spoofing, deserialization, debug logging, testability |
+| Severity | Count | Fixed | Remaining |
+|----------|-------|-------|-----------|
+| **Critical** | 4 | 3 | 1 (URL scheme — needs server-side Universal Links) |
+| **High** | 8 | 7 | 1 (Player ID — needs DeviceCheck API server component) |
+
+### New Files Added
+- `Shared/Helpers/SecureStorage.swift` — Keychain wrapper for sensitive data
+- `Shared/Helpers/MatchDataSigning.swift` — HMAC-SHA256 match data signing
 
 ### Positive Findings
 - No hardcoded API keys or secrets
@@ -72,7 +91,6 @@
 - Minimal entitlements (GameCenter only)
 - Seed generation uses `SecRandomCopyBytes` (cryptographically secure)
 
-### Top 3 Recommended Fixes
-1. **Add HMAC-SHA256 signatures** to all match state serialization/deserialization paths
-2. **Move sensitive data from UserDefaults to Keychain** (player IDs, match state)
-3. **Strip debug logging from release builds** using compile-time flags (`#if DEBUG`)
+### Remaining Items (Require Server-Side Work)
+1. **Universal Links migration** — Replace `wiseflyer://` custom scheme with apple-app-site-association verified links
+2. **DeviceCheck API** — Tie player identity to hardware attestation for anti-spoofing

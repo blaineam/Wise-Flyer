@@ -95,13 +95,17 @@ class GameViewController: UIViewController, SceneDelegate {
 
     @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @IBAction func openLeaderboard(_ sender: Any) {
+        #if DEBUG
         print("ran")
+        #endif
         GameCenter().showLeaderboard(delegate: self)
     }
 
     @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     func openLeaderBoard(sender:UIButton) {
+        #if DEBUG
         print("ran")
+        #endif
         GameCenter().showLeaderboard(delegate: self)
     }
 

@@ -42,18 +42,24 @@ class iMessageGameplayController: UIViewController {
 
     /// Called when gameplay actually starts (bird starts flying)
     @objc private func handleGameplayStarted() {
+        #if DEBUG
         print("🔵 [Controller] handleGameplayStarted - disabling sheet gestures")
+        #endif
         // Find the MessagesViewController and disable sheet gestures
         if let messagesVC = findMessagesViewController() {
             messagesVC.disableSheetGestures()
         } else {
+            #if DEBUG
             print("🔴 [Controller] Could not find MessagesViewController!")
+            #endif
         }
     }
 
     /// Called when gameplay ends (bird died, result shown)
     @objc private func handleGameplayEnded() {
+        #if DEBUG
         print("🔵 [Controller] handleGameplayEnded - re-enabling sheet gestures")
+        #endif
         // Re-enable sheet gestures
         if let messagesVC = findMessagesViewController() {
             messagesVC.enableSheetGestures()
@@ -92,13 +98,17 @@ class iMessageGameplayController: UIViewController {
 
     /// Resume the scene and rendering after transitions
     func resumeScene() {
+        #if DEBUG
         print("🔵 resumeScene called")
+        #endif
         viewModel?.resumeRendering()
     }
 
     /// Restart the scene if it's in a broken state after collapse
     func restartSceneIfNeeded() {
+        #if DEBUG
         print("🔵 restartSceneIfNeeded called")
+        #endif
         viewModel?.restartIfNeeded()
     }
 
@@ -126,13 +136,17 @@ class iMessageGameplayController: UIViewController {
         // Capture onTurnComplete closure directly to avoid weak reference chain
         let turnCompleteHandler = self.onTurnComplete
         provider.onTurnComplete = { match in
+            #if DEBUG
             print("🔵 [Controller] onTurnComplete callback triggered")
+            #endif
             turnCompleteHandler(match)
         }
 
         // Also handle match completion (game over)
         provider.onMatchComplete = { match, winnerID in
+            #if DEBUG
             print("🔵 [Controller] onMatchComplete callback triggered, winner: \(winnerID)")
+            #endif
             turnCompleteHandler(match)
         }
 
@@ -191,7 +205,9 @@ struct iMessageGameView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak viewModel] in
                             guard let viewModel = viewModel else { return }
                             guard geo.size.width > 0 && geo.size.height > 0 else {
+                                #if DEBUG
                                 print("⚠️ onAppear: Invalid geometry size, will retry on size change")
+                                #endif
                                 return
                             }
                             viewModel.scene.size = geo.size
@@ -211,7 +227,9 @@ struct iMessageGameView: View {
                             lastSize = newSize
                             // If we haven't initialized yet and now have valid size, start the game
                             if !hasInitialized {
+                                #if DEBUG
                                 print("🔵 Starting game on valid geometry change")
+                                #endif
                                 viewModel.startGame()
                                 hasInitialized = true
                             }
@@ -477,7 +495,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         do {
             musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
         } catch {
+            #if DEBUG
             print("Failed to load music: \(error)")
+            #endif
         }
 
         // Death sound effect (preload for instant playback)
@@ -486,7 +506,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
                 deathSoundPlayer = try AVAudioPlayer(contentsOf: url)
                 deathSoundPlayer?.prepareToPlay()
             } catch {
+                #if DEBUG
                 print("Failed to load death sound: \(error)")
+                #endif
             }
         }
     }
@@ -496,7 +518,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
     /// Pause scene for transitions
     func pauseForTransition() {
+        #if DEBUG
         print("🔵 pauseForTransition called")
+        #endif
         isScenePaused = true
         scene.isPaused = true
         markInterrupted()
@@ -506,7 +530,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
     /// Resume scene after transitions complete
     func resumeRendering() {
+        #if DEBUG
         print("🔵 resumeRendering called")
+        #endif
         isScenePaused = false
         scene.isPaused = false
     }
@@ -521,7 +547,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
     /// Restart scene if it was interrupted by a collapse
     func restartIfNeeded() {
+        #if DEBUG
         print("🔵 restartIfNeeded called - wasInterrupted: \(wasInterrupted), isPlaying: \(isPlaying)")
+        #endif
 
         // Always unpause
         isScenePaused = false
@@ -529,7 +557,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         // If scene was interrupted mid-game, restart it
         if wasInterrupted && !showResult {
+            #if DEBUG
             print("🔵 Scene was interrupted, restarting")
+            #endif
             wasInterrupted = false
             isStartingGame = false  // Reset flag to allow startGame
             startGame()
@@ -560,14 +590,18 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     func startGame() {
         // Prevent multiple concurrent starts
         guard !isStartingGame else {
+            #if DEBUG
             print("🔵 startGame already in progress, skipping")
+            #endif
             return
         }
         isStartingGame = true
 
         // Ensure scene has valid size before starting
         guard scene.size.width > 0 && scene.size.height > 0 else {
+            #if DEBUG
             print("🔵 startGame: Scene size invalid, deferring")
+            #endif
             isStartingGame = false
             return
         }
@@ -581,7 +615,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         // Check if we have unsent results that need to be sent
         if provider.hasPendingAttempt() {
+            #if DEBUG
             print("🔵 startGame: Has unsent results")
+            #endif
             let localID = provider.localPlayerID
 
             // First, check if the CURRENT round has our unsent attempt
@@ -590,7 +626,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
                let myAttempt = currentRound.attempts.first(where: { $0.playerID == localID }),
                currentRound.attempts.count == 1 {
                 // Current round has only our attempt - show it with "Send Turn"
+                #if DEBUG
                 print("🔵 startGame: Current round \(currentRound.roundNumber) has our unsent attempt (score=\(myAttempt.score))")
+                #endif
                 finalScore = myAttempt.score
                 scoreToBeat = nil  // We played first in this round
                 currentRoundNumber = currentRound.roundNumber
@@ -608,7 +646,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
                previousRound.attempts.count >= 2 {
                 if let myAttempt = previousRound.attempts.first(where: { $0.playerID == localID }),
                    let theirAttempt = previousRound.attempts.first(where: { $0.playerID != localID }) {
+                    #if DEBUG
                     print("🔵 startGame: Showing result for completed round \(previousRoundNumber)")
+                    #endif
                     finalScore = myAttempt.score
                     scoreToBeat = theirAttempt.score
                     currentRoundNumber = previousRoundNumber
@@ -626,10 +666,14 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // BUT if we have pending match results to send, we're NOT just viewing - we need to send!
         if provider.match.status == .completed {
             if provider.hasPendingMatchResult() {
+                #if DEBUG
                 print("🔵 startGame: Match completed but we have pending results to send")
+                #endif
                 isViewingReceivedResult = false
             } else {
+                #if DEBUG
                 print("🔵 startGame: Match already completed, viewing received result")
+                #endif
                 isViewingReceivedResult = true
             }
         }
@@ -700,18 +744,24 @@ class iMessageGameViewModel: NSObject, ObservableObject {
     }
 
     func submitScore() {
+        #if DEBUG
         print("🔵 submitScore called, onTurnComplete set: \(provider.onTurnComplete != nil), isMatchOver: \(isMatchOver)")
+        #endif
         hasSubmittedTurn = true  // Prevent saveStateOnDismiss from saving after we've sent
 
         // If match is complete, save pending match result before sending
         // This allows us to show the result screen again if user doesn't actually send
         if isMatchOver {
+            #if DEBUG
             print("🔵 submitScore: Match is over, saving pending match result")
+            #endif
             provider.savePendingMatchResult()
         }
 
         provider.sendTurn()
+        #if DEBUG
         print("🔵 submitScore: provider.sendTurn() returned")
+        #endif
     }
 
     /// Called when user presses X to close
@@ -721,23 +771,31 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // Only abandon if actively playing (bird still alive)
         // Once bird dies, the score is locked in - no retries!
         if scene.isActivelyPlaying && !scene.birdDeath {
+            #if DEBUG
             print("🔵 abandonAttempt: Bird still alive, abandoning mid-game attempt")
+            #endif
             isAbandoningAttempt = true
             stopMusic()
         } else {
+            #if DEBUG
             print("🔵 abandonAttempt: Bird already died, score is locked - will save")
+            #endif
             // Don't set isAbandoningAttempt - let saveStateOnDismiss save the score
         }
     }
 
     /// Called when the extension is dismissed. Ensures any unsent attempt is saved.
     func saveStateOnDismiss() {
+        #if DEBUG
         print("🔵 saveStateOnDismiss called - isActivelyPlaying: \(scene.isActivelyPlaying), birdDeath: \(scene.birdDeath), hasSubmittedTurn: \(hasSubmittedTurn), isAbandoningAttempt: \(isAbandoningAttempt)")
+        #endif
         stopMusic()
 
         // If user pressed X to abandon, don't save corrupted state
         if isAbandoningAttempt {
+            #if DEBUG
             print("🔵 saveStateOnDismiss: User abandoned attempt, skipping save")
+            #endif
             return
         }
 
@@ -745,7 +803,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         // The user might delete the message before it's actually sent.
         // We need to preserve the full match state so it can be restored.
         if hasSubmittedTurn {
+            #if DEBUG
             print("🔵 saveStateOnDismiss: Submitted turn, saving match state for recovery")
+            #endif
             provider.saveMatchState()
             return
         }
@@ -755,7 +815,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         // If still actively playing (bird alive), record current score as the attempt
         if scene.isActivelyPlaying {
+            #if DEBUG
             print("🔵 saveStateOnDismiss: Mid-game dismiss, recording score=\(scene.currentScore)")
+            #endif
             let currentScore = scene.currentScore
             let ghostData = scene.captureGhostData()
             provider.recordAttemptLocally(score: currentScore, ghostData: ghostData)
@@ -772,7 +834,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
                 let localAttempt = round.attempts.first { $0.playerID == provider.localPlayerID }
                 if localAttempt == nil {
                     // Bird died but attempt wasn't recorded - record it now
+                    #if DEBUG
                     print("🔵 saveStateOnDismiss: Bird died but no attempt recorded, saving score=\(scene.score)")
+                    #endif
                     let ghostData = scene.captureGhostData()
                     provider.recordAttemptLocally(score: scene.score, ghostData: ghostData)
                     isPlaying = false
@@ -788,7 +852,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         if let round = provider.match.currentRound {
             let localAttempt = round.attempts.first { $0.playerID == provider.localPlayerID }
             if let attempt = localAttempt {
+                #if DEBUG
                 print("🔵 saveStateOnDismiss: Ensuring unsent attempt is saved (score=\(attempt.score))")
+                #endif
                 if let ghost = attempt.ghostData {
                     provider.savePendingAttempt(score: attempt.score, ghostData: ghost)
                 }
@@ -804,11 +870,15 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
         let targetRound = roundNum ?? match.currentRoundNumber
         guard let round = match.rounds.first(where: { $0.roundNumber == targetRound }) else {
+            #if DEBUG
             print("🔴 computeRoundResult: Could not find round \(targetRound)")
+            #endif
             return
         }
         completedRoundNumber = round.roundNumber
+        #if DEBUG
         print("🔵 computeRoundResult: Processing round \(completedRoundNumber)")
+        #endif
 
         if round.attempts.count == 1 {
             isWaitingForOpponent = true
@@ -845,7 +915,9 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         let theirAttempt = round.attempts.first { $0.playerID != localID }
 
         guard let myAttempt = myAttempt, let theirAttempt = theirAttempt else {
+            #if DEBUG
             print("🔴 computeRoundResult: Could not find both attempts!")
+            #endif
             return
         }
 
@@ -868,21 +940,27 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         let secondPlayerWon = secondPlayerScore > firstPlayerScore
         roundWasTie = (myAttempt.score == theirAttempt.score)
 
+        #if DEBUG
         print("🔵 computeRoundResult: myAttempt=\(myAttempt.score), theirAttempt=\(theirAttempt.score)")
         print("🔵 computeRoundResult: scoreToBeat=\(round.scoreToBeat ?? -1)")
         print("🔵 computeRoundResult: iPlayedFirst=\(iPlayedFirst)")
         print("🔵 computeRoundResult: secondPlayerWon=\(secondPlayerWon), roundWasTie=\(roundWasTie)")
+        #endif
 
         if iPlayedFirst {
             // I set the score, opponent tried to beat it
             youWonRound = !secondPlayerWon  // I win if they didn't beat me
             youGotLetter = secondPlayerWon  // I get letter if they beat me
+            #if DEBUG
             print("🔵 computeRoundResult: I played first - youWonRound=\(youWonRound)")
+            #endif
         } else {
             // I tried to beat their score
             youWonRound = secondPlayerWon  // I win if I beat them
             youGotLetter = !secondPlayerWon  // I get letter if I didn't beat them
+            #if DEBUG
             print("🔵 computeRoundResult: I played second - youWonRound=\(youWonRound)")
+            #endif
         }
 
         updatedPlayer1Letters = match.player1.letters.map { $0.displayCharacter }
@@ -1000,7 +1078,9 @@ extension iMessageGameViewModel: AttackSceneDelegate {
 
             // Verify the round exists before recording
             guard let round = self.provider.match.rounds.first(where: { $0.roundNumber == completedRound }) else {
+                #if DEBUG
                 print("🔴 attackRoundComplete: Round \(completedRound) not found! Match has \(self.provider.match.rounds.count) rounds")
+                #endif
                 // Don't show result for invalid state - just reset to allow retry
                 self.isPlaying = false
                 return
@@ -1009,7 +1089,9 @@ extension iMessageGameViewModel: AttackSceneDelegate {
             // Check if we already have an attempt (prevent duplicates)
             let alreadyHasAttempt = round.attempts.contains { $0.playerID == self.provider.localPlayerID }
             if alreadyHasAttempt {
+                #if DEBUG
                 print("🔵 attackRoundComplete: Already have attempt for round \(completedRound), skipping")
+                #endif
                 self.computeRoundResult(forRoundNumber: completedRound)
                 self.showResult = true
                 self.isPlaying = false
@@ -1022,7 +1104,9 @@ extension iMessageGameViewModel: AttackSceneDelegate {
             let updatedRound = self.provider.match.rounds.first { $0.roundNumber == completedRound }
             let attemptRecorded = updatedRound?.attempts.contains { $0.playerID == self.provider.localPlayerID } ?? false
             if !attemptRecorded {
+                #if DEBUG
                 print("🔴 attackRoundComplete: Failed to record attempt for round \(completedRound)")
+                #endif
                 self.isPlaying = false
                 return
             }

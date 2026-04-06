@@ -88,15 +88,36 @@ class iMessageMatchProvider {
             // - If no one has played (attempts == 0): Player 2 can go first
             // - If player1 has played (attempts == 1): Player 2's turn to beat the score
             if let currentRound = match.currentRound, currentRound.attempts.count <= 1 {
+                #if DEBUG
                 print("🔵 joinMatch: Setting currentTurnPlayerID to player2 (\(playerID.prefix(8))...)")
+                #endif
                 match.currentTurnPlayerID = playerID
             }
         }
     }
 
+    /// Maximum plausible score for validation
+    private static let maxPlausibleScore = 9999
+
     /// Records an attempt locally without sending a message.
     /// Call this immediately when player finishes a round.
     func recordAttemptLocally(score: Int, ghostData: GhostReplayData?) {
+        // Validate score range
+        guard score >= 0, score <= Self.maxPlausibleScore else {
+            #if DEBUG
+            print("🔴 Rejected implausible score: \(score)")
+            #endif
+            return
+        }
+
+        // Cross-validate with ghost replay data if available
+        if let ghost = ghostData, ghost.finalScore != score {
+            #if DEBUG
+            print("🔴 Score mismatch: submitted \(score), ghost says \(ghost.finalScore)")
+            #endif
+            return
+        }
+
         guard let roundIndex = match.rounds.firstIndex(where: { $0.roundNumber == match.currentRoundNumber }) else {
             return
         }
@@ -135,7 +156,9 @@ class iMessageMatchProvider {
             } else {
                 match.currentTurnPlayerID = match.player1.playerID
             }
+            #if DEBUG
             print("🔵 recordAttemptLocally: Set currentTurnPlayerID to \(match.currentTurnPlayerID.prefix(8))...")
+            #endif
 
         } else if currentRound.attempts.count == 2 {
             match.rounds[roundIndex] = currentRound
@@ -146,7 +169,9 @@ class iMessageMatchProvider {
     /// Sends the current match state as an iMessage.
     /// Call this only when player is done with all their consecutive turns.
     func sendTurn() {
+        #if DEBUG
         print("📱 [Provider] sendTurn called - status: \(match.status), onTurnComplete set: \(onTurnComplete != nil)")
+        #endif
 
         // NOTE: Do NOT clear pending attempt or saved match state here!
         // The user might delete the message from the text field before actually sending.
@@ -157,10 +182,14 @@ class iMessageMatchProvider {
 
         if match.status == .completed {
             let winnerID = match.player1.hasLost ? (match.player2?.playerID ?? "") : match.player1.playerID
+            #if DEBUG
             print("📱 [Provider] Match completed, calling onMatchComplete")
+            #endif
             onMatchComplete?(match, winnerID)
         } else {
+            #if DEBUG
             print("📱 [Provider] Match active, calling onTurnComplete")
+            #endif
             onTurnComplete?(match)
         }
     }
@@ -276,31 +305,62 @@ class iMessageMatchProvider {
             return nil
         }
 
-        return PortableAttackMatch.decode(from: query)
+        // Reject URLs with unexpected components
+        guard url.pathComponents.count <= 1 else { return nil }
+
+        guard let match = PortableAttackMatch.decode(from: query) else { return nil }
+
+        // Post-decode validation
+        guard match.currentRoundNumber > 0,
+              !match.rounds.isEmpty,
+              match.rounds.contains(where: { $0.roundNumber == match.currentRoundNumber }),
+              match.player1.letters.count <= AttackLetter.sequence.count,
+              (match.player2?.letters.count ?? 0) <= AttackLetter.sequence.count else {
+            return nil
+        }
+
+        // Validate all rounds have at most 2 attempts with non-negative scores
+        for round in match.rounds {
+            guard round.attempts.count <= 2 else { return nil }
+            for attempt in round.attempts {
+                guard attempt.score >= 0 else { return nil }
+            }
+        }
+
+        return match
     }
 
     static func generatePlayerID() -> String {
-        // Use device-specific key to ensure different devices get different IDs
-        // (UserDefaults can sync via iCloud backup/restore)
         let deviceID = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
         let key = "WiseFlyerMessagePlayerID_\(deviceID)"
 
+        #if DEBUG
         print("🔵 generatePlayerID: deviceID=\(deviceID.prefix(8))..., key=\(key.suffix(20))...")
+        #endif
 
-        if let existing = UserDefaults.standard.string(forKey: key) {
+        // Migrate from UserDefaults to Keychain (one-time)
+        SecureStorage.migrateFromUserDefaults(key: key)
+
+        if let existing = SecureStorage.getString(forKey: key) {
+            #if DEBUG
             print("🔵 generatePlayerID: returning existing=\(existing.prefix(12))...")
+            #endif
             return existing
         }
 
-        // Include device identifier in the player ID to guarantee uniqueness across devices
         let newID = "\(deviceID.prefix(8))-\(UUID().uuidString)"
-        UserDefaults.standard.set(newID, forKey: key)
+        _ = SecureStorage.setString(newID, forKey: key)
+        #if DEBUG
         print("🔵 generatePlayerID: created new=\(newID.prefix(12))...")
+        #endif
         return newID
     }
 
     static func getLocalPlayerName() -> String {
-        return UIDevice.current.name.prefix(20).description
+        let rawName = UIDevice.current.name
+        // Sanitize: remove control characters and limit length
+        let sanitized = rawName.unicodeScalars.filter { !$0.properties.isDefaultIgnorableCodePoint && CharacterSet.controlCharacters.inverted.contains($0) }
+        return String(String(sanitized).prefix(20))
     }
 
     // MARK: - Pending Attempt Persistence
@@ -344,7 +404,9 @@ class iMessageMatchProvider {
         let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
         UserDefaults.standard.set(true, forKey: unsentKey)
 
+        #if DEBUG
         print("🔵 Saved pending attempt: score=\(score), round=\(match.currentRoundNumber)")
+        #endif
     }
 
     /// Check for and restore any pending attempt for current round
@@ -360,7 +422,9 @@ class iMessageMatchProvider {
                 // We have pending data for a previous round - check if it's in the match
                 if round.attempts.contains(where: { $0.playerID == localPlayerID }) {
                     // Our previous round attempt is confirmed, clear just this round's pending data
+                    #if DEBUG
                     print("🔵 restorePendingAttemptIfNeeded: Previous round \(round.roundNumber) confirmed delivery, clearing its pending data")
+                    #endif
                     UserDefaults.standard.removeObject(forKey: prevKey)
                     UserDefaults.standard.removeObject(forKey: "\(prevKey)_ghost")
                     clearedPreviousRounds = true
@@ -376,7 +440,9 @@ class iMessageMatchProvider {
         if clearedPreviousRounds && !hasCurrentPending {
             let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
             UserDefaults.standard.removeObject(forKey: unsentKey)
+            #if DEBUG
             print("🔵 restorePendingAttemptIfNeeded: Cleared match-level unsent flag (no current pending)")
+            #endif
             return
         }
 
@@ -396,11 +462,15 @@ class iMessageMatchProvider {
             // If only we have played, we still need to SEND this turn!
             if round.attempts.count >= 2 {
                 // Round is complete - opponent has responded, safe to clear
+                #if DEBUG
                 print("🔵 restorePendingAttemptIfNeeded: Round complete, clearing pending")
+                #endif
                 clearPendingAttempt()
             } else {
                 // Round not complete - we have an unsent attempt
+                #if DEBUG
                 print("🔵 restorePendingAttemptIfNeeded: Our attempt in match but round incomplete, keeping pending flag")
+                #endif
             }
             return
         }
@@ -411,7 +481,9 @@ class iMessageMatchProvider {
             ghostData = try? JSONDecoder().decode(GhostReplayData.self, from: ghostEncoded)
         }
 
+        #if DEBUG
         print("🔵 Restoring pending attempt: score=\(score), round=\(match.currentRoundNumber)")
+        #endif
         recordAttemptLocally(score: score, ghostData: ghostData)
         // NOTE: Don't clear pending here - it will be cleared when sendTurn() is called
         // The match-level unsentResults flag ensures we know there's data to send
@@ -431,7 +503,9 @@ class iMessageMatchProvider {
         // Clear match-level unsent results flag
         let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
         UserDefaults.standard.removeObject(forKey: unsentKey)
+        #if DEBUG
         print("🔵 Cleared ALL pending attempts (\(match.rounds.count) rounds) and unsent results flag")
+        #endif
     }
 
     /// Check if there's a pending (unsent) attempt for this match
@@ -439,7 +513,9 @@ class iMessageMatchProvider {
     func hasPendingAttempt() -> Bool {
         let unsentKey = Self.unsentResultsKey(matchID: match.matchID)
         let hasUnsent = UserDefaults.standard.bool(forKey: unsentKey)
+        #if DEBUG
         print("🔵 hasPendingAttempt: \(hasUnsent) (matchID: \(match.matchID.prefix(8))...)")
+        #endif
         return hasUnsent
     }
 
@@ -449,17 +525,23 @@ class iMessageMatchProvider {
         // Validate match state before saving - ensure current round exists
         let currentRoundExists = match.rounds.contains { $0.roundNumber == match.currentRoundNumber }
         if !currentRoundExists {
+            #if DEBUG
             print("🔴 Cannot save corrupted match state (round \(match.currentRoundNumber) doesn't exist in rounds \(match.rounds.map { $0.roundNumber }))")
+            #endif
             return
         }
 
         guard let encoded = match.encodeToURLString() else {
+            #if DEBUG
             print("🔴 Failed to encode match state for saving")
+            #endif
             return
         }
         let key = Self.savedMatchStateKey(matchID: match.matchID)
         UserDefaults.standard.set(encoded, forKey: key)
+        #if DEBUG
         print("🔵 Saved full match state (round \(match.currentRoundNumber), rounds: \(match.rounds.map { $0.roundNumber }), status: \(match.status))")
+        #endif
     }
 
     /// Restore saved match state if it exists and is more recent than the provided match
@@ -468,14 +550,18 @@ class iMessageMatchProvider {
         let key = savedMatchStateKey(matchID: match.matchID)
         guard let encoded = UserDefaults.standard.string(forKey: key),
               let savedMatch = PortableAttackMatch.decode(from: encoded) else {
+            #if DEBUG
             print("🔵 No saved match state found for \(match.matchID.prefix(8))...")
+            #endif
             return false
         }
 
         // Validate saved match state - currentRoundNumber must have a corresponding round
         let savedRoundExists = savedMatch.rounds.contains { $0.roundNumber == savedMatch.currentRoundNumber }
         if !savedRoundExists {
+            #if DEBUG
             print("🔴 Saved match state is corrupted (round \(savedMatch.currentRoundNumber) missing), clearing")
+            #endif
             UserDefaults.standard.removeObject(forKey: key)
             return false
         }
@@ -495,8 +581,10 @@ class iMessageMatchProvider {
         let urlHasOurAttempt = urlRound?.attempts.contains { $0.playerID == localPlayerID } ?? false
         let savedHasOurAttempt = savedRound?.attempts.contains { $0.playerID == localPlayerID } ?? false
 
+        #if DEBUG
         print("🔵 Comparing states - URL: round \(urlRoundNum) (\(urlAttempts) attempts, hasOurs: \(urlHasOurAttempt)), Saved: round \(savedRoundNum) (\(savedAttempts) attempts, hasOurs: \(savedHasOurAttempt))")
         print("🔵 URL rounds: \(match.rounds.map { $0.roundNumber }), Saved rounds: \(savedMatch.rounds.map { $0.roundNumber })")
+        #endif
 
         // Saved is more recent if:
         // - Higher round number, OR
@@ -507,12 +595,16 @@ class iMessageMatchProvider {
             (savedRoundNum == urlRoundNum && savedAttempts == urlAttempts && savedHasOurAttempt && !urlHasOurAttempt)
 
         if savedIsMoreRecent {
+            #if DEBUG
             print("🔵 Restoring saved match state (round \(savedRoundNum) is more recent)")
+            #endif
             match = savedMatch
             return true
         }
 
+        #if DEBUG
         print("🔵 URL match state is current, clearing saved state")
+        #endif
         // URL state is current, clear the saved state
         UserDefaults.standard.removeObject(forKey: key)
         return false
@@ -522,7 +614,9 @@ class iMessageMatchProvider {
     func clearSavedMatchState() {
         let key = Self.savedMatchStateKey(matchID: match.matchID)
         UserDefaults.standard.removeObject(forKey: key)
+        #if DEBUG
         print("🔵 Cleared saved match state")
+        #endif
     }
 
     // MARK: - Pending Match Results Persistence
@@ -530,23 +624,31 @@ class iMessageMatchProvider {
     /// Save pending match results when match is complete but user hasn't sent the message yet
     func savePendingMatchResult() {
         guard match.status == .completed else {
+            #if DEBUG
             print("🔵 savePendingMatchResult: Match not completed, skipping")
+            #endif
             return
         }
         guard let encoded = match.encodeToURLString() else {
+            #if DEBUG
             print("🔴 savePendingMatchResult: Failed to encode match")
+            #endif
             return
         }
         let key = Self.pendingMatchResultKey(matchID: match.matchID)
         UserDefaults.standard.set(encoded, forKey: key)
+        #if DEBUG
         print("🔵 Saved pending match result for match \(match.matchID.prefix(8))...")
+        #endif
     }
 
     /// Check if there are pending match results that haven't been sent
     func hasPendingMatchResult() -> Bool {
         let key = Self.pendingMatchResultKey(matchID: match.matchID)
         let hasPending = UserDefaults.standard.string(forKey: key) != nil
+        #if DEBUG
         print("🔵 hasPendingMatchResult: \(hasPending) for match \(match.matchID.prefix(8))...")
+        #endif
         return hasPending
     }
 
@@ -556,10 +658,14 @@ class iMessageMatchProvider {
         let key = pendingMatchResultKey(matchID: matchID)
         guard let encoded = UserDefaults.standard.string(forKey: key),
               let restoredMatch = PortableAttackMatch.decode(from: encoded) else {
+            #if DEBUG
             print("🔵 restorePendingMatchResult: No pending result for \(matchID.prefix(8))...")
+            #endif
             return nil
         }
+        #if DEBUG
         print("🔵 restorePendingMatchResult: Found pending result for \(matchID.prefix(8))...")
+        #endif
         return restoredMatch
     }
 
@@ -567,7 +673,9 @@ class iMessageMatchProvider {
     func clearPendingMatchResult() {
         let key = Self.pendingMatchResultKey(matchID: match.matchID)
         UserDefaults.standard.removeObject(forKey: key)
+        #if DEBUG
         print("🔵 Cleared pending match result for \(match.matchID.prefix(8))...")
+        #endif
     }
 
     /// Clear all pending data for a match (used when starting fresh)
@@ -575,13 +683,17 @@ class iMessageMatchProvider {
         clearPendingAttempt()
         clearPendingMatchResult()
         clearSavedMatchState()
+        #if DEBUG
         print("🔵 Cleared all pending data for match \(match.matchID.prefix(8))...")
+        #endif
     }
 
     /// Static method to clear pending match result by matchID
     static func clearPendingMatchResult(matchID: String) {
         let key = pendingMatchResultKey(matchID: matchID)
         UserDefaults.standard.removeObject(forKey: key)
+        #if DEBUG
         print("🔵 Cleared pending match result for \(matchID.prefix(8))...")
+        #endif
     }
 }

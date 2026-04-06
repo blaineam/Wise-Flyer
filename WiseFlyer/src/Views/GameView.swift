@@ -101,7 +101,9 @@ struct GameView: View {
     private func handleDeepLink(_ url: URL) {
         guard url.scheme == "wiseflyer" else { return }
 
+        #if DEBUG
         print("🔗 Deep link received: \(url)")
+        #endif
 
         // Handle wiseflyer://attack or wiseflyer://attack?startMatch=true
         guard url.host == "attack" else { return }
@@ -111,7 +113,9 @@ struct GameView: View {
             if let startMatch = components.queryItems?.first(where: { $0.name == "startMatch" })?.value,
                startMatch == "true" {
                 autoStartMatch = true
+                #if DEBUG
                 print("🎮 Auto-start match enabled from deep link")
+                #endif
             }
         }
 
@@ -301,7 +305,9 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     func setup() {
         // Ensure scene has valid size before full setup
         guard scene.size.width > 200, scene.size.height > 200 else {
+            #if DEBUG
             print("⚠️ GameView scene size too small, deferring setup: \(scene.size)")
+            #endif
             return
         }
 

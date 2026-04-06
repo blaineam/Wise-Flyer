@@ -77,7 +77,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     func startGame() {
         // Validate scene has proper size before starting
         guard self.frame.height > 100, self.frame.width > 100 else {
+            #if DEBUG
             print("⚠️ Scene startGame called with invalid frame: \(self.frame.size)")
+            #endif
             return
         }
 
@@ -89,7 +91,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             deviceScale = 1.0
             BACK_SCROLLING_SPEED = 0.5 * deviceScale
             FLOOR_SCROLLING_SPEED = 3.0 * deviceScale
+            #if DEBUG
             print("📱 Forcing phone scale for iMessage container")
+            #endif
         }
 
         self.birdDeath = false;
@@ -186,9 +190,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
         // Guard against invalid/negative offset (scene too small or not initialized)
         guard maxVerticalOffset > 0 else {
+            #if DEBUG
             print("⚠️ Scene too small for pipe calculation - using minimum spacing")
             print("   Frame size: \(self.frame.size)")
             print("   maxGapY: \(maxGapY), minGapY: \(minGapY)")
+            #endif
             return 100 * deviceScale
         }
 
@@ -203,11 +209,13 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
         let finalSpacing = max(baseSpacing, minimumSpacing)
 
+        #if DEBUG
         print("📏 Pipe Spacing Calculation:")
         print("   Max vertical offset: \(maxVerticalOffset)")
         print("   Base spacing (0.25:1 ratio): \(baseSpacing)")
         print("   Final spacing: \(finalSpacing)")
         print("   Device scale: \(deviceScale)")
+        #endif
 
         return finalSpacing
     }
@@ -454,11 +462,15 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             self.birdDeath = true;
             run(SKAction.playSoundFileNamed("TechyOwlFlyerEnd.mp3", waitForCompletion: false))
 
+            #if DEBUG
             print("🎮 Bird died with score: \(self.score)")
+            #endif
 
             // Determine medal tier based on current score
             let medal = MedalTier.fromScore(self.score)
+            #if DEBUG
             print("🏅 Medal earned: \(medal) for score \(self.score)")
+            #endif
 
             // Trigger medal-appropriate fireworks celebration for any bracketed medal
             FireworksNode.createFireworksCelebration(for: medal, in: self)
