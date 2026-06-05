@@ -23,6 +23,12 @@ struct GameView: View {
                     .onAppear {
                         viewModel.updateSceneSize(geometry.size)
                         viewModel.setup()
+                        // Screenshot capture hook — lands on a deterministic demo
+                        // scene for App Store screenshots. No-op in production.
+                        if let scene = ScreenshotMode.scene {
+                            viewModel.seedScreenshotDemo(scene: scene)
+                            if scene == "attack" { showAttackMenu = true }
+                        }
                     }
                     .onChange(of: geometry.size) { _, newSize in
                         viewModel.updateSceneSize(newSize)
@@ -296,6 +302,25 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
 
     private var hasSetupScene = false
 
+    /// Seeds a deterministic demo state for App Store screenshot capture.
+    /// Only reached when `ScreenshotMode` is active (a launch argument), so it
+    /// is a no-op in production and touches no real player data.
+    func seedScreenshotDemo(scene: String) {
+        switch scene {
+        case "gameover":
+            currentScore = 42
+            bestScore = 99
+            medalImage = "medal_gold"
+            showGetReady = false
+            showGameOver = true
+        case "welcome":
+            showGameOver = false
+            showGetReady = true
+        default:
+            break
+        }
+    }
+
     /// Called on size changes to retry setup if it failed before
     func setupIfNeeded() {
         guard !hasSetupScene else { return }
@@ -413,5 +438,20 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
 extension GameViewModel: GKGameCenterControllerDelegate {
     func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
         showLeaderboard = false
+    }
+}
+
+/// Gated screenshot-capture flow. The capture pipeline launches the app with
+/// `-WiseFlyerScreenshotScene <name>` (welcome / gameover / attack) to land on a
+/// deterministic App Store screen. Reading only a launch argument keeps this
+/// side-effect-free: no keychain, network, Game Center, or real score is touched.
+enum ScreenshotMode {
+    static let launchFlag = "-WiseFlyerScreenshotScene"
+    static var isActive: Bool { scene != nil }
+    /// The requested ScreenshotScene, if any.
+    static var scene: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: launchFlag), idx + 1 < args.count else { return nil }
+        return args[idx + 1]
     }
 }
