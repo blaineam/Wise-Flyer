@@ -80,7 +80,10 @@ struct GameView: View {
                         bestScore: viewModel.bestScore,
                         medal: viewModel.medalImage,
                         onLeaderboardTap: {
-                            viewModel.showLeaderboard = true
+                            // GKAccessPoint.trigger is the iOS 26 replacement
+                            // for the deprecated GKGameCenterViewController —
+                            // the system presents and dismisses the sheet.
+                            GKAccessPoint.shared.trigger(state: .leaderboards) {}
                         },
                         onTap: {
                             viewModel.startGame()
@@ -89,9 +92,6 @@ struct GameView: View {
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
             }
-        }
-        .sheet(isPresented: $viewModel.showLeaderboard) {
-            GameCenterView(viewModel: viewModel)
         }
         .sheet(isPresented: $showAttackMenu, onDismiss: {
             // Reset flags when sheet is dismissed
@@ -128,20 +128,6 @@ struct GameView: View {
         // Open Attack menu - will auto-start matchmaking if autoStartMatch is true
         showAttackMenu = true
     }
-}
-
-struct GameCenterView: UIViewControllerRepresentable {
-    @ObservedObject var viewModel: GameViewModel
-
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
-    func makeUIViewController(context: Context) -> GKGameCenterViewController {
-        let viewController = GKGameCenterViewController(state: .leaderboards)
-        viewController.gameCenterDelegate = viewModel
-        return viewController
-    }
-
-    @available(iOS, deprecated: 26.0)
-    func updateUIViewController(_ uiViewController: GKGameCenterViewController, context: Context) {}
 }
 
 struct GetReadyView: View {
@@ -256,7 +242,6 @@ struct GameOverView: View {
 class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Sendable {
     @Published var showGetReady = false
     @Published var showGameOver = false
-    @Published var showLeaderboard = false
     @Published var currentScore = 0
     @Published var bestScore = 0
     @Published var medalImage: String? = nil
@@ -431,14 +416,6 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     deinit {
         NotificationCenter.default.removeObserver(self)
         musicPlayer?.stop()
-    }
-}
-
-// MARK: - GKGameCenterControllerDelegate
-@available(iOS, deprecated: 26.0, message: "Using legacy Game Center delegate")
-extension GameViewModel: GKGameCenterControllerDelegate {
-    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
-        showLeaderboard = false
     }
 }
 

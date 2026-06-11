@@ -106,22 +106,18 @@ class GameCenter: NSObject {
     }
 
 
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
-    @objc func showLeaderboard(delegate: GKGameCenterControllerDelegate) {
+    /// Shows the system leaderboard sheet via `GKAccessPoint.trigger`, the
+    /// iOS 26 replacement for the deprecated `GKGameCenterViewController`.
+    /// The system owns presentation and dismissal — no delegate needed.
+    @objc func showLeaderboard() {
         if !self.gcEnabled() {
             return
         }
-
-        guard let topViewController = getTopViewController() else {
-            #if DEBUG
-            print("Could not find top view controller")
-            #endif
-            return
-        }
-
-        let gcVC = GKGameCenterViewController(leaderboardID: leaderboardIdentifier, playerScope: .global, timeScope: .allTime)
-        gcVC.gameCenterDelegate = delegate
-        topViewController.present(gcVC, animated: true, completion: nil)
+        GKAccessPoint.shared.trigger(
+            leaderboardID: leaderboardIdentifier,
+            playerScope: .global,
+            timeScope: .allTime
+        ) {}
     }
 
     private func getTopViewController() -> UIViewController? {

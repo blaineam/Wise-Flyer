@@ -93,28 +93,25 @@ class GameViewController: UIViewController, SceneDelegate {
         self.musicPlayer?.play()
     }
 
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @IBAction func openLeaderboard(_ sender: Any) {
         #if DEBUG
         print("ran")
         #endif
-        GameCenter().showLeaderboard(delegate: self)
+        GameCenter().showLeaderboard()
     }
 
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     func openLeaderBoard(sender:UIButton) {
         #if DEBUG
         print("ran")
         #endif
-        GameCenter().showLeaderboard(delegate: self)
+        GameCenter().showLeaderboard()
     }
 
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     @objc func handleTap(gestureRecognizer: UIGestureRecognizer) {
         var point = gestureRecognizer.location(in: self.view)
         point = self.RankingsButton.convert(point, from:self.view)
         if self.RankingsButton.bounds.contains(point){
-            GameCenter().showLeaderboard(delegate: self)
+            GameCenter().showLeaderboard()
         }
         self.scene?.isUserInteractionEnabled = true;
         self.gameView.removeGestureRecognizer(gestureRecognizer)
@@ -138,7 +135,6 @@ class GameViewController: UIViewController, SceneDelegate {
 		});
     }
     
-    @available(iOS, deprecated: 26.0, message: "Using legacy Game Center UI")
     func eventBirdDeath() {
         self.flash = UIView(frame: self.view.frame)
         self.flash!.backgroundColor = UIColor.white
@@ -198,13 +194,5 @@ class GameViewController: UIViewController, SceneDelegate {
         animation.fromValue = fromValue
         animation.toValue = toValue
         self.view.layer.add(animation, forKey: "position")
-    }
-}
-
-// MARK: - GKGameCenterControllerDelegate
-@available(iOS, deprecated: 26.0, message: "Using legacy Game Center delegate")
-extension GameViewController: GKGameCenterControllerDelegate {
-    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
-        gameCenterViewController.dismiss(animated: true, completion: nil)
     }
 }
