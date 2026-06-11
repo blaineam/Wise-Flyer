@@ -6,6 +6,24 @@ All notable changes to Wise Flyer are documented here.
 
 OS 26 adoption pass.
 
+### Added
+- **Code-coverage gate**: `scripts/coverage-check.sh` runs the hermetic
+  WiseFlyerTests suite with coverage and fails local CI (`PREBUILD_CMD`
+  in `.local-ci.conf`) if app-logic line coverage drops below 72%
+  (measured 74.1%; ratchet -- raise as coverage grows, never lower).
+  View bodies, SpriteKit scenes, GameKit orchestration
+  (AttackMatchManager/GameCenter), audio, and the Messages-extension
+  chrome are explicitly excluded; Shared models/helpers/engine and the
+  attack-match model layer all count. Skips cleanly when no iOS
+  simulator runtime is available.
+- **PortableAttackMatch + MatchDataSigning tests**: 6 hermetic tests
+  covering round turn logic, player/opponent lookup, A-T-T-A-C-K letter
+  progression to match end, the compact binary iMessage serialization
+  roundtrip (incl. the documented every-3rd-frame ghost downsample and
+  garbage-input rejection), solo-match encoding, and HMAC-SHA256
+  sign/verify with tamper rejection (PortableAttackMatch 0% -> 96.5%,
+  MatchDataSigning 0% -> 92.3%; app-logic 22.3% -> 74.1%).
+
 ### Fixed
 - **Local best score no longer resets when Game Center is off.**
   `Score.bestScore` overwrote the local best with Game Center's value even

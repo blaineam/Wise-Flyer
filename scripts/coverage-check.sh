@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+#
+# Wise Flyer app-logic coverage gate (ratchet).
+#
+# Runs the hermetic unit suite (WiseFlyerTests — no UI tests) with code
+# coverage enabled, computes APP-LOGIC line coverage, and FAILS (exit 1) if
+# it drops below MIN_COVERAGE. Raise MIN_COVERAGE as coverage grows; never
+# lower it.
+#
+# APP-LOGIC coverage = covered/executable lines over all non-test targets,
+# deduplicated per source file (Shared/ compiles into the app AND the
+# WiseFlyerMessages appex; each file counts once, at its best-covered
+# instance), MINUS the explicit exclusions below. Exclusions are explicit
+# by design — never silent:
+#   - test bundles (WiseFlyerTests.xctest, WiseFlyerUITests.xctest)
+#   - SwiftUI/UIKit view bodies + app shell (Shared/Views/,
+#     WiseFlyer/src/Views/, WiseFlyer/src/Attack/Views/,
+#     WiseFlyer/src/Controllers/, AppDelegate, WiseFlyerApp): coverage
+#     there comes incidentally from the test HOST app launching —
+#     nondeterministic run-to-run, unusable under a ratchet
+#   - Shared/Scenes/ (SpriteKit nodes: Scene, BirdNode, GhostOwlNode,
+#     FireworksNode, AttackScene, SKScrollingNode): rendering, exercised
+#     visually
+#   - AttackMatchManager.swift + GameCenter.swift: GKTurnBasedMatch /
+#     GKLocalPlayer orchestration — requires authenticated Game Center,
+#     not hermetic-testable (its portable model layer IS gated below)
+#   - Shared/Audio/ (MusicPlayer): AVFoundation wrapper
+#   - WiseFlyerMessages/ target-local sources (MessagesViewController,
+#     iMessageGameplayController, iMessageMatchProvider): MSMessage /
+#     extension chrome — requires a Messages host
+#   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
+# Everything in Shared/Models, Shared/Helpers, Shared/Engine,
+# src/Models, and src/Attack/Models COUNTS. Known counted gaps:
+# AttackMatchCoder.swift (0%, NSKeyedArchiver bridge), PipeGenerator +
+# GamePhysics (0%, engine math — good future test targets),
+# AppStoreRatingManager (~35%).
+#
+# Skips cleanly (exit 0) when no iOS simulator runtime is available, so an
+# archive-only pipeline stays green.
+#
+# Env:
+#   MIN_COVERAGE   gate threshold, integer percent (default: ratchet below)
+
+set -euo pipefail
+
+# ── The ratchet. Only raise, never lower. ──
+# Measured 74.1% app-logic on 2026-06-11 (after PortableAttackMatch +
+# MatchDataSigning tests lifted those files from 0%). MIN sits ~2% under
+# the measurement to absorb host-app-launch noise (AppStoreRatingManager,
+# SecureStorage are touched during launch).
+MIN_COVERAGE="${MIN_COVERAGE:-72}"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCHEME="WiseFlyer"
+TEST_TARGET="WiseFlyerTests"
+DD="/tmp/wiseflyer-coverage-dd"
+XCRESULT="/tmp/wiseflyer-coverage-$$.xcresult"
+
+echo "=== Wise Flyer app-logic coverage gate (min ${MIN_COVERAGE}%) ==="
+
+SIM_NAME="$(xcrun simctl list devices available 2>/dev/null \
+    | grep -E '^\s+iPhone' | head -1 | sed -E 's/^ +//; s/ \([0-9A-F-]+\).*//')"
+if [ -z "$SIM_NAME" ]; then
+    echo "  no iOS simulator available → skipping coverage gate (exit 0)."
+    exit 0
+fi
+echo "  simulator: $SIM_NAME"
+
+rm -rf "$XCRESULT"
+cd "$ROOT"
+LOG="/tmp/wiseflyer-coverage-$$.log"
+if ! xcodebuild test \
+        -project "WiseFlyer.xcodeproj" \
+        -scheme "$SCHEME" \
+        -only-testing:"$TEST_TARGET" \
+        -destination "platform=iOS Simulator,name=$SIM_NAME" \
+        -enableCodeCoverage YES \
+        -parallel-testing-enabled NO \
+        -derivedDataPath "$DD" \
+        -resultBundlePath "$XCRESULT" \
+        CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+        > "$LOG" 2>&1; then
+    echo "  UNIT TESTS FAILED — log: $LOG"
+    tail -30 "$LOG"
+    exit 1
+fi
+echo "  unit suite passed."
+
+xcrun xccov view --report --json "$XCRESULT" > "/tmp/wiseflyer-coverage-$$.json"
+
+python3 - "$MIN_COVERAGE" "/tmp/wiseflyer-coverage-$$.json" << 'PYEOF'
+import json, fnmatch, sys
+min_cov = float(sys.argv[1])
+d = json.load(open(sys.argv[2]))
+EXCLUDE = [
+    "*/WiseFlyerTests/*", "*/WiseFlyerUITests/*",
+    "*/Shared/Views/*", "*/Shared/Scenes/*",
+    "*/WiseFlyer/src/Views/*", "*/WiseFlyer/src/Attack/Views/*",
+    "*/WiseFlyer/src/Controllers/*",
+    "*/WiseFlyer/AppDelegate.swift", "*/WiseFlyer/WiseFlyerApp.swift",
+    "*/WiseFlyer/src/Attack/Managers/AttackMatchManager.swift",
+    "*/WiseFlyer/GameCenter.swift",
+    "*/Shared/Audio/*",
+    "*/WiseFlyerMessages/*",
+    "*/DerivedSources/*", "*GeneratedAssetSymbols*",
+]
+files = {}
+for t in d["targets"]:
+    if t["name"].endswith("Tests.xctest"):
+        continue
+    for f in t["files"]:
+        p = f["path"]
+        if any(fnmatch.fnmatch(p, pat) for pat in EXCLUDE):
+            continue
+        prev = files.get(p)
+        if prev is None or f["coveredLines"] > prev["coveredLines"]:
+            files[p] = f
+cov = sum(f["coveredLines"] for f in files.values())
+ex = sum(f["executableLines"] for f in files.values())
+pct = 100.0 * cov / ex if ex else 0.0
+print(f"  app-logic coverage: {pct:.2f}% ({cov}/{ex} lines, {len(files)} files)")
+print(f"  raw total (no exclusions): {d['lineCoverage']*100:.2f}%")
+if pct < min_cov:
+    print(f"  FAIL: below MIN_COVERAGE={min_cov:.0f}%")
+    worst = sorted(files.values(), key=lambda f: f["lineCoverage"])[:8]
+    for f in worst:
+        print(f"    {f['lineCoverage']*100:5.1f}%  {f['path'].rsplit('/',1)[-1]}")
+    sys.exit(1)
+print(f"  OK: >= MIN_COVERAGE={min_cov:.0f}%")
+PYEOF
+
+rm -rf "$XCRESULT" "/tmp/wiseflyer-coverage-$$.json" "$LOG"
+echo "=== coverage gate passed ==="

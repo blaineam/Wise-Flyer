@@ -22,6 +22,7 @@
 		A11E57E57000000000000003 /* SceneGameplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000003 /* SceneGameplayTests.swift */; };
 		A11E57E57000000000000004 /* ScoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000004 /* ScoreTests.swift */; };
 		A11E57E57000000000000005 /* SeededRandomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000005 /* SeededRandomTests.swift */; };
+		A11E57E57000000000000006 /* PortableAttackMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000006 /* PortableAttackMatchTests.swift */; };
 		72636DA1D03D400985978F6D /* AppStoreRatingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E4A44ABFB749758748BB20 /* AppStoreRatingManager.swift */; };
 		ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */; };
 		ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF13 /* GameView.swift */; };
@@ -79,6 +80,7 @@
 		B11E5F000000000000000003 /* SceneGameplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneGameplayTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000004 /* ScoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000005 /* SeededRandomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededRandomTests.swift; sourceTree = "<group>"; };
+		B11E5F000000000000000006 /* PortableAttackMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableAttackMatchTests.swift; sourceTree = "<group>"; };
 		ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiseFlyerApp.swift; sourceTree = "<group>"; };
 		ABCDEF1234567890ABCDEF13 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
@@ -233,6 +235,7 @@
 				B11E5F000000000000000003 /* SceneGameplayTests.swift */,
 				B11E5F000000000000000004 /* ScoreTests.swift */,
 				B11E5F000000000000000005 /* SeededRandomTests.swift */,
+				B11E5F000000000000000006 /* PortableAttackMatchTests.swift */,
 				6D00497519424142008F317A /* Supporting Files */,
 			);
 			path = WiseFlyerTests;
@@ -425,6 +428,7 @@
 				A11E57E57000000000000003 /* SceneGameplayTests.swift in Sources */,
 				A11E57E57000000000000004 /* ScoreTests.swift in Sources */,
 				A11E57E57000000000000005 /* SeededRandomTests.swift in Sources */,
+				A11E57E57000000000000006 /* PortableAttackMatchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
