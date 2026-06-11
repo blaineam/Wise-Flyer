@@ -18,7 +18,9 @@ struct AttackScoreboardView: View {
     var scaleOverride: CGFloat? = nil
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
-    private var scale: CGFloat { scaleOverride ?? DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { scaleOverride ?? (hSizeClass == .regular ? DeviceScale.factor : 1.0) }
 
     // Always show YOU on left, THEM on right
     private var myLetters: [String] { isPlayer1 ? player1Letters : player2Letters }
@@ -99,7 +101,9 @@ struct AttackHUDView: View {
     let opponentName: String
     let scoreToBeat: Int?
 
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         HStack {

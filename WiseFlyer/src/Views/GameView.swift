@@ -284,7 +284,8 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         // If size changed significantly (rotation), restart the game to rebuild layout
         if abs(oldSize.width - size.width) > 10 || abs(oldSize.height - size.height) > 10 {
             // Determine device scale (2x for iPad and Mac)
-            let deviceScale: CGFloat = ProcessInfo.processInfo.isiOSAppOnMac ? 3.0 : (UIDevice.current.userInterfaceIdiom == .pad ? 2.0 : 1.0)
+            // Scene-size based, matching Scene.init — small iPadOS windows get 1x.
+            let deviceScale: CGFloat = ProcessInfo.processInfo.isiOSAppOnMac ? 3.0 : (min(size.width, size.height) >= 700 ? 2.0 : 1.0)
 
             // Horizontal spacing is calculated dynamically in createObstacles() based on bird physics
             // Gap size is calculated dynamically in place() based on available space

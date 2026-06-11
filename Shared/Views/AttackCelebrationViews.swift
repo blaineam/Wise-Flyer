@@ -30,7 +30,9 @@ struct AttackGetReadyView: View {
     let scoreToBeat: Int?
     var scaleOverride: CGFloat? = nil
 
-    private var scale: CGFloat { scaleOverride ?? DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { scaleOverride ?? (hSizeClass == .regular ? DeviceScale.factor : 1.0) }
 
     var body: some View {
         VStack(spacing: 16 * scale) {
@@ -97,7 +99,9 @@ struct AttackRoundResultView: View {
     let result: AttackRoundResult
     let onContinue: () -> Void
 
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         ZStack {
@@ -204,7 +208,9 @@ struct MatchWinView: View {
     let onContinue: () -> Void
 
     @State private var showButton = false
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         GeometryReader { geometry in
@@ -246,7 +252,9 @@ struct MatchLossView: View {
     let onContinue: () -> Void
 
     @State private var showButton = false
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         GeometryReader { geometry in

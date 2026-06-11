@@ -21,7 +21,9 @@ struct AttackMenuView: View {
     @State private var hasAutoStarted = false
     @State private var showMatchmaker = false
 
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     // Timer for auto-refresh
     let refreshTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -263,7 +265,9 @@ struct PendingMatchRow: View {
     let onTap: () -> Void
     let onQuit: () -> Void
 
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         HStack(spacing: 8 * scale) {
@@ -320,7 +324,9 @@ struct WaitingMatchRow: View {
     let match: AttackMatch
     let onQuit: () -> Void
 
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         HStack(spacing: 8 * scale) {
@@ -641,7 +647,9 @@ struct MatchEndCelebrationView: View {
     let onDismiss: () -> Void
 
     @State private var showButton = false
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     // Button dimensions
     private var buttonHeight: CGFloat { (17 * scale) + (14 * scale * 2) } // text + vertical padding

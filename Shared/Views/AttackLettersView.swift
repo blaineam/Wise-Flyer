@@ -19,7 +19,9 @@ struct AttackLettersView: View {
     let isLocalPlayer: Bool
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     init(letterCount: Int, label: String? = nil, isLocalPlayer: Bool = false) {
         self.letterCount = letterCount
@@ -60,7 +62,9 @@ struct AttackLettersInline: View {
     let letterCount: Int
 
     private let attackLetters = ["A", "T", "T", "A", "C", "K"]
-    private var scale: CGFloat { DeviceScale.factor }
+    // Compact-width windows (small iPadOS windows, iPhone) use 1x.
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    private var scale: CGFloat { hSizeClass == .regular ? DeviceScale.factor : 1.0 }
 
     var body: some View {
         HStack(spacing: 1 * scale) {

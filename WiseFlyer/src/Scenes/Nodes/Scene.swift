@@ -45,10 +45,12 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     required override init(size: CGSize) {
         super.init(size: size);
 
-        // Determine device scale (2x for iPad and Mac)
+        // Determine device scale (2x for big scenes, 3x for Mac).
+        // Keyed off the SCENE size, not the device idiom — an iPad window
+        // resized small on iPadOS 26 needs the iPhone-tuned 1x scale.
         if ProcessInfo.processInfo.isiOSAppOnMac {
             deviceScale = 3.0
-        } else if UIDevice.current.userInterfaceIdiom == .pad {
+        } else if min(size.width, size.height) >= 700 {
             deviceScale = 2.0
         } else {
             deviceScale = 1.0
