@@ -96,7 +96,11 @@ public class GhostRecorder {
     public func recordFrame(at time: TimeInterval, birdY: CGFloat, didTap: Bool) {
         // Always record taps immediately for accurate replay
         // Sample position at fixed interval to keep data compact
-        let shouldSample = didTap || (time - lastSampleTime >= sampleInterval)
+        // Half-frame epsilon (120fps) so frame times that land exactly on
+        // the sample boundary but carry float rounding (i/60 vs 1/15) still
+        // sample — without it the effective rate drops to ~12 Hz.
+        let sampleEpsilon: TimeInterval = 1.0 / 240.0
+        let shouldSample = didTap || (time - lastSampleTime >= sampleInterval - sampleEpsilon)
 
         guard shouldSample else { return }
 
