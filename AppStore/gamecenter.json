@@ -1,0 +1,6 @@
+{
+  "locale": "en-US",
+  "leaderboards": [
+    { "id": "Rankings", "referenceName": "Rankings", "name": "Rankings", "formatter": "INTEGER", "sort": "DESC", "suffix": " Gates", "suffixSingular": " Gate" }
+  ]
+}
