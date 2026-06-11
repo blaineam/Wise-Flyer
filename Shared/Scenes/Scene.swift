@@ -460,6 +460,52 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         }
     }
     
+    /// Stages a deterministic, mid-flight scene for App Store screenshot
+    /// capture (the `-WiseFlyerScreenshotScene gameplay` launch route).
+    /// Pipes come from a fixed seed and are re-placed across the visible
+    /// width with the owl hovering in the first gap. The bird never gets a
+    /// physics body, so updateObstacles() exits early and nothing scrolls or
+    /// collides — the staged layout holds still for the screenshot. Display
+    /// only: no Game Center, score persistence, or real player data.
+    func stageScreenshotGameplay() {
+        startGame()
+
+        // Re-place the pipes across the visible width at fixed, mid-screen
+        // gap heights (fractions of the valid gap range — same constraint
+        // math as place()), so the layout is identical on every run and
+        // looks like active play on any screen geometry.
+        let floorHeight = self.floor?.frame.size.height ?? 0
+        let scaledBirdHeight = 18.0 * deviceScale
+        let gap = scaledBirdHeight * 9.0
+        let minPipe = scaledBirdHeight * 1.5
+        let minGapY = floorHeight + minPipe
+        let range = max(0, self.frame.size.height - gap - minPipe - minGapY)
+        let fractions: [CGFloat] = [0.55, 0.35, 0.65, 0.45, 0.5, 0.4]
+
+        var xPos = self.frame.size.width * 0.38
+        var firstGapY: CGFloat? = nil
+        for i in 0 ..< nbObstacles {
+            let gapStartY = minGapY + range * fractions[i % fractions.count]
+            let bottomPipe = bottomPipes[i]
+            let topPipe = topPipes[i]
+            bottomPipe.position = CGPoint(x: xPos, y: gapStartY - bottomPipe.frame.size.height)
+            topPipe.position = CGPoint(x: xPos, y: gapStartY + gap)
+            if firstGapY == nil { firstGapY = gapStartY }
+            xPos += bottomPipe.frame.size.width + OBSTACLE_INTERVAL_SPACE
+        }
+
+        // Owl mid-flight, lined up with the first gap. All pipes sit to the
+        // owl's right, so updateScore() never fires (score stays as staged).
+        if let gapY = firstGapY {
+            self.bird?.position = CGPoint(x: self.frame.size.width * 0.22,
+                                          y: gapY + gap / 2)
+        }
+
+        // A respectable mid-run score (label only).
+        self.score = 9
+        self.scoreLabel.text = "9"
+    }
+
     func didBegin(_ contact: SKPhysicsContact) {
         if(!self.birdDeath) {
             self.birdDeath = true;

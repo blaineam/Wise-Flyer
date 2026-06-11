@@ -67,3 +67,7 @@ fastlane/Preview.html
 fastlane/screenshots
 fastlane/test_output
 
+
+# Screenshot capture scratch dirs (Tools/capture_screenshots.sh)
+.build-screenshots-*/
+.build-ios-shots/

@@ -24,6 +24,22 @@ OS 26 adoption pass.
 - **Leaderboards now open via `GKAccessPoint.trigger`** — the iOS 26
   replacement for the deprecated `GKGameCenterViewController`; removes all
   the deprecation-suppression shims around the old delegate flow.
+- **App Store screenshot pipeline rebuilt** (the live ASC set was from the
+  pre-SwiftUI 1242×2688 era). The capture script now follows the shared
+  `capture-lib.sh` convention — iPhone 17 Pro Max *and* iPad Pro 13" — and
+  writes to `screenshots/<device>/` where `update-screenshots.sh` expects
+  raws (the old script wrote to `docs/appstore-screenshots/` with broken
+  nested paths and iPhone only). New deterministic, PII-free screenshot
+  scenes: `gameplay` (staged mid-flight pipes + owl, fixed gap heights) and
+  a seeded Attack menu with fictional opponents (Riley/Casey — Zap/Tri-Add
+  demo-player convention); Game Center auth is skipped entirely under the
+  `-WiseFlyerScreenshotScene` flag. Scene lineup mirrors the live listing:
+  iPhone prepare → gameplay → Attack (replaces the retired UIKit "Rankings"
+  scene) → game-over; iPad prepare → gameplay → game-over. New
+  `WiseFlyer-ipad.monkr` frame; iPhone canvas fixed to 1284×2778 (the size
+  `APP_IPHONE_65` actually accepts — it was 1320×2868, which ASC rejects).
+  Framed sets rendered and ready; upload deferred until a 1.8.0 draft
+  exists (1.7.0 is in review and must not be touched).
 
 ### Notes
 - **PermissionKit not needed: no custom communication surface.** Attack-mode

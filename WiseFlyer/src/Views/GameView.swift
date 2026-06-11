@@ -302,6 +302,12 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         case "welcome":
             showGameOver = false
             showGetReady = true
+        case "gameplay":
+            // Deterministic staged mid-flight (seeded pipes, owl in the first
+            // gap, score label only) — see Scene.stageScreenshotGameplay().
+            self.scene.stageScreenshotGameplay()
+            showGetReady = false
+            showGameOver = false
         default:
             break
         }
@@ -326,7 +332,11 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         guard !hasSetupScene else { return }
         hasSetupScene = true
 
-        GameCenter().authenticateLocalPlayer()
+        // Skip Game Center auth during screenshot capture — keeps the run
+        // deterministic and PII-free (no sign-in sheet, no real account).
+        if !ScreenshotMode.isActive {
+            GameCenter().authenticateLocalPlayer()
+        }
 
         do {
             musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")

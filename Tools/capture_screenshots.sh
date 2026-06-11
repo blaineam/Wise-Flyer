@@ -1,44 +1,86 @@
 #!/usr/bin/env bash
-# Wise Flyer App Store screenshots (iPhone).
-# Uses the app's gated ScreenshotMode flow: launch with
-#   -WiseFlyerScreenshotScene <welcome|gameover|attack>
-# to land on a deterministic, PII-free demo scene (owl flyer + night sky + city,
-# a sample game-over with a gold medal, and the Attack menu). No real player data
-# or Game Center calls. Frame with docs/appstore-screenshots/WiseFlyer-iphone.monkr.
 #
-# NOTE: the project had conflict-copy duplicate files ("X 2.swift") that broke the
-# build with "invalid redeclaration"; remove any "* 2.swift" files before building.
-set -uo pipefail
-cd "$(dirname "$0")/.."
-BUNDLE=com.cenode.TechyOwlFlyer
-IPHONE="${IPHONE_SIM:-iPhone 17 Pro Max}"
-DD=.build-ios-shots
+# Wise Flyer App Store screenshots (iPhone + iPad).
+#
+# Uses the app's gated ScreenshotMode flow: launching with
+#   -WiseFlyerScreenshotScene <welcome|gameplay|attack|gameover>
+# lands on a deterministic, PII-free demo scene — no real Game Center
+# accounts or player data (Attack shows seeded fictional opponents, and
+# Game Center auth is skipped entirely while the flag is present).
+#
+# Scene lineup mirrors the live App Store listing:
+#   iPhone (4): 01 prepare/welcome, 02 gameplay, 03 attack (replaces the
+#               retired UIKit "Rankings" scene), 04 game-over
+#   iPad   (3): 01 prepare/welcome, 02 gameplay, 03 game-over
+#
+# Output: screenshots/<device-key>/NN-name.png at native simulator
+# resolution. Framing + ASC upload happen in the shared
+# update-screenshots.sh pipeline (.local-screenshots.conf +
+# docs/appstore-screenshots/*.monkr drive it).
+#
+# Usage: ./Tools/capture_screenshots.sh
 
-# Guard: bail if conflict-copy dupes are present (they break the build).
-if find "Wise Flyer/Shared" -name "* 2.swift" 2>/dev/null | grep -q .; then
-  echo "✗ Remove conflict-copy '* 2.swift' files first (they cause invalid-redeclaration build errors)."; exit 1
-fi
+set -euo pipefail
 
-echo "• Building…"
-xcodebuild -project "Wise Flyer/WiseFlyer.xcodeproj" -scheme WiseFlyer \
-  -destination "generic/platform=iOS Simulator" -configuration Debug \
-  -derivedDataPath "$DD" -allowProvisioningUpdates CODE_SIGNING_ALLOWED=NO build >/dev/null
-APP=$(ls -d "$DD/Build/Products/Debug-iphonesimulator/"*.app | grep -vi message | head -1)
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$PROJECT_ROOT"
 
-udid=$(xcrun simctl list devices available | grep -F "$IPHONE (" | head -1 | grep -oE '[0-9A-F-]{36}')
-xcrun simctl boot "$udid" 2>/dev/null; xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
-xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2>/dev/null
-xcrun simctl install "$udid" "$APP"
-mkdir -p docs/appstore-screenshots/iphone/raw
+# shellcheck disable=SC1091
+source "$PROJECT_ROOT/../../_shared/screenshots/capture-lib.sh"
 
-# scene -> output name (ScreenshotMode demo scenes)
-shoot() {  # $1=scene $2=outfile
-  xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null; sleep 1
-  xcrun simctl launch "$udid" "$BUNDLE" -WiseFlyerScreenshotScene "$1" >/dev/null 2>&1
-  sleep 7
-  xcrun simctl io "$udid" screenshot "docs/appstore-screenshots/iphone/raw/$2.png" 2>/dev/null && echo "  ✓ $2"
-}
-shoot welcome  01-prepare
-shoot gameover 02-gameover
-shoot attack   03-attack
-echo "• Frame: monkr render docs/appstore-screenshots/WiseFlyer-iphone.monkr --screenshots <raw/*> --out <dir> --save"
+BUNDLE_ID="com.cenode.TechyOwlFlyer"
+SCHEME="WiseFlyer"
+PROJECT="WiseFlyer.xcodeproj"
+ROUTE_FLAG="WiseFlyerScreenshotScene"
+SETTLE=6   # SpriteKit scene + SwiftUI overlays need a few seconds to settle
+
+DEVICES=(
+    "iPhone 17 Pro Max:iphone-6.9"
+    "iPad Pro 13-inch (M4):ipad-13"
+)
+
+OUT_DIR="$PROJECT_ROOT/screenshots"
+
+for entry in "${DEVICES[@]}"; do
+    DEVICE_NAME="${entry%%:*}"
+    OUTPUT_KEY="${entry##*:}"
+    DEVICE_OUT="$OUT_DIR/$OUTPUT_KEY"
+    rm -rf "$DEVICE_OUT"   # clear only this device's captures, not siblings
+
+    echo ""
+    echo "==> $DEVICE_NAME"
+    UDID="$(cap_resolve_udid "$DEVICE_NAME")"
+    echo "  UDID: $UDID"
+    cap_boot "$UDID"
+    cap_clean_statusbar "$UDID"
+
+    echo "  Building…"
+    cap_build_install "$UDID" "$PROJECT" "$SCHEME" "$BUNDLE_ID" \
+        "$PROJECT_ROOT/.build-screenshots-$OUTPUT_KEY"
+
+    launch() { cap_launch "$UDID" "$BUNDLE_ID" "$1" "$ROUTE_FLAG"; }
+    shot()   { cap_screenshot "$UDID" "$DEVICE_OUT/$1.png" "$SETTLE"; }
+
+    # 1. Welcome / "Prepare!" — brand hero (owl + night sky + city)
+    launch welcome;  shot 01-prepare
+
+    # 2. Mid-flight gameplay (deterministic staged pipes, owl in the gap)
+    launch gameplay; shot 02-gameplay
+
+    if [ "$OUTPUT_KEY" = "iphone-6.9" ]; then
+        # 3. Attack mode menu (iPhone listing has 4 scenes; this replaces
+        #    the retired "Rankings" scene). Sheet animation → longer settle.
+        launch attack;   cap_screenshot "$UDID" "$DEVICE_OUT/03-attack.png" 8
+        # 4. Game over with a gold medal (score 42 / best 99)
+        launch gameover; shot 04-gameover
+    else
+        # 3. Game over with a gold medal (iPad listing has 3 scenes)
+        launch gameover; shot 03-gameover
+    fi
+
+    cap_teardown "$UDID" "$BUNDLE_ID"
+done
+
+echo ""
+echo "==> Done. Raw screenshots in: $OUT_DIR"
+ls -la "$OUT_DIR"/*/ 2>/dev/null || true

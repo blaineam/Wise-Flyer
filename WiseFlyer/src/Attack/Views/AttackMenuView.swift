@@ -398,11 +398,43 @@ class AttackMenuViewModel: ObservableObject {
     @Published var matchEndNotification: MatchEndNotification?
 
     init() {
+        if ScreenshotMode.isActive {
+            // App Store screenshot capture: deterministic, PII-free demo
+            // content (fictional opponents) — no Game Center calls at all.
+            isGameCenterReady = true
+            seedScreenshotDemoMatches()
+            return
+        }
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
         AttackMatchManager.shared.registerForEvents()
         #if DEBUG
         print("🎮 GameCenter authenticated: \(isGameCenterReady)")
         #endif
+    }
+
+    /// Seeds fictional, deterministic matches for App Store screenshots
+    /// (mirrors the Zap/Tri-Add demo-player convention: fake names, demo IDs).
+    /// Only reachable via the `-WiseFlyerScreenshotScene` launch argument.
+    private func seedScreenshotDemoMatches() {
+        let youID = GKLocalPlayer.local.gamePlayerID  // anonymous when unauthenticated; never displayed
+        let you = AttackPlayer(playerID: youID, displayName: "You", letters: [.A1, .T1], isCurrentTurn: true)
+        let riley = AttackPlayer(playerID: "demo.riley", displayName: "Riley", letters: [.A1], isCurrentTurn: false)
+        let casey = AttackPlayer(playerID: "demo.casey", displayName: "Casey", letters: [.A1, .T1, .T2], isCurrentTurn: false)
+
+        let pendingRound = AttackRound(roundNumber: 3, seed: 42, attempts: [
+            RoundAttempt(playerID: "demo.riley", score: 14, ghostData: nil, timestamp: Date(), isComplete: true)
+        ], scoreToBeat: 14)
+        let pending = AttackMatch(matchID: "demo.pending", createdAt: Date(), currentRoundNumber: 3,
+                                  players: [riley, you], rounds: [pendingRound], status: .active)
+
+        let waitingRound = AttackRound(roundNumber: 2, seed: 7, attempts: [
+            RoundAttempt(playerID: youID, score: 12, ghostData: nil, timestamp: Date(), isComplete: true)
+        ], scoreToBeat: 12)
+        let waiting = AttackMatch(matchID: "demo.waiting", createdAt: Date(), currentRoundNumber: 2,
+                                  players: [casey, you], rounds: [waitingRound], status: .active)
+
+        pendingMatches = [pending]
+        waitingMatches = [waiting]
     }
 
     /// Handle match found from GameCenter matchmaker
@@ -448,6 +480,9 @@ class AttackMenuViewModel: ObservableObject {
     }
 
     func loadPendingMatches() {
+        // Screenshot capture shows seeded demo matches — never hit Game Center
+        // (and never let the refresh timer clobber the staged content).
+        guard !ScreenshotMode.isActive else { return }
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
 
         AttackMatchManager.shared.loadActiveMatches { [weak self] matches in
