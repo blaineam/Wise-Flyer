@@ -33,9 +33,9 @@
             parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0D2960D12F04EEC00061A173"
-               BuildableName = "WiseFlyerCoreTests.xctest"
-               BlueprintName = "WiseFlyerCoreTests"
+               BlueprintIdentifier = "6D00497019424141008F317A"
+               BuildableName = "WiseFlyerTests.xctest"
+               BlueprintName = "WiseFlyerTests"
                ReferencedContainer = "container:WiseFlyer.xcodeproj">
             </BuildableReference>
          </TestableReference>

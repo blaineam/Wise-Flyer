@@ -213,12 +213,12 @@ class GhostRecorderTests: XCTestCase {
     // MARK: - Basic Recording Tests
 
     func testRecorderInitialization() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         XCTAssertNotNil(recorder)
     }
 
     func testRecorderStart() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         let result = recorder.finalize(score: 0, deathTime: 0.0)
@@ -226,7 +226,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testRecordSingleFrame() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Record a tap (taps are always recorded)
@@ -238,7 +238,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testRecordTapsAlwaysCaptured() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Record multiple rapid taps (faster than 15Hz sample rate)
@@ -251,7 +251,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testRecordAt15HzSamplingRate() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Simulate 1 second of gameplay at 60fps (no taps)
@@ -272,7 +272,7 @@ class GhostRecorderTests: XCTestCase {
 
     func testYPositionNormalization() {
         let sceneHeight: CGFloat = 800
-        let recorder = GhostRecorder(sceneHeight: sceneHeight)
+        let recorder = GhostRecorder(sceneHeight: sceneHeight, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Record at center of screen
@@ -287,7 +287,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testYPositionAtBottom() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         recorder.recordFrame(at: 0.0, birdY: 0, didTap: true)
@@ -298,7 +298,7 @@ class GhostRecorderTests: XCTestCase {
 
     func testYPositionAtTop() {
         let sceneHeight: CGFloat = 800
-        let recorder = GhostRecorder(sceneHeight: sceneHeight)
+        let recorder = GhostRecorder(sceneHeight: sceneHeight, floorHeight: 0)
         recorder.start(at: 0.0)
 
         recorder.recordFrame(at: 0.0, birdY: sceneHeight, didTap: true)
@@ -310,7 +310,7 @@ class GhostRecorderTests: XCTestCase {
     // MARK: - Timestamp Tests
 
     func testTimestampCalculation() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 100.0)  // Start at 100 seconds
 
         recorder.recordFrame(at: 101.5, birdY: 400, didTap: true)  // 1.5 seconds elapsed
@@ -320,7 +320,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testTimestampCapAtMax() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Record at 70 seconds (beyond UInt16.max milliseconds)
@@ -333,7 +333,7 @@ class GhostRecorderTests: XCTestCase {
     // MARK: - Finalize Tests
 
     func testFinalizeWithScore() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
         recorder.recordFrame(at: 0.5, birdY: 400, didTap: true)
 
@@ -344,7 +344,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testFinalizeCalculatesDeathTimestamp() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 10.0)  // Game started at t=10
         recorder.recordFrame(at: 10.5, birdY: 400, didTap: true)
 
@@ -356,7 +356,7 @@ class GhostRecorderTests: XCTestCase {
     // MARK: - Reset Tests
 
     func testReset() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
         recorder.recordFrame(at: 0.5, birdY: 400, didTap: true)
         recorder.recordFrame(at: 1.0, birdY: 450, didTap: true)
@@ -368,7 +368,7 @@ class GhostRecorderTests: XCTestCase {
     }
 
     func testStartAfterReset() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
 
         // First recording session
         recorder.start(at: 0.0)
@@ -388,7 +388,7 @@ class GhostRecorderTests: XCTestCase {
     // MARK: - Realistic Gameplay Simulation
 
     func testRealisticGameplayRecording() {
-        let recorder = GhostRecorder(sceneHeight: 800)
+        let recorder = GhostRecorder(sceneHeight: 800, floorHeight: 0)
         recorder.start(at: 0.0)
 
         // Simulate 30 seconds of gameplay at 60fps with periodic taps

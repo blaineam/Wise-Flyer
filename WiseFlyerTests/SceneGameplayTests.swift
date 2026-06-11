@@ -156,11 +156,22 @@ class SceneGameplayTests: XCTestCase {
     }
 
     func testStartGameResetsLastGapY() {
-        let scene = Scene(size: CGSize(width: 375, height: 812))
-        scene.lastGapY = 500
-        scene.startGame()
+        // startGame() nils lastGapY, then createObstacles() immediately
+        // repopulates it — so it can't be nil afterwards. The observable
+        // contract is that a stale value does not influence the new game:
+        // with the same seed, a scene with stale gap tracking must produce
+        // exactly the same first gap as a fresh scene.
+        let stale = Scene(size: CGSize(width: 375, height: 812))
+        stale.seededRandom = SeededRandom(seed: 4242)
+        stale.lastGapY = 500
+        stale.startGame()
 
-        XCTAssertNil(scene.lastGapY)
+        let fresh = Scene(size: CGSize(width: 375, height: 812))
+        fresh.seededRandom = SeededRandom(seed: 4242)
+        fresh.startGame()
+
+        XCTAssertNotNil(stale.lastGapY)
+        XCTAssertEqual(stale.lastGapY, fresh.lastGapY)
     }
 
     // MARK: - Bird Creation Tests
@@ -240,12 +251,13 @@ class SceneGameplayTests: XCTestCase {
         XCTAssertNotNil(scene.floor)
     }
 
-    func testFloorHasCorrectScrollingSpeed() {
+    func testFloorHasCorrectScrollingSpeed() throws {
         let scene = Scene(size: CGSize(width: 375, height: 812))
         scene.startGame()
 
         let expectedSpeed = 3.0 * scene.deviceScale
-        XCTAssertEqual(scene.floor?.scrollingSpeed, expectedSpeed, accuracy: 0.001)
+        let speed = try XCTUnwrap(scene.floor?.scrollingSpeed)
+        XCTAssertEqual(speed, expectedSpeed, accuracy: 0.001)
     }
 
     // MARK: - Background Tests
@@ -257,12 +269,13 @@ class SceneGameplayTests: XCTestCase {
         XCTAssertNotNil(scene.back)
     }
 
-    func testBackgroundHasCorrectScrollingSpeed() {
+    func testBackgroundHasCorrectScrollingSpeed() throws {
         let scene = Scene(size: CGSize(width: 375, height: 812))
         scene.startGame()
 
         let expectedSpeed = 0.5 * scene.deviceScale
-        XCTAssertEqual(scene.back?.scrollingSpeed, expectedSpeed, accuracy: 0.001)
+        let speed = try XCTUnwrap(scene.back?.scrollingSpeed)
+        XCTAssertEqual(speed, expectedSpeed, accuracy: 0.001)
     }
 
     // MARK: - Landscape Mode Tests
