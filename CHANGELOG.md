@@ -2,7 +2,7 @@
 
 All notable changes to Wise Flyer are documented here.
 
-## [Unreleased]
+## [1.7.0] — 2026-06-10 (build 1.0.42)
 
 ### Changed
 - **Game and HUD scale by window, not device.** The scene's 2× iPad scale

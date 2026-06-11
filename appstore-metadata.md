@@ -29,7 +29,11 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-* Security fixes
+Smooth flying at every window size.
+
+• The game and HUD now scale to your window, not your device — small iPadOS windows get the crisp, correctly-proportioned layout
+• Resize mid-flight and the scene rebuilds at the right scale
+
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/
