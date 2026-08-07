@@ -202,8 +202,11 @@ struct iMessageGameView: View {
                     .ignoresSafeArea()
                     .onAppear {
                         // Delay slightly to ensure view is fully rendered
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak viewModel] in
-                            guard let viewModel = viewModel else { return }
+                        // Strong capture, matching the enclosing SwiftUI closure:
+                        // this is a struct View that already holds viewModel, so
+                        // the weak capture never weakened anything and Swift 6
+                        // rejects the contradiction. 50ms retain, at most.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                             guard geo.size.width > 0 && geo.size.height > 0 else {
                                 #if DEBUG
                                 print("⚠️ onAppear: Invalid geometry size, will retry on size change")

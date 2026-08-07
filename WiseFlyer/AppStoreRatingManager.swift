@@ -35,6 +35,10 @@ public class AppStoreRatingManager {
     /// Minimum number of significant actions before prompting
     private let minimumSignificantActions = 3
 
+    /// Days before another attempt is allowed. Apple's own quota is ~3/year, so
+    /// asking sooner is wasted regardless.
+    private let minimumDaysBetweenAttempts = 120
+
     // MARK: - UserDefaults Keys
 
     private let firstLaunchDateKey = "AppStoreRating_FirstLaunchDate"
@@ -150,11 +154,17 @@ public class AppStoreRatingManager {
     // MARK: - Private Methods
 
     private func shouldRequestReview() -> Bool {
-        // Check if we've already requested a review (following Apple's guideline to only ask once)
-        if UserDefaults.standard.bool(forKey: hasRequestedReviewKey) {
-            #if DEBUG
-            print("📊 AppStoreRating: Already requested review - skipping")
-            #endif
+        // Cooldown between attempts, NOT a permanent one-shot. StoreKit shows the
+        // sheet at most ~3x a year and may show nothing at all — so marking the
+        // install "asked" the first time we CALL it burned the only chance on a
+        // prompt the user very likely never saw.
+        if let lastRequest = UserDefaults.standard.object(forKey: lastReviewRequestDateKey) as? Date {
+            let daysSinceLast = Calendar.current.dateComponents([.day], from: lastRequest, to: Date()).day ?? 0
+            if daysSinceLast < minimumDaysBetweenAttempts { return false }
+        } else if UserDefaults.standard.bool(forKey: hasRequestedReviewKey) {
+            // Legacy install: asked once, no date recorded. Seed one so the
+            // cooldown can start running instead of blocking forever.
+            UserDefaults.standard.set(Date(), forKey: lastReviewRequestDateKey)
             return false
         }
 
