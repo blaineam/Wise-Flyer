@@ -29,10 +29,12 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Smooth flying at every window size.
+Wise Flyer now speaks your language:
 
-• The game and HUD now scale to your window, not your device — small iPadOS windows get the crisp, correctly-proportioned layout
-• Resize mid-flight and the scene rebuilds at the right scale
+• Full localization into eight languages — Japanese, German, French, Spanish, Korean, Portuguese (Brazil), Simplified Chinese, and Italian.
+• New About & Support: contact the developer and leave a rating right from the menu.
+• Fixed a one-shot power-up that could become permanent.
+• Reliability fixes and polish throughout.
 
 
 ## marketing_url
