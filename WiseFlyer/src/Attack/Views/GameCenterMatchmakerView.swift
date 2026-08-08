@@ -26,7 +26,7 @@ struct GameCenterMatchmakerView: UIViewControllerRepresentable {
         let request = GKMatchRequest()
         request.minPlayers = 2
         request.maxPlayers = 2
-        request.inviteMessage = "Let's play Wise Flyer Attack! Can you beat my score?"
+        request.inviteMessage = String(localized: "Let's play Wise Flyer Attack! Can you beat my score?")
 
         let matchmakerVC = GKTurnBasedMatchmakerViewController(matchRequest: request)
         matchmakerVC.turnBasedMatchmakerDelegate = context.coordinator

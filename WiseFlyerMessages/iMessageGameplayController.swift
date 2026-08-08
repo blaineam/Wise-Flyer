@@ -365,7 +365,7 @@ struct iMessageRoundResultOverlay: View {
 
                     if let letter = viewModel.letterGained {
                         HStack(spacing: 4 * scale) {
-                            Text(viewModel.youGotLetter ? "You get:" : "They get:")
+                            Text(viewModel.youGotLetter ? String(localized: "You get:") : String(localized: "They get:"))
                                 .font(.system(size: 14 * scale, weight: .semibold, design: .rounded))
                                 .foregroundColor(.white.opacity(0.7))
                             Text(letter)
@@ -434,8 +434,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
 
     @Published var player1Letters: [String] = []
     @Published var player2Letters: [String] = []
-    @Published var player1Name: String = "Player 1"
-    @Published var player2Name: String = "Player 2"
+    @Published var player1Name: String = String(localized: "Player 1")
+    @Published var player2Name: String = String(localized: "Player 2")
     @Published var isPlayer1: Bool = true
     @Published var currentRoundNumber: Int = 1
 
@@ -582,8 +582,8 @@ class iMessageGameViewModel: NSObject, ObservableObject {
         let localID = provider.localPlayerID
         isPlayer1 = (match.player1.playerID == localID)
         // Local player is always "YOU", opponent is always "THEM"
-        player1Name = isPlayer1 ? "YOU" : "THEM"
-        player2Name = isPlayer1 ? "THEM" : "YOU"
+        player1Name = isPlayer1 ? String(localized: "YOU") : String(localized: "THEM")
+        player2Name = isPlayer1 ? String(localized: "THEM") : String(localized: "YOU")
         player1Letters = match.player1.letters.map { $0.displayCharacter }
         player2Letters = match.player2?.letters.map { $0.displayCharacter } ?? []
         updatedPlayer1Letters = player1Letters

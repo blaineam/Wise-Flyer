@@ -8,11 +8,13 @@
 import SwiftUI
 import SpriteKit
 import GameKit
+import MillerKit
 
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @State private var showAttackMenu = false
     @State private var autoStartMatch = false
+    @State private var showAbout = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -60,6 +62,18 @@ struct GameView: View {
                             .padding(.trailing, 16)
                             .padding(.top, 50)
                         }
+                        HStack {
+                            Spacer()
+                            Button(action: { showAbout = true }) {
+                                Image(systemName: "info.circle.fill")
+                                    .font(.system(size: 24))
+                                    .foregroundColor(.white)
+                                    .shadow(color: .black.opacity(0.4), radius: 3)
+                            }
+                            .accessibilityLabel(Text("About Wise Flyer"))
+                            .padding(.trailing, 16)
+                            .padding(.top, 8)
+                        }
                         Spacer()
                     }
                     .transition(.opacity)
@@ -99,6 +113,9 @@ struct GameView: View {
         }) {
             AttackMenuView(autoStartMatch: autoStartMatch)
         }
+        .sheet(isPresented: $showAbout) {
+            AboutView(isPresented: $showAbout)
+        }
         .onOpenURL { url in
             handleDeepLink(url)
         }
@@ -127,6 +144,28 @@ struct GameView: View {
 
         // Open Attack menu - will auto-start matchmaking if autoStartMatch is true
         showAttackMenu = true
+    }
+}
+
+/// About/Support sheet: the game has no settings screen, so the MillerKit
+/// support + rating sections get their own small surface off the main menu.
+struct AboutView: View {
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        NavigationView {
+            Form {
+                SupportSection(app: .wiseFlyer)
+                LoveThisAppSection(app: .wiseFlyer)
+            }
+            .navigationTitle(Text("About Wise Flyer"))
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarItems(trailing: Button(action: {
+                isPresented = false
+            }) {
+                Text("Done")
+            })
+        }
     }
 }
 

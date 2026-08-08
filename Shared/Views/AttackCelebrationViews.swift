@@ -127,7 +127,7 @@ struct AttackRoundResultView: View {
 
                 } else {
                     // Result header
-                    Text(result.isMatchOver ? "MATCH OVER" : "ROUND OVER")
+                    Text(result.isMatchOver ? String(localized: "MATCH OVER") : String(localized: "ROUND OVER"))
                         .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.white)
 
@@ -159,7 +159,7 @@ struct AttackRoundResultView: View {
                     // Letter gained message
                     if let letter = result.letterGained {
                         HStack {
-                            Text(result.youGotLetter ? "You got:" : "\(result.opponentName) got:")
+                            Text(result.youGotLetter ? String(localized: "You got:") : String(localized: "\(result.opponentName) got:"))
                                 .font(.system(size: 17 * scale))
                                 .foregroundColor(.white)
                             Text(letter)
@@ -174,7 +174,7 @@ struct AttackRoundResultView: View {
 
                     // Match result (if ended)
                     if result.isMatchOver {
-                        Text(result.youWonMatch ? "YOU WIN!" : "YOU LOSE")
+                        Text(result.youWonMatch ? String(localized: "YOU WIN!") : String(localized: "YOU LOSE"))
                             .font(.system(size: 36 * scale, weight: .black, design: .rounded))
                             .foregroundColor(result.youWonMatch ? .green : .red)
                             .padding(.top, 10 * scale)
@@ -183,7 +183,7 @@ struct AttackRoundResultView: View {
 
                 // Continue/Done button
                 Button(action: onContinue) {
-                    Text(result.isMatchOver ? "Done" : (result.isWaitingForOpponent ? "Done" : "Continue"))
+                    Text(result.isMatchOver ? String(localized: "Done") : (result.isWaitingForOpponent ? String(localized: "Done") : String(localized: "Continue")))
                         .font(.system(size: 17 * scale, weight: .semibold))
                         .foregroundColor(.white)
                         .frame(width: 200 * scale)
@@ -339,7 +339,7 @@ class WinCelebrationScene: SKScene {
         addLabel("\(result.yourScore) - \(result.opponentScore)", fontSize: 32, y: frame.midY + 110, delay: 0.3)
 
         let winLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-        winLabel.text = "YOU WIN!"
+        winLabel.text = String(localized: "YOU WIN!")
         winLabel.fontSize = 56
         winLabel.fontColor = .green
         winLabel.position = CGPoint(x: frame.midX, y: frame.midY + 50)
@@ -415,7 +415,7 @@ class LossCelebrationScene: SKScene {
         addLabel("\(result.yourScore) - \(result.opponentScore)", fontSize: 32, y: frame.midY + 110, delay: 0.1)
 
         let loseLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-        loseLabel.text = "YOU LOSE"
+        loseLabel.text = String(localized: "YOU LOSE")
         loseLabel.fontSize = 56
         loseLabel.fontColor = .red
         loseLabel.position = CGPoint(x: frame.midX, y: frame.midY + 50)

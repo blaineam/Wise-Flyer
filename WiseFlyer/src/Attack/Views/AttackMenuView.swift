@@ -252,7 +252,7 @@ struct AttackMenuView: View {
             }
         } message: {
             if let match = viewModel.matchToQuit {
-                Text("Are you sure you want to quit the match against \(match.opponentPlayer()?.displayName ?? "your opponent")? This will count as a loss.")
+                Text("Are you sure you want to quit the match against \(match.opponentPlayer()?.displayName ?? String(localized: "your opponent"))? This will count as a loss.")
             }
         }
     }
@@ -310,7 +310,7 @@ struct PendingMatchRow: View {
     }
 
     private var opponentName: String {
-        match.opponentPlayer()?.displayName ?? "Opponent"
+        match.opponentPlayer()?.displayName ?? String(localized: "Opponent")
     }
 
     private var myLetterCount: Int {
@@ -364,7 +364,7 @@ struct WaitingMatchRow: View {
     }
 
     private var opponentName: String {
-        match.opponentPlayer()?.displayName ?? "Opponent"
+        match.opponentPlayer()?.displayName ?? String(localized: "Opponent")
     }
 
     private var yourScore: Int {
@@ -535,7 +535,7 @@ class AttackMenuViewModel: ObservableObject {
                     // Use the synced match from manager (has updated isCurrentTurn)
                     self?.activeMatch = AttackMatchManager.shared.currentMatch ?? match
                 } else {
-                    self?.errorMessage = "Failed to load match"
+                    self?.errorMessage = String(localized: "Failed to load match")
                 }
             }
         }
@@ -568,7 +568,7 @@ class AttackMenuViewModel: ObservableObject {
                 if success {
                     self?.loadPendingMatches()
                 } else {
-                    self?.errorMessage = "Failed to quit match"
+                    self?.errorMessage = String(localized: "Failed to quit match")
                 }
                 self?.matchToQuit = nil
             }
@@ -579,9 +579,9 @@ class AttackMenuViewModel: ObservableObject {
         AttackMatchManager.shared.cleanupAllMatches { [weak self] count in
             DispatchQueue.main.async {
                 if count > 0 {
-                    self?.errorMessage = "Cleaned up \(count) matches"
+                    self?.errorMessage = String(localized: "Cleaned up \(count) matches")
                 } else {
-                    self?.errorMessage = "No matches to clean up"
+                    self?.errorMessage = String(localized: "No matches to clean up")
                 }
                 self?.loadPendingMatches()
             }
@@ -750,7 +750,7 @@ class MatchEndCelebrationScene: SKScene {
 
     required init?(coder aDecoder: NSCoder) {
         self.didWin = true
-        self.opponentName = "Opponent"
+        self.opponentName = String(localized: "Opponent")
         self.buttonTopY = 150
         super.init(coder: aDecoder)
     }
@@ -774,7 +774,7 @@ class MatchEndCelebrationScene: SKScene {
     private func setupTextLabels() {
         // "YOU WIN!" or "YOU LOSE" label - low zPosition so fireworks appear in front
         let resultLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-        resultLabel.text = didWin ? "YOU WIN!" : "YOU LOSE"
+        resultLabel.text = didWin ? String(localized: "YOU WIN!") : String(localized: "YOU LOSE")
         resultLabel.fontSize = 52
         resultLabel.fontColor = didWin ? .green : .red
         resultLabel.position = CGPoint(x: frame.midX, y: frame.midY + 120)
@@ -793,7 +793,7 @@ class MatchEndCelebrationScene: SKScene {
 
         // "vs Opponent" label
         let vsLabel = SKLabelNode(fontNamed: "AvenirNext-DemiBold")
-        vsLabel.text = "vs \(opponentName)"
+        vsLabel.text = String(localized: "vs \(opponentName)")
         vsLabel.fontSize = 22
         vsLabel.fontColor = UIColor.white.withAlphaComponent(0.8)
         vsLabel.position = CGPoint(x: frame.midX, y: frame.midY + 70)

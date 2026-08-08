@@ -117,7 +117,7 @@ class AttackMatchManager: NSObject {
         let request = GKMatchRequest()
         request.minPlayers = 2
         request.maxPlayers = 2
-        request.inviteMessage = "Let's play Wise Flyer Attack! Can you beat my score?"
+        request.inviteMessage = String(localized: "Let's play Wise Flyer Attack! Can you beat my score?")
 
         let viewController = GKTurnBasedMatchmakerViewController(matchRequest: request)
         viewController.turnBasedMatchmakerDelegate = self
@@ -1144,13 +1144,13 @@ enum AttackMatchError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notAuthenticated:
-            return "Please sign in to Game Center to play Attack mode."
+            return String(localized: "Please sign in to Game Center to play Attack mode.")
         case .noMatchData:
-            return "Could not load match data."
+            return String(localized: "Could not load match data.")
         case .encodingFailed:
-            return "Failed to save match state."
+            return String(localized: "Failed to save match state.")
         case .decodingFailed:
-            return "Failed to load match state."
+            return String(localized: "Failed to load match state.")
         }
     }
 }

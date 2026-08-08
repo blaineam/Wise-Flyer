@@ -189,10 +189,10 @@ class MessagesViewController: MSMessagesAppViewController {
         // Status message with styling
         let statusLabel = UILabel()
         if waitingForOpponent {
-            statusLabel.text = "WAITING FOR OPPONENT"
+            statusLabel.text = String(localized: "WAITING FOR OPPONENT")
             statusLabel.textColor = .systemYellow
         } else {
-            statusLabel.text = "TAP TO PLAY"
+            statusLabel.text = String(localized: "TAP TO PLAY")
             statusLabel.textColor = .systemGreen
         }
         statusLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold).rounded()
@@ -785,13 +785,13 @@ class MessagesViewController: MSMessagesAppViewController {
         }
 
         let layout = MSMessageTemplateLayout()
-        layout.caption = "Wise Flyer Attack!"
-        layout.subcaption = "Tap to play"
+        layout.caption = String(localized: "Wise Flyer Attack!")
+        layout.subcaption = String(localized: "Tap to play")
 
         let message = MSMessage(session: MSSession())
         message.layout = layout
         message.url = url
-        message.summaryText = "challenges you to Wise Flyer Attack!"
+        message.summaryText = String(localized: "challenges you to Wise Flyer Attack!")
 
         conversation.insert(message) { [weak self] error in
             if let error = error {
@@ -966,11 +966,11 @@ class MessagesViewController: MSMessagesAppViewController {
 
         let layout = MSMessageTemplateLayout()
         if isMatchComplete {
-            layout.caption = "Wise Flyer Attack - Match Over!"
-            layout.subcaption = "Tap to see results"
+            layout.caption = String(localized: "Wise Flyer Attack - Match Over!")
+            layout.subcaption = String(localized: "Tap to see results")
         } else {
-            layout.caption = "Wise Flyer Attack"
-            layout.subcaption = "Your turn!"
+            layout.caption = String(localized: "Wise Flyer Attack")
+            layout.subcaption = String(localized: "Your turn!")
         }
 
         let message = MSMessage(session: conversation.selectedMessage?.session ?? MSSession())

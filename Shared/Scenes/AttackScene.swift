@@ -269,9 +269,9 @@ class AttackScene: Scene {
     /// Get a summary string for the current challenge state
     var challengeStateDescription: String {
         if let target = scoreToBeat {
-            return "Beat: \(target)"
+            return String(localized: "Beat: \(target)")
         } else {
-            return "Set the score!"
+            return String(localized: "Set the score!")
         }
     }
 
