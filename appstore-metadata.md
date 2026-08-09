@@ -29,13 +29,13 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Wise Flyer now speaks your language:
+Fixed: the info button now actually opens.
 
-• Full localization into eight languages — Japanese, German, French, Spanish, Korean, Portuguese (Brazil), Simplified Chinese, and Italian.
-• New About & Support: contact the developer and leave a rating right from the menu.
-• Fixed a one-shot power-up that could become permanent.
-• Reliability fixes and polish throughout.
+Tapping the (i) in the corner used to start a round instead of opening About — the game was grabbing the touch out from under the button. The button now keeps the taps that belong to it, and it has a proper finger-sized target. Tapping anywhere else still flies, exactly as before.
 
+Which means the About screen is finally reachable:
+- Report an issue, suggest a feature, or ask a question, with your version and device already filled in.
+- Rate Wise Flyer, or take a look at the other apps I make.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

@@ -45,6 +45,30 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     /// Set to true before startGame() to force iPhone-scale rendering (for iMessage extension on iPad)
     var forcePhoneScale: Bool = false
 
+    /// Rects, in the SKView's own (UIKit, origin top-left) coordinates, that the
+    /// SwiftUI HUD owns — the ATTACK and info buttons.
+    ///
+    /// The SKView is a real UIView sitting under the SwiftUI overlay, so it is
+    /// handed `touchesBegan` on touch-DOWN for *every* tap, including the ones
+    /// that land on a button drawn above it. That is what broke the info
+    /// button: the touch started the game, `showGetReady` flipped false, the
+    /// HUD was torn out of the hierarchy mid-press, and the button's action
+    /// never ran on touch-up. Declining these rects here is the fix — SwiftUI
+    /// still gets the tap, SpriteKit no longer double-handles it.
+    ///
+    /// Kept empty whenever the HUD is hidden, so an in-flight game never has a
+    /// dead corner where a flap should be.
+    var hudExclusionRects: [CGRect] = []
+
+    /// True when this touch belongs to the SwiftUI HUD rather than the game.
+    func touchIsReservedForHUD(_ touches: Set<UITouch>) -> Bool {
+        guard !hudExclusionRects.isEmpty, let view = self.view, let touch = touches.first else {
+            return false
+        }
+        let point = touch.location(in: view)
+        return hudExclusionRects.contains { $0.contains(point) }
+    }
+
     required override init(size: CGSize) {
         super.init(size: size);
 
@@ -277,6 +301,8 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // A tap on the ATTACK / info buttons is not a flap and not a restart.
+        if touchIsReservedForHUD(touches) { return }
         if(self.birdDeath) {
             self.startGame();
         } else {

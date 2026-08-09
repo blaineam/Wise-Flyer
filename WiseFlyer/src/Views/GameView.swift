@@ -10,11 +10,40 @@ import SpriteKit
 import GameKit
 import MillerKit
 
+/// Collects the window-space frames of the HUD buttons so the SpriteKit scene
+/// can be told not to treat taps on them as gameplay.
+private struct HUDFrameKey: PreferenceKey {
+    static var defaultValue: [CGRect] { [] }
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private extension View {
+    func reportsHUDFrame() -> some View {
+        background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: HUDFrameKey.self, value: [proxy.frame(in: .global)])
+            }
+        )
+    }
+}
+
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
     @State private var showAttackMenu = false
     @State private var autoStartMatch = false
     @State private var showAbout = false
+    /// Window-space frames of the HUD buttons, handed to the SKScene so it can
+    /// decline the touches they own.
+    @State private var hudFrames: [CGRect] = []
+
+    private var hudVisible: Bool { viewModel.showGetReady || viewModel.showGameOver }
+
+    private func syncHUDExclusions() {
+        // A little slop so the edge of a fingertip still counts as the button.
+        viewModel.scene?.hudExclusionRects = hudVisible ? hudFrames.map { $0.insetBy(dx: -8, dy: -8) } : []
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -37,49 +66,65 @@ struct GameView: View {
                         viewModel.setupIfNeeded()
                     }
 
-                // Attack Mode Button (top right corner)
-                // Only show on welcome screen (showGetReady) or game over screen
-                if viewModel.showGetReady || viewModel.showGameOver {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Button(action: { showAttackMenu = true }) {
-                                Text("ATTACK")
-                                    .font(.system(size: 12, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        LinearGradient(
-                                            colors: [.orange, .red],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                    .cornerRadius(8)
-                                    .shadow(color: .orange.opacity(0.5), radius: 4)
-                            }
-                            .padding(.trailing, 16)
-                            .padding(.top, 50)
-                        }
-                        HStack {
-                            Spacer()
-                            Button(action: { showAbout = true }) {
-                                Image(systemName: "info.circle.fill")
-                                    .font(.system(size: 24))
-                                    .foregroundColor(.white)
-                                    .shadow(color: .black.opacity(0.4), radius: 3)
-                            }
-                            .accessibilityLabel(Text("About Wise Flyer"))
-                            .padding(.trailing, 16)
-                            .padding(.top, 8)
-                        }
+                // ATTACK + info buttons (top right corner), shown on the welcome
+                // and game-over screens.
+                //
+                // Deliberately always mounted and hidden with opacity rather
+                // than removed with an `if`: a removed view has its in-flight
+                // press cancelled, and the game flips `showGetReady` on touch-
+                // DOWN, which used to tear this HUD out from under the user's
+                // finger before the button could fire.
+                VStack {
+                    HStack {
                         Spacer()
+                        Button(action: { showAttackMenu = true }) {
+                            Text("ATTACK")
+                                .font(.system(size: 12, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    LinearGradient(
+                                        colors: [.orange, .red],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .cornerRadius(8)
+                                .shadow(color: .orange.opacity(0.5), radius: 4)
+                        }
+                        .buttonStyle(.plain)
+                        .reportsHUDFrame()
+                        .padding(.trailing, 16)
+                        .padding(.top, 50)
                     }
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.3), value: viewModel.showGetReady)
-                    .animation(.easeInOut(duration: 0.3), value: viewModel.showGameOver)
+                    HStack {
+                        Spacer()
+                        Button(action: { showAbout = true }) {
+                            Image(systemName: "info.circle.fill")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .shadow(color: .black.opacity(0.4), radius: 3)
+                                // A 24pt glyph is a 24pt tap target; the rest of
+                                // the 44pt minimum has to be asked for.
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("About Wise Flyer"))
+                        .reportsHUDFrame()
+                        .padding(.trailing, 8)
+                        .padding(.top, 4)
+                    }
+                    Spacer()
                 }
+                .opacity(hudVisible ? 1 : 0)
+                .allowsHitTesting(hudVisible)
+                .animation(.easeInOut(duration: 0.3), value: viewModel.showGetReady)
+                .animation(.easeInOut(duration: 0.3), value: viewModel.showGameOver)
+                // Above GameOverView, whose full-screen invisible tap catcher
+                // otherwise swallows every tap on these buttons.
+                .zIndex(10)
 
                 // Get Ready overlay
                 if viewModel.showGetReady {
@@ -106,6 +151,15 @@ struct GameView: View {
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
             }
+            // SpriteKit sees every touch first (the SKView is a real UIView
+            // beneath the SwiftUI overlay), so the scene has to be told which
+            // rectangles belong to the HUD. Cleared while the HUD is hidden so
+            // the top-right corner is never a dead spot mid-flight.
+            .onPreferenceChange(HUDFrameKey.self) { frames in
+                hudFrames = frames
+            }
+            .onChange(of: hudFrames) { _, _ in syncHUDExclusions() }
+            .onChange(of: hudVisible) { _, _ in syncHUDExclusions() }
         }
         .sheet(isPresented: $showAttackMenu, onDismiss: {
             // Reset flags when sheet is dismissed
