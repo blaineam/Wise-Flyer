@@ -31,9 +31,24 @@ private extension View {
 
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
-    @State private var showAttackMenu = false
     @State private var autoStartMatch = false
-    @State private var showAbout = false
+    /// Which modal is up. Replaces the two separate booleans: they fed two
+    /// sheet modifiers, and SwiftUI only ever presented the first.
+    enum ActiveSheet: String, Identifiable {
+        case attack, about
+        var id: String { rawValue }
+    }
+    @State private var activeSheet: ActiveSheet?
+
+    /// Kept so existing call sites (deep links, screenshot hooks) read naturally.
+    private var showAbout: Bool {
+        get { activeSheet == .about }
+        nonmutating set { activeSheet = newValue ? .about : (activeSheet == .about ? nil : activeSheet) }
+    }
+    private var showAttackMenu: Bool {
+        get { activeSheet == .attack }
+        nonmutating set { activeSheet = newValue ? .attack : (activeSheet == .attack ? nil : activeSheet) }
+    }
     /// Window-space frames of the HUD buttons, handed to the SKScene so it can
     /// decline the touches they own.
     @State private var hudFrames: [CGRect] = []
@@ -161,14 +176,19 @@ struct GameView: View {
             .onChange(of: hudFrames) { _, _ in syncHUDExclusions() }
             .onChange(of: hudVisible) { _, _ in syncHUDExclusions() }
         }
-        .sheet(isPresented: $showAttackMenu, onDismiss: {
-            // Reset flags when sheet is dismissed
+        // ONE sheet, not two. SwiftUI honours a single sheet modifier per view
+        // level — a second `.sheet(isPresented:)` here is silently ignored, which
+        // is why the info button appeared wired but never presented anything.
+        .sheet(item: $activeSheet, onDismiss: {
             autoStartMatch = false
-        }) {
-            AttackMenuView(autoStartMatch: autoStartMatch)
-        }
-        .sheet(isPresented: $showAbout) {
-            AboutView(isPresented: $showAbout)
+        }) { sheet in
+            switch sheet {
+            case .attack: AttackMenuView(autoStartMatch: autoStartMatch)
+            case .about:  AboutView(isPresented: Binding(
+                get: { activeSheet == .about },
+                set: { if !$0 { activeSheet = nil } }
+            ))
+            }
         }
         .onOpenURL { url in
             handleDeepLink(url)
