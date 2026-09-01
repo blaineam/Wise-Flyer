@@ -78,6 +78,21 @@ for entry in "${DEVICES[@]}"; do
         launch gameover; shot 03-gameover
     fi
 
+
+    # Localized hero captures for the OS 27 creative-asset variants
+    # (CAP_LOCALES=big8): the banner scenes per listing locale into
+    # <rawKey>/<locale>/ — cap_launch appends CAP_EXTRA_LAUNCH_ARGS.
+    if [[ "$OUTPUT_KEY" == iphone* ]] && [ -n "$(cap_locales)" ]; then
+        for LOCALE in $(cap_locales); do
+            echo "  — locale $LOCALE"
+            mkdir -p "$DEVICE_OUT/$LOCALE"
+            export CAP_EXTRA_LAUNCH_ARGS="$(cap_locale_args "$LOCALE")"
+            launch welcome;  cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/01-prepare.png" "$SETTLE"
+            launch gameplay; cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/02-gameplay.png" "$SETTLE"
+            unset CAP_EXTRA_LAUNCH_ARGS
+        done
+    fi
+
     cap_teardown "$UDID" "$BUNDLE_ID"
 done
 
