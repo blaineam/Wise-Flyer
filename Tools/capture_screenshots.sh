@@ -29,6 +29,10 @@ cd "$PROJECT_ROOT"
 source "$PROJECT_ROOT/../../_shared/screenshots/capture-lib.sh"
 
 BUNDLE_ID="com.cenode.TechyOwlFlyer"
+# Gameplay particles at the top edge OCR as stray dots; narrow the band.
+export CAP_APP_NAME="Wise Flyer"
+export CAP_STATUSBAR_STRIP=0.03
+
 SCHEME="WiseFlyer"
 PROJECT="WiseFlyer.xcodeproj"
 ROUTE_FLAG="WiseFlyerScreenshotScene"
@@ -56,11 +60,14 @@ for entry in "${DEVICES[@]}"; do
 
     echo "  Building…"
     cap_build_install "$UDID" "$PROJECT" "$SCHEME" "$BUNDLE_ID" \
-        "$PROJECT_ROOT/.build-screenshots-$OUTPUT_KEY"
+        "/tmp/wiseflyer-shots-dd-$OUTPUT_KEY"
 
     launch() { cap_launch "$UDID" "$BUNDLE_ID" "$1" "$ROUTE_FLAG"; }
-    shot()   { cap_screenshot "$UDID" "$DEVICE_OUT/$1.png" "$SETTLE"; }
+    shot()   { cap_screenshot "$UDID" "$SCENE_OUT/$1.png" "$SETTLE"; }
 
+    # Full store scene set, replayable per locale (extra launch args ride
+    # via CAP_EXTRA_LAUNCH_ARGS in cap_launch; SCENE_OUT is the output dir).
+    capture_scenes() {
     # 1. Welcome / "Prepare!" — brand hero (owl + night sky + city)
     launch welcome;  shot 01-prepare
 
@@ -70,27 +77,31 @@ for entry in "${DEVICES[@]}"; do
     if [ "$OUTPUT_KEY" = "iphone-6.9" ]; then
         # 3. Attack mode menu (iPhone listing has 4 scenes; this replaces
         #    the retired "Rankings" scene). Sheet animation → longer settle.
-        launch attack;   cap_screenshot "$UDID" "$DEVICE_OUT/03-attack.png" 8
+        launch attack;   cap_screenshot "$UDID" "$SCENE_OUT/03-attack.png" 8
         # 4. Game over with a gold medal (score 42 / best 99)
         launch gameover; shot 04-gameover
     else
         # 3. Game over with a gold medal (iPad listing has 3 scenes)
         launch gameover; shot 03-gameover
     fi
+    }
 
+    SCENE_OUT="$DEVICE_OUT"
+    capture_scenes
 
-    # Localized hero captures for the OS 27 creative-asset variants
-    # (CAP_LOCALES=big8): the banner scenes per listing locale into
-    # <rawKey>/<locale>/ — cap_launch appends CAP_EXTRA_LAUNCH_ARGS.
-    if [[ "$OUTPUT_KEY" == iphone* ]] && [ -n "$(cap_locales)" ]; then
+    # Localized store sets (CAP_LOCALES=big8): the FULL scene list per listing
+    # locale into <rawKey>/<locale>/ on every device leg — these become each
+    # locale's App Store screenshots after framing.
+    if [ -n "$(cap_locales)" ]; then
         for LOCALE in $(cap_locales); do
             echo "  — locale $LOCALE"
-            mkdir -p "$DEVICE_OUT/$LOCALE"
             export CAP_EXTRA_LAUNCH_ARGS="$(cap_locale_args "$LOCALE")"
-            launch welcome;  cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/01-prepare.png" "$SETTLE"
-            launch gameplay; cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/02-gameplay.png" "$SETTLE"
-            unset CAP_EXTRA_LAUNCH_ARGS
+            SCENE_OUT="$DEVICE_OUT/$LOCALE"
+            mkdir -p "$SCENE_OUT"
+            capture_scenes
         done
+        unset CAP_EXTRA_LAUNCH_ARGS
+        SCENE_OUT="$DEVICE_OUT"
     fi
 
     cap_teardown "$UDID" "$BUNDLE_ID"
