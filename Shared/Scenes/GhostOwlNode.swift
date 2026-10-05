@@ -160,9 +160,12 @@ class GhostOwlNode: SKSpriteNode {
             let nextNormalizedRatio = CGFloat(nextSnapshot.yPosition) / CGFloat(Int16.max)
             let nextActualY = floorHeight + (nextNormalizedRatio * playableHeight)
 
-            let timeDiff = nextSnapshot.timestampMs - snapshot.timestampMs
+            // Signed arithmetic: the replay is peer-authored, and UInt16
+            // subtraction traps (crashes) when the first snapshot starts after
+            // `elapsed` or timestamps are not monotonic.
+            let timeDiff = Int(nextSnapshot.timestampMs) - Int(snapshot.timestampMs)
             if timeDiff > 0 {
-                let progress = CGFloat(elapsedMs - snapshot.timestampMs) / CGFloat(timeDiff)
+                let progress = CGFloat(Int(elapsedMs) - Int(snapshot.timestampMs)) / CGFloat(timeDiff)
                 let clampedProgress = min(max(progress, 0), 1)
                 actualY = actualY + (nextActualY - actualY) * clampedProgress
             }
@@ -186,7 +189,9 @@ class GhostOwlNode: SKSpriteNode {
         if currentSnapshotIndex > 0 {
             let currentSnapshot = replayData.snapshots[currentSnapshotIndex]
             let prevSnapshot = replayData.snapshots[currentSnapshotIndex - 1]
-            let velocityY = CGFloat(currentSnapshot.yPosition - prevSnapshot.yPosition)
+            // Widen before subtracting: Int16 - Int16 traps for far-apart
+            // (peer-supplied) positions, e.g. -16383 → 32767.
+            let velocityY = CGFloat(Int(currentSnapshot.yPosition) - Int(prevSnapshot.yPosition))
 
             // Same rotation formula as BirdNode
             self.zRotation = CGFloat.pi * velocityY * 0.0001
