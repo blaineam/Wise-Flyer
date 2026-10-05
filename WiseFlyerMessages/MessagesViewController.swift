@@ -261,7 +261,7 @@ class MessagesViewController: MSMessagesAppViewController {
             if let provider = matchProvider {
                 let hasPendingMatchResult = provider.hasPendingMatchResult()
                 let hasPendingAttempt = provider.hasPendingAttempt()
-                let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+                let waiting = Self.isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
                 #if DEBUG
                 print("🔵 viewDidAppear fallback check - hasPendingMatch: \(hasPendingMatchResult), hasPendingAttempt: \(hasPendingAttempt), waiting: \(waiting)")
@@ -293,7 +293,7 @@ class MessagesViewController: MSMessagesAppViewController {
         // Check for existing match
         if let message = conversation.selectedMessage,
            let url = message.url,
-           let match = extractMatchFromURL(url) {
+           let match = Self.extractMatchFromURL(url) {
             #if DEBUG
             print("🔵 Found existing match: \(match.matchID.prefix(8))...")
             #endif
@@ -310,7 +310,7 @@ class MessagesViewController: MSMessagesAppViewController {
                 setupSimpleUI()
                 return
             }
-            let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+            let waiting = Self.isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
             // Check if match is complete with pending results (user needs to send the results)
             let hasPendingMatchResult = provider.hasPendingMatchResult()
@@ -480,7 +480,7 @@ class MessagesViewController: MSMessagesAppViewController {
                 presentGameplay()
             } else {
                 // Check if player has already played - if so, show waiting UI instead of game
-                let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+                let waiting = Self.isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
                 if waiting {
                     #if DEBUG
                     print("🔵 Player already played this round, showing waiting UI")
@@ -519,7 +519,7 @@ class MessagesViewController: MSMessagesAppViewController {
 
         // User tapped a message - reload the match data
         guard let url = message.url,
-              let match = extractMatchFromURL(url) else {
+              let match = Self.extractMatchFromURL(url) else {
             #if DEBUG
             print("🔴 didSelect: Failed to extract match from message")
             #endif
@@ -545,7 +545,7 @@ class MessagesViewController: MSMessagesAppViewController {
 
         // Now check waiting status using the potentially restored match
         guard let provider = matchProvider else { return }
-        let waiting = isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
+        let waiting = Self.isWaitingForOpponent(in: provider.match, localPlayerID: provider.localPlayerID)
 
         // Check if match is complete with pending results
         let hasPendingMatchResult = provider.hasPendingMatchResult()
@@ -586,7 +586,7 @@ class MessagesViewController: MSMessagesAppViewController {
 
     /// Check if the local player is waiting for opponent to play
     /// This now derives turn state from actual attempts rather than relying on currentTurnPlayerID
-    private func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
+    static func isWaitingForOpponent(in match: PortableAttackMatch, localPlayerID: String) -> Bool {
         guard let currentRound = match.currentRound else {
             #if DEBUG
             print("🔵 isWaitingForOpponent: No current round found")
@@ -715,7 +715,7 @@ class MessagesViewController: MSMessagesAppViewController {
         self.currentMatch = provider.match
     }
 
-    private func extractMatchFromURL(_ url: URL) -> PortableAttackMatch? {
+    static func extractMatchFromURL(_ url: URL) -> PortableAttackMatch? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
 
         // Support both new "d" parameter and legacy "match" parameter

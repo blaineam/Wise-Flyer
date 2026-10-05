@@ -9,6 +9,12 @@
 import Foundation
 
 struct Score {
+    /// Source of the Game Center best score. Production always asks the real
+    /// leaderboard; tests substitute a closure (testability seam only).
+    static var gameCenterBestScore: (@escaping (Int64) -> Void) -> Void = { completion in
+        GameCenter().getBestScore(completionHandler: completion)
+    }
+
     static func registerScore(_ score: Int, onNewBest: ((Int) -> Void)? = nil) {
         #if DEBUG
         print("📝 Registering score: \(score)")
@@ -47,7 +53,7 @@ struct Score {
     }
 
     static func bestScore(done: @escaping (Int) -> Void) {
-        GameCenter().getBestScore { (score) in
+        gameCenterBestScore { (score) in
             // Game Center returns 0 when disabled/unauthenticated — never
             // let that clobber a higher local best (it reset the local
             // best to 0 every game for players with Game Center off).

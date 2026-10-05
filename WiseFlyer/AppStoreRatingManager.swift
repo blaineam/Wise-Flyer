@@ -49,10 +49,15 @@ public class AppStoreRatingManager {
 
     // MARK: - Initialization
 
-    private init() {
+    /// Backing store. Always `.standard` for `shared`; tests inject an
+    /// isolated suite (testability seam only).
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         // Record first launch date if not already set
-        if UserDefaults.standard.object(forKey: firstLaunchDateKey) == nil {
-            UserDefaults.standard.set(Date(), forKey: firstLaunchDateKey)
+        if defaults.object(forKey: firstLaunchDateKey) == nil {
+            defaults.set(Date(), forKey: firstLaunchDateKey)
         }
     }
 
@@ -60,8 +65,8 @@ public class AppStoreRatingManager {
 
     /// Call this method when your app launches
     public func incrementLaunchCount() {
-        let currentCount = UserDefaults.standard.integer(forKey: launchCountKey)
-        UserDefaults.standard.set(currentCount + 1, forKey: launchCountKey)
+        let currentCount = defaults.integer(forKey: launchCountKey)
+        defaults.set(currentCount + 1, forKey: launchCountKey)
 
         #if DEBUG
         print("📊 AppStoreRating: Launch count: \(currentCount + 1)")
@@ -71,8 +76,8 @@ public class AppStoreRatingManager {
     /// Call this method when the user completes a significant action
     /// (e.g., completes a sync, creates a remote, successfully transfers files)
     public func incrementSignificantActionCount() {
-        let currentCount = UserDefaults.standard.integer(forKey: significantActionCountKey)
-        UserDefaults.standard.set(currentCount + 1, forKey: significantActionCountKey)
+        let currentCount = defaults.integer(forKey: significantActionCountKey)
+        defaults.set(currentCount + 1, forKey: significantActionCountKey)
 
         #if DEBUG
         print("📊 AppStoreRating: Significant action count: \(currentCount + 1)")
@@ -87,8 +92,8 @@ public class AppStoreRatingManager {
         }
 
         // Mark that we've requested a review
-        UserDefaults.standard.set(true, forKey: hasRequestedReviewKey)
-        UserDefaults.standard.set(Date(), forKey: lastReviewRequestDateKey)
+        defaults.set(true, forKey: hasRequestedReviewKey)
+        defaults.set(Date(), forKey: lastReviewRequestDateKey)
 
         // Request review using StoreKit
         // This will show the native iOS/macOS review prompt
@@ -137,14 +142,14 @@ public class AppStoreRatingManager {
 
     /// Reset all tracking (useful for testing)
     public func resetForTesting() {
-        UserDefaults.standard.removeObject(forKey: firstLaunchDateKey)
-        UserDefaults.standard.removeObject(forKey: launchCountKey)
-        UserDefaults.standard.removeObject(forKey: significantActionCountKey)
-        UserDefaults.standard.removeObject(forKey: hasRequestedReviewKey)
-        UserDefaults.standard.removeObject(forKey: lastReviewRequestDateKey)
+        defaults.removeObject(forKey: firstLaunchDateKey)
+        defaults.removeObject(forKey: launchCountKey)
+        defaults.removeObject(forKey: significantActionCountKey)
+        defaults.removeObject(forKey: hasRequestedReviewKey)
+        defaults.removeObject(forKey: lastReviewRequestDateKey)
 
         // Reset first launch date
-        UserDefaults.standard.set(Date(), forKey: firstLaunchDateKey)
+        defaults.set(Date(), forKey: firstLaunchDateKey)
 
         #if DEBUG
         print("🔄 AppStoreRating: Reset for testing")
@@ -153,23 +158,23 @@ public class AppStoreRatingManager {
 
     // MARK: - Private Methods
 
-    private func shouldRequestReview() -> Bool {
+    func shouldRequestReview() -> Bool {
         // Cooldown between attempts, NOT a permanent one-shot. StoreKit shows the
         // sheet at most ~3x a year and may show nothing at all — so marking the
         // install "asked" the first time we CALL it burned the only chance on a
         // prompt the user very likely never saw.
-        if let lastRequest = UserDefaults.standard.object(forKey: lastReviewRequestDateKey) as? Date {
+        if let lastRequest = defaults.object(forKey: lastReviewRequestDateKey) as? Date {
             let daysSinceLast = Calendar.current.dateComponents([.day], from: lastRequest, to: Date()).day ?? 0
             if daysSinceLast < minimumDaysBetweenAttempts { return false }
-        } else if UserDefaults.standard.bool(forKey: hasRequestedReviewKey) {
+        } else if defaults.bool(forKey: hasRequestedReviewKey) {
             // Legacy install: asked once, no date recorded. Seed one so the
             // cooldown can start running instead of blocking forever.
-            UserDefaults.standard.set(Date(), forKey: lastReviewRequestDateKey)
+            defaults.set(Date(), forKey: lastReviewRequestDateKey)
             return false
         }
 
         // Check launch count
-        let launchCount = UserDefaults.standard.integer(forKey: launchCountKey)
+        let launchCount = defaults.integer(forKey: launchCountKey)
         guard launchCount >= minimumLaunchCount else {
             #if DEBUG
             print("📊 AppStoreRating: Not enough launches (\(launchCount)/\(minimumLaunchCount))")
@@ -178,7 +183,7 @@ public class AppStoreRatingManager {
         }
 
         // Check days since first launch
-        guard let firstLaunchDate = UserDefaults.standard.object(forKey: firstLaunchDateKey) as? Date else {
+        guard let firstLaunchDate = defaults.object(forKey: firstLaunchDateKey) as? Date else {
             #if DEBUG
             print("📊 AppStoreRating: No first launch date found")
             #endif
@@ -194,7 +199,7 @@ public class AppStoreRatingManager {
         }
 
         // Check significant action count
-        let actionCount = UserDefaults.standard.integer(forKey: significantActionCountKey)
+        let actionCount = defaults.integer(forKey: significantActionCountKey)
         guard actionCount >= minimumSignificantActions else {
             #if DEBUG
             print("📊 AppStoreRating: Not enough significant actions (\(actionCount)/\(minimumSignificantActions))")

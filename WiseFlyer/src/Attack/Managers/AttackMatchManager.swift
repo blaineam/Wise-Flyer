@@ -47,14 +47,18 @@ class AttackMatchManager: NSObject {
     /// Currently active decoded match
     private(set) var currentMatch: AttackMatch?
 
+    /// Store backing the submission tracking below. Always `.standard` in the
+    /// app; tests point it at an isolated suite (testability seam only).
+    var submissionDefaults: UserDefaults = .standard
+
     /// Track matches where we've submitted (persisted to survive app restarts)
     /// Key format: matchID -> roundNumber we submitted for
     private var submittedMatchRounds: [String: Int] {
         get {
-            UserDefaults.standard.dictionary(forKey: "AttackSubmittedRounds") as? [String: Int] ?? [:]
+            submissionDefaults.dictionary(forKey: "AttackSubmittedRounds") as? [String: Int] ?? [:]
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: "AttackSubmittedRounds")
+            submissionDefaults.set(newValue, forKey: "AttackSubmittedRounds")
         }
     }
 
@@ -518,13 +522,18 @@ class AttackMatchManager: NSObject {
     /// Maximum plausible score for validation
     private static let maxPlausibleScore = 9999
 
+    /// True when a submitted score is inside the plausible 0...9999 range.
+    static func isPlausibleScore(_ score: Int) -> Bool {
+        score >= 0 && score <= maxPlausibleScore
+    }
+
     /// Submit the current player's round attempt
     /// - Parameters:
     ///   - score: Score achieved
     ///   - ghostData: Ghost replay data for this attempt
     func submitRoundAttempt(score: Int, ghostData: GhostReplayData) {
         // Validate score is within plausible range
-        guard score >= 0, score <= Self.maxPlausibleScore else {
+        guard Self.isPlausibleScore(score) else {
             #if DEBUG
             print("🔴 Rejected implausible score: \(score)")
             #endif
@@ -606,7 +615,7 @@ class AttackMatchManager: NSObject {
         saveAndAdvanceTurn(match: currentMatch)
     }
 
-    private func processRoundEnd(_ match: inout AttackMatch, round: inout AttackRound) {
+    func processRoundEnd(_ match: inout AttackMatch, round: inout AttackRound) {
         guard round.attempts.count == 2 else { return }
 
         let firstAttempt = round.attempts[0]

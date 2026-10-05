@@ -203,21 +203,30 @@ struct GameView: View {
         #endif
 
         // Handle wiseflyer://attack or wiseflyer://attack?startMatch=true
-        guard url.host == "attack" else { return }
+        let link = AttackDeepLink.parse(url)
+        guard link.openAttack else { return }
 
-        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
-            // Check for startMatch flag (from iMessage)
-            if let startMatch = components.queryItems?.first(where: { $0.name == "startMatch" })?.value,
-               startMatch == "true" {
-                autoStartMatch = true
-                #if DEBUG
-                print("🎮 Auto-start match enabled from deep link")
-                #endif
-            }
+        if link.autoStart {
+            autoStartMatch = true
+            #if DEBUG
+            print("🎮 Auto-start match enabled from deep link")
+            #endif
         }
 
         // Open Attack menu - will auto-start matchmaking if autoStartMatch is true
         showAttackMenu = true
+    }
+}
+
+/// Pure parse of the `wiseflyer://attack[?startMatch=true]` deep link (the
+/// iMessage extension's "play on Game Center" hand-off).
+enum AttackDeepLink {
+    static func parse(_ url: URL) -> (openAttack: Bool, autoStart: Bool) {
+        guard url.scheme == "wiseflyer", url.host == "attack" else { return (false, false) }
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        // Check for startMatch flag (from iMessage)
+        let autoStart = components?.queryItems?.first(where: { $0.name == "startMatch" })?.value == "true"
+        return (true, autoStart)
     }
 }
 

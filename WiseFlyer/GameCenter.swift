@@ -12,6 +12,11 @@ import GameKit
 private let maxPlausibleScore = 9999
 
 class GameCenter: NSObject {
+    /// True when a leaderboard score is inside the plausible 0...9999 range.
+    static func isPlausibleScore(_ score: Int) -> Bool {
+        score >= 0 && score <= maxPlausibleScore
+    }
+
     var leaderboardIdentifier = "Rankings"
     var gcDefaultLeaderBoard = ""
 
@@ -67,7 +72,7 @@ class GameCenter: NSObject {
         }
 
         // Validate score is within plausible range
-        guard score >= 0, score <= maxPlausibleScore else {
+        guard Self.isPlausibleScore(score) else {
             #if DEBUG
             print("🔴 Rejected implausible score: \(score)")
             #endif

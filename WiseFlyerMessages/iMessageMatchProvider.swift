@@ -357,8 +357,11 @@ class iMessageMatchProvider {
     }
 
     static func getLocalPlayerName() -> String {
-        let rawName = UIDevice.current.name
-        // Sanitize: remove control characters and limit length
+        return sanitizePlayerName(UIDevice.current.name)
+    }
+
+    /// Sanitize: remove control characters and limit length
+    static func sanitizePlayerName(_ rawName: String) -> String {
         let sanitized = rawName.unicodeScalars.filter { !$0.properties.isDefaultIgnorableCodePoint && CharacterSet.controlCharacters.inverted.contains($0) }
         return String(String(sanitized).prefix(20))
     }
