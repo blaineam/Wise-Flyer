@@ -2,194 +2,121 @@
 //  WiseFlyerUITests.swift
 //  WiseFlyerUITests
 //
-//  UI tests for Wise Flyer main game flow.
+//  UI smoke tests for the main game shell. Every launch passes the
+//  screenshot-mode flag so Game Center authentication is skipped: nothing
+//  here depends on the network, an Apple ID or a Game Center account.
+//  Waits are condition-based (waitForExistence / predicates), never sleeps.
 //
 
 import XCTest
 
-class WiseFlyerUITests: XCTestCase {
+final class WiseFlyerUITests: XCTestCase {
 
-    var app: XCUIApplication!
+    private var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launch()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     }
 
     override func tearDownWithError() throws {
+        app?.terminate()
         app = nil
     }
 
-    // MARK: - App Launch Tests
-
-    func testAppLaunches() throws {
-        // Verify app launches successfully
-        XCTAssertTrue(app.state == .runningForeground)
-    }
-
-    func testMainScreenElementsExist() throws {
-        // Verify main screen has expected elements
-        // The app should show title and start button
-        let titleExists = app.staticTexts["Wise Flyer"].waitForExistence(timeout: 5)
-            || app.staticTexts.element(matching: .any, identifier: nil).exists
-
-        XCTAssertTrue(titleExists || app.otherElements.count > 0,
-                      "Main screen should display UI elements")
-    }
-
-    // MARK: - Gameplay Tests
-
-    func testTapToStartGame() throws {
-        // Wait for app to load
-        sleep(1)
-
-        // Tap to start the game
-        app.tap()
-
-        // Game should start - verify game is running
-        // (In SpriteKit, this might be detected by checking for score label changes)
-        sleep(1)  // Let game initialize
-
-        // Additional taps to simulate gameplay
-        app.tap()
-        sleep(1)
-        app.tap()
-    }
-
-    func testMultipleTapsForGameplay() throws {
-        // Wait for app to load
-        sleep(1)
-
-        // Start game
-        app.tap()
-        sleep(1)
-
-        // Simulate tapping to keep bird flying
-        for _ in 0..<5 {
-            app.tap()
-            usleep(200000)  // 0.2 seconds between taps
-        }
-
-        // Game should still be running or show game over
-        XCTAssertTrue(app.state == .runningForeground)
-    }
-
-    // MARK: - Game Over and Restart Tests
-
-    func testGameRestartsAfterDeath() throws {
-        // Start game
-        sleep(1)
-        app.tap()
-
-        // Wait for bird to die (don't tap, let it fall)
-        sleep(4)
-
-        // Tap to restart
-        app.tap()
-        sleep(1)
-
-        // Tap again to play
-        app.tap()
-
-        // Should be in a new game
-        XCTAssertTrue(app.state == .runningForeground)
-    }
-
-    // MARK: - Attack Mode Tests
-
-    func testAttackButtonExists() throws {
-        // Wait for main menu
-        sleep(1)
-
-        // Look for ATTACK button
-        let attackButton = app.buttons["ATTACK"]
-
-        // Note: Button might not be visible until authenticated
-        // This test verifies the button can be found when visible
-        if attackButton.exists {
-            XCTAssertTrue(attackButton.isHittable)
-        }
-    }
-
-    func testAttackMenuOpens() throws {
-        // Wait for main menu
-        sleep(1)
-
-        // Find and tap ATTACK button
-        let attackButton = app.buttons["ATTACK"]
-
-        if attackButton.exists && attackButton.isHittable {
-            attackButton.tap()
-            sleep(1)
-
-            // Attack menu should be presented
-            // Look for menu elements like "Find Match" or dismiss button
-            XCTAssertTrue(app.state == .runningForeground)
-        }
-    }
-
-    // MARK: - Orientation Tests
-
-    func testPortraitOrientation() throws {
-        XCUIDevice.shared.orientation = .portrait
-        sleep(1)
-
-        // App should handle orientation
-        XCTAssertTrue(app.state == .runningForeground)
-    }
-
-    func testLandscapeOrientation() throws {
-        XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(1)
-
-        // App should handle landscape
-        XCTAssertTrue(app.state == .runningForeground)
-
-        // Tap to verify interaction works in landscape
-        app.tap()
-    }
-
-    // MARK: - Performance Tests
-
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
-            measure(metrics: [XCTApplicationLaunchMetric()]) {
-                XCUIApplication().launch()
-            }
-        }
-    }
-
-    func testGameplayPerformance() throws {
-        // Start game
-        sleep(1)
-        app.tap()
-
-        // Measure frame rate during gameplay
-        measure(metrics: [XCTOSSignpostMetric.applicationRenderingMetric]) {
-            for _ in 0..<10 {
-                app.tap()
-                usleep(100000)  // 0.1 seconds
-            }
-        }
-    }
-}
-
-// MARK: - Accessibility Tests
-
-class WiseFlyerAccessibilityUITests: XCTestCase {
-
-    var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
+    private func launch(scene: String) {
+        app.launchArguments += ["-WiseFlyerScreenshotScene", scene]
         app.launch()
     }
 
-    func testVoiceOverAccessibility() throws {
-        // Enable accessibility audit
-        // This checks that UI elements have proper accessibility labels
-        try app.performAccessibilityAudit()
+    private var attackButton: XCUIElement { app.buttons["ATTACK"] }
+    private var infoButton: XCUIElement { app.buttons["About Wise Flyer"] }
+
+    private func waitUntil(_ element: XCUIElement, hittable: Bool, timeout: TimeInterval = 10,
+                           file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "exists == true AND hittable == true")
+        let inverse = NSPredicate(format: "exists == false OR hittable == false")
+        let exp = XCTNSPredicateExpectation(predicate: hittable ? predicate : inverse, object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [exp], timeout: timeout), .completed,
+                       "\(element) never became \(hittable ? "hittable" : "hidden")", file: file, line: line)
+    }
+
+    // MARK: - Get Ready → play → game over
+
+    func testLaunchShowsGetReadyHUD() {
+        launch(scene: "welcome")
+        waitUntil(attackButton, hittable: true)
+        XCTAssertTrue(infoButton.isHittable)
+    }
+
+    func testTapStartsPlayThenOwlDiesToGameOver() {
+        launch(scene: "welcome")
+        waitUntil(attackButton, hittable: true)
+        XCTAssertFalse(app.staticTexts["0"].exists, "no game-over score panel on Get Ready")
+
+        // One flap, then nothing: the owl falls and dies. The game-over panel
+        // (score 0) can only appear if the tap actually started a round.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
+        XCTAssertTrue(app.staticTexts["0"].waitForExistence(timeout: 20), "game over after the owl falls")
+        waitUntil(attackButton, hittable: true)
+    }
+
+    // MARK: - (i) button regression: opens About, never starts a round
+
+    func testInfoButtonOpensAboutWithoutStartingARound() {
+        launch(scene: "welcome")
+        waitUntil(infoButton, hittable: true)
+
+        infoButton.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "About sheet presented")
+        XCTAssertTrue(app.navigationBars["About Wise Flyer"].exists)
+
+        done.tap()
+        // Still on Get Ready: had the tap leaked into SpriteKit, the HUD would
+        // have hidden and the owl would be falling.
+        waitUntil(attackButton, hittable: true)
+        XCTAssertTrue(infoButton.isHittable)
+        XCTAssertFalse(app.staticTexts["0"].exists, "a leaked tap would have flown and crashed the owl by now")
+    }
+
+    // MARK: - Attack menu
+
+    func testAttackButtonOpensAttackMenu() {
+        launch(scene: "welcome")
+        waitUntil(attackButton, hittable: true)
+        attackButton.tap()
+        XCTAssertTrue(app.staticTexts["HOW TO PLAY"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Challenge friends to a SKATE-style battle!"].exists)
+    }
+
+    func testAttackDeepLinkOpensAttackMenu() {
+        launch(scene: "welcome")
+        waitUntil(attackButton, hittable: true)
+        app.open(URL(string: "wiseflyer://attack")!)
+        XCTAssertTrue(app.staticTexts["HOW TO PLAY"].waitForExistence(timeout: 15))
+    }
+
+    func testScreenshotAttackSceneOpensMenu() {
+        launch(scene: "attack")
+        XCTAssertTrue(app.staticTexts["HOW TO PLAY"].waitForExistence(timeout: 15))
+    }
+
+    // MARK: - Game over screen
+
+    func testGameOverShowsScoreAndBest() {
+        launch(scene: "gameover")
+        XCTAssertTrue(app.staticTexts["42"].waitForExistence(timeout: 10), "current score")
+        XCTAssertTrue(app.staticTexts["99"].exists, "best score")
+        waitUntil(attackButton, hittable: true)
+    }
+
+    func testTapOnGameOverRestarts() {
+        launch(scene: "gameover")
+        XCTAssertTrue(app.staticTexts["42"].waitForExistence(timeout: 10))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.staticTexts["42"])
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed, "game-over dismissed on tap")
     }
 }

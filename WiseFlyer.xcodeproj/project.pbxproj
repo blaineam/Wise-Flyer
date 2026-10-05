@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0FFEE5EED00000000000007 /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0DDC13AC2F0272C80066727E /* Messages.framework */; };
 		0D3EF373279957D10020D73E /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF372279957D10020D73E /* GameCenter.swift */; };
 		0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0DCF22B52EF36EF70084139B /* wise-flyer.icon */; };
 		0DE998682F05CFD2003785F4 /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0DDC13AC2F0272C80066727E /* Messages.framework */; };
@@ -24,12 +25,34 @@
 		A11E57E57000000000000004 /* ScoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000004 /* ScoreTests.swift */; };
 		A11E57E57000000000000005 /* SeededRandomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000005 /* SeededRandomTests.swift */; };
 		A11E57E57000000000000006 /* PortableAttackMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000006 /* PortableAttackMatchTests.swift */; };
+		A11E57E57000000000000007 /* AttackMatchCoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000007 /* AttackMatchCoderTests.swift */; };
+		A11E57E57000000000000008 /* SecureStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000008 /* SecureStorageTests.swift */; };
+		A11E57E57000000000000009 /* AttackMatchManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000009 /* AttackMatchManagerTests.swift */; };
+		A11E57E5700000000000000A /* PortableAttackMatchHardeningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */; };
+		A11E57E5700000000000000B /* PipeGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000B /* PipeGeneratorTests.swift */; };
+		A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000C /* SceneMechanicsTests.swift */; };
+		A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000D /* AttackSceneTests.swift */; };
+		A11E57E5700000000000000E /* GameViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000E /* GameViewModelTests.swift */; };
 		ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */; };
 		ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF13 /* GameView.swift */; };
 		BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 18AA52A3F5F80DCA58557DBB /* MillerKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		C0FFEE5EED0000000000002A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D00495719424141008F317A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6D00495E19424141008F317A;
+			remoteInfo = WiseFlyer;
+		};
+		C0FFEE5EED0000000000000D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D00495719424141008F317A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6D00495E19424141008F317A;
+			remoteInfo = WiseFlyer;
+		};
 		0DE998722F05CFD3003785F4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6D00495719424141008F317A /* Project object */;
@@ -61,6 +84,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C0FFEE5EED00000000000021 /* WiseFlyerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WiseFlyerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0FFEE5EED00000000000001 /* WiseFlyerMessagesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WiseFlyerMessagesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D2791CD279969A1000008C9 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0D3EF372279957D10020D73E /* GameCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		0DCF22B52EF36EF70084139B /* wise-flyer.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "wise-flyer.icon"; sourceTree = "<group>"; };
@@ -84,10 +109,40 @@
 		B11E5F000000000000000004 /* ScoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000005 /* SeededRandomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededRandomTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000006 /* PortableAttackMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableAttackMatchTests.swift; sourceTree = "<group>"; };
+		B11E5F000000000000000007 /* AttackMatchCoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackMatchCoderTests.swift; sourceTree = "<group>"; };
+		B11E5F000000000000000008 /* SecureStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorageTests.swift; sourceTree = "<group>"; };
+		B11E5F000000000000000009 /* AttackMatchManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackMatchManagerTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableAttackMatchHardeningTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000B /* PipeGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipeGeneratorTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000C /* SceneMechanicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneMechanicsTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000D /* AttackSceneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackSceneTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000E /* GameViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTests.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C0FFEE5EED00000000000003 /* Exceptions for "Shared" folder in "WiseFlyerMessagesTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Audio/fireworks.mp3,
+				Audio/flap.mp3,
+				Audio/TechyOwlFlyerEnd.mp3,
+				Audio/TechyOwlFlyerMusic.mp3,
+				Audio/TechyOwlFlyerPassthough.mp3,
+				Images.xcassets,
+				Localizable.xcstrings,
+			);
+			target = C0FFEE5EED00000000000009 /* WiseFlyerMessagesTests */;
+		};
+		C0FFEE5EED00000000000004 /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessagesTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				"/Localized/MainInterface.storyboard",
+				Info.plist,
+			);
+			target = C0FFEE5EED00000000000009 /* WiseFlyerMessagesTests */;
+		};
 		0DE998752F05CFD3003785F4 /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessages" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -101,6 +156,7 @@
 		0D296FA02F04FEC00061A173 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				C0FFEE5EED00000000000003 /* Exceptions for "Shared" folder in "WiseFlyerMessagesTests" target */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -116,13 +172,39 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				0DE998752F05CFD3003785F4 /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessages" target */,
+				C0FFEE5EED00000000000004 /* Exceptions for "WiseFlyerMessages" folder in "WiseFlyerMessagesTests" target */,
 			);
 			path = WiseFlyerMessages;
+			sourceTree = "<group>";
+		};
+		C0FFEE5EED00000000000002 /* WiseFlyerMessagesTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WiseFlyerMessagesTests;
+			sourceTree = "<group>";
+		};
+		C0FFEE5EED00000000000022 /* WiseFlyerUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WiseFlyerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C0FFEE5EED00000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE5EED00000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0FFEE5EED00000000000007 /* Messages.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0DE998642F05CFD2003785F4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -199,6 +281,8 @@
 				6D00496119424141008F317A /* WiseFlyer */,
 				0DE998692F05CFD2003785F4 /* WiseFlyerMessages */,
 				6D00497419424141008F317A /* WiseFlyerTests */,
+				C0FFEE5EED00000000000002 /* WiseFlyerMessagesTests */,
+				C0FFEE5EED00000000000022 /* WiseFlyerUITests */,
 				0DDC13AB2F0272C80066727E /* Frameworks */,
 				6D00496019424141008F317A /* Products */,
 				0DE9944E2F054934003785F4 /* Recovered References */,
@@ -211,6 +295,8 @@
 				6D00495F19424141008F317A /* WiseFlyer.app */,
 				6D00497119424141008F317A /* WiseFlyerTests.xctest */,
 				0DE998672F05CFD2003785F4 /* WiseFlyerMessages.appex */,
+				C0FFEE5EED00000000000001 /* WiseFlyerMessagesTests.xctest */,
+				C0FFEE5EED00000000000021 /* WiseFlyerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -249,6 +335,14 @@
 				B11E5F000000000000000004 /* ScoreTests.swift */,
 				B11E5F000000000000000005 /* SeededRandomTests.swift */,
 				B11E5F000000000000000006 /* PortableAttackMatchTests.swift */,
+				B11E5F000000000000000007 /* AttackMatchCoderTests.swift */,
+				B11E5F000000000000000008 /* SecureStorageTests.swift */,
+				B11E5F000000000000000009 /* AttackMatchManagerTests.swift */,
+				B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */,
+				B11E5F00000000000000000B /* PipeGeneratorTests.swift */,
+				B11E5F00000000000000000C /* SceneMechanicsTests.swift */,
+				B11E5F00000000000000000D /* AttackSceneTests.swift */,
+				B11E5F00000000000000000E /* GameViewModelTests.swift */,
 				6D00497519424142008F317A /* Supporting Files */,
 			);
 			path = WiseFlyerTests;
@@ -273,6 +367,50 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C0FFEE5EED00000000000026 /* WiseFlyerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE5EED00000000000027 /* Build configuration list for PBXNativeTarget "WiseFlyerUITests" */;
+			buildPhases = (
+				C0FFEE5EED00000000000023 /* Sources */,
+				C0FFEE5EED00000000000024 /* Frameworks */,
+				C0FFEE5EED00000000000025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0FFEE5EED0000000000002B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0FFEE5EED00000000000022 /* WiseFlyerUITests */,
+			);
+			name = WiseFlyerUITests;
+			productName = WiseFlyerUITests;
+			productReference = C0FFEE5EED00000000000021 /* WiseFlyerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C0FFEE5EED00000000000009 /* WiseFlyerMessagesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE5EED0000000000000A /* Build configuration list for PBXNativeTarget "WiseFlyerMessagesTests" */;
+			buildPhases = (
+				C0FFEE5EED00000000000005 /* Sources */,
+				C0FFEE5EED00000000000006 /* Frameworks */,
+				C0FFEE5EED00000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0FFEE5EED0000000000000E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0D296FA02F04FEC00061A173 /* Shared */,
+				0DE998692F05CFD2003785F4 /* WiseFlyerMessages */,
+				C0FFEE5EED00000000000002 /* WiseFlyerMessagesTests */,
+			);
+			name = WiseFlyerMessagesTests;
+			productName = WiseFlyerMessagesTests;
+			productReference = C0FFEE5EED00000000000001 /* WiseFlyerMessagesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		0DE998662F05CFD2003785F4 /* WiseFlyerMessages */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0DE998762F05CFD3003785F4 /* Build configuration list for PBXNativeTarget "WiseFlyerMessages" */;
@@ -349,6 +487,16 @@
 				LastUpgradeCheck = 2620;
 				ORGANIZATIONNAME = "Blaine Miller";
 				TargetAttributes = {
+					C0FFEE5EED00000000000026 = {
+						CreatedOnToolsVersion = 27.0;
+						DevelopmentTeam = 8ZVSPZYSVF;
+						TestTargetID = 6D00495E19424141008F317A;
+					};
+					C0FFEE5EED00000000000009 = {
+						CreatedOnToolsVersion = 27.0;
+						DevelopmentTeam = 8ZVSPZYSVF;
+						TestTargetID = 6D00495E19424141008F317A;
+					};
 					0DE998662F05CFD2003785F4 = {
 						CreatedOnToolsVersion = 26.2;
 					};
@@ -391,11 +539,27 @@
 				6D00495E19424141008F317A /* WiseFlyer */,
 				6D00497019424141008F317A /* WiseFlyerTests */,
 				0DE998662F05CFD2003785F4 /* WiseFlyerMessages */,
+				C0FFEE5EED00000000000009 /* WiseFlyerMessagesTests */,
+				C0FFEE5EED00000000000026 /* WiseFlyerUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C0FFEE5EED00000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE5EED00000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0DE998652F05CFD2003785F4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -422,6 +586,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C0FFEE5EED00000000000023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE5EED00000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0DE998632F05CFD2003785F4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -455,12 +633,30 @@
 				A11E57E57000000000000004 /* ScoreTests.swift in Sources */,
 				A11E57E57000000000000005 /* SeededRandomTests.swift in Sources */,
 				A11E57E57000000000000006 /* PortableAttackMatchTests.swift in Sources */,
+				A11E57E57000000000000007 /* AttackMatchCoderTests.swift in Sources */,
+				A11E57E57000000000000008 /* SecureStorageTests.swift in Sources */,
+				A11E57E57000000000000009 /* AttackMatchManagerTests.swift in Sources */,
+				A11E57E5700000000000000A /* PortableAttackMatchHardeningTests.swift in Sources */,
+				A11E57E5700000000000000B /* PipeGeneratorTests.swift in Sources */,
+				A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */,
+				A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */,
+				A11E57E5700000000000000E /* GameViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		C0FFEE5EED0000000000002B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6D00495E19424141008F317A /* WiseFlyer */;
+			targetProxy = C0FFEE5EED0000000000002A /* PBXContainerItemProxy */;
+		};
+		C0FFEE5EED0000000000000E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6D00495E19424141008F317A /* WiseFlyer */;
+			targetProxy = C0FFEE5EED0000000000000D /* PBXContainerItemProxy */;
+		};
 		0DE998732F05CFD3003785F4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 0DE998662F05CFD2003785F4 /* WiseFlyerMessages */;
@@ -474,6 +670,91 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		C0FFEE5EED00000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.WiseFlyerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WiseFlyer;
+			};
+			name = Debug;
+		};
+		C0FFEE5EED00000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.WiseFlyerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WiseFlyer;
+			};
+			name = Release;
+		};
+		C0FFEE5EED0000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.WiseFlyerMessagesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WiseFlyer.app/WiseFlyer";
+			};
+			name = Debug;
+		};
+		C0FFEE5EED0000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.WiseFlyerMessagesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WiseFlyer.app/WiseFlyer";
+			};
+			name = Release;
+		};
 		0DE998772F05CFD3003785F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -780,6 +1061,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C0FFEE5EED00000000000027 /* Build configuration list for PBXNativeTarget "WiseFlyerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE5EED00000000000028 /* Debug */,
+				C0FFEE5EED00000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0FFEE5EED0000000000000A /* Build configuration list for PBXNativeTarget "WiseFlyerMessagesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE5EED0000000000000B /* Debug */,
+				C0FFEE5EED0000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		0DE998762F05CFD3003785F4 /* Build configuration list for PBXNativeTarget "WiseFlyerMessages" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
