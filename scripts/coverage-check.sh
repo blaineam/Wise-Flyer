@@ -30,10 +30,13 @@
 #     extension chrome — requires a Messages host
 #   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
 # Everything in Shared/Models, Shared/Helpers, Shared/Engine,
-# src/Models, and src/Attack/Models COUNTS. Known counted gaps:
-# AttackMatchCoder.swift (0%, NSKeyedArchiver bridge), PipeGenerator +
-# GamePhysics (0%, engine math — good future test targets),
-# AppStoreRatingManager (~35%).
+# src/Models, and src/Attack/Models COUNTS. AttackMatchCoder, PipeGenerator,
+# GamePhysics, SecureStorage and AppStoreRatingManager — the former 0%/35%
+# gaps — have direct tests since 2026-10-05.
+#
+# NOT measured here: the WiseFlyerMessages appex sources. They are tested by
+# the separate WiseFlyerMessagesTests bundle (soren suite `messages`), which
+# compiles Shared/ + WiseFlyerMessages/ itself; this gate runs WiseFlyerTests.
 #
 # Skips cleanly (exit 0) when no iOS simulator runtime is available, so an
 # archive-only pipeline stays green.
@@ -45,10 +48,11 @@ set -euo pipefail
 
 # ── The ratchet. Only raise, never lower. ──
 # Measured 74.1% app-logic on 2026-06-11 (after PortableAttackMatch +
-# MatchDataSigning tests lifted those files from 0%). MIN sits ~2% under
-# the measurement to absorb host-app-launch noise (AppStoreRatingManager,
-# SecureStorage are touched during launch).
-MIN_COVERAGE="${MIN_COVERAGE:-72}"
+# MatchDataSigning tests lifted those files from 0%), then 92.6% on
+# 2026-10-05 (AttackMatchCoder, SecureStorage, PipeGenerator/GamePhysics,
+# AppStoreRatingManager, Score GC-off paths). MIN sits ~2% under the
+# measurement to absorb host-app-launch noise.
+MIN_COVERAGE="${MIN_COVERAGE:-90}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCHEME="WiseFlyer"

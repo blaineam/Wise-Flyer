@@ -18,13 +18,15 @@
 // no matter which of the two paths it is loaded from.
 //
 // ── SHAPE OF THIS REPO ───────────────────────────────────────────────────────
-// `xcodebuild -list -project WiseFlyer.xcodeproj` reports three targets —
-// WiseFlyer, WiseFlyerTests, WiseFlyerMessages — and three schemes:
-// SprityBirdInSwift (a vestigial scheme from the upstream Flappy Bird port this
-// started as; it builds nothing this project ships), WiseFlyer, and
-// WiseFlyerMessages. The WiseFlyer scheme's test action contains exactly one
-// testable: WiseFlyerTests. The .xcodeproj is hand-maintained and committed —
-// there is no project.yml — so no `xcodegen` flag is needed.
+// Targets: WiseFlyer (app), WiseFlyerMessages (iMessage appex), and three test
+// bundles — WiseFlyerTests (hosted unit tests, @testable import WiseFlyer),
+// WiseFlyerMessagesTests (compiles Shared/ + WiseFlyerMessages/ sources
+// directly, because an appex cannot be @testable-imported; hosted in
+// WiseFlyer.app for a real keychain) and WiseFlyerUITests (XCUITest smoke).
+// Shared schemes: WiseFlyer (→ WiseFlyerTests), WiseFlyerMessagesTests and
+// WiseFlyerUITests; SprityBirdInSwift / WiseFlyerMessages are vestigial user
+// schemes. The .xcodeproj is hand-maintained and committed — there is no
+// project.yml — so no `xcodegen` flag is needed.
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,9 +35,14 @@ export default {
   root: dirname(fileURLToPath(import.meta.url)),
   suites: {
     // ── THE primary correctness gate. WiseFlyerTests is a hermetic unit bundle
-    //    (no UI tests): AttackMatchTests, PortableAttackMatchTests (the
+    //    (no UI tests): AttackMatchTests, AttackMatchCoderTests (GC match
+    //    data codec incl. the cross-device decode bug, XCTExpectFailure),
+    //    AttackMatchManagerTests, PortableAttackMatch(Hardening)Tests (the
     //    peer-authored payload model — the security-relevant one),
-    //    GhostReplayDataTests, SceneGameplayTests, ScoreTests, SeededRandomTests.
+    //    SecureStorage/MatchDataSigningTests, GhostReplayDataTests,
+    //    SceneGameplay/SceneMechanics/AttackScene/GhostOwlNodeTests,
+    //    PipeGeneratorTests, GameViewModel/DeepLink/GameCenter/AppStoreRating
+    //    tests, ScoreTests, SeededRandomTests. ~240 tests.
     //
     //    SIGNING IS REQUIRED — this is not optional tidiness. Soren defaults to
     //    CODE_SIGNING_ALLOWED=NO, and under an unsigned build
@@ -88,31 +95,85 @@ export default {
     coverage: {
       type: 'cmd',
       cmd: './scripts/coverage-check.sh',
-      description: 'app-logic coverage ratchet (fails under MIN_COVERAGE=72)',
+      description: 'app-logic coverage ratchet (fails under MIN_COVERAGE=90)',
+    },
+
+    // ── The iMessage extension (WiseFlyerMessages) — its own platform surface
+    //    with its own match engine (iMessageMatchProvider), gameplay view model
+    //    and peer-payload URL handling. WiseFlyerMessagesTests compiles the
+    //    appex sources + Shared/ directly and is hosted in WiseFlyer.app.
+    //    SIGNED for the same keychain reason as `ios` (SecureStorage player
+    //    IDs, MatchDataSigning). In `migration` because it decodes persisted
+    //    pending-attempt / saved-match / pending-result state from UserDefaults.
+    messages: {
+      type: 'xcodebuild-test',
+      project: 'WiseFlyer.xcodeproj',
+      scheme: 'WiseFlyerMessagesTests',
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
+      signing: { team: '8ZVSPZYSVF' },
+      description: 'iMessage appex unit tests (WiseFlyerMessagesTests)',
+      tags: ['regression'],
+    },
+
+    // ── XCUITest smoke of the game shell: Get Ready → play → game over, the
+    //    (i) button opening About WITHOUT starting a round (the HUD
+    //    touch-reservation fix), ATTACK button + wiseflyer://attack deep link
+    //    opening the Attack menu, the staged game-over panel. Every launch
+    //    passes -WiseFlyerScreenshotScene so Game Center auth is skipped — no
+    //    network/account dependency. ~2 min; opt-in (tag `ui`), NOT in
+    //    requireGreen until it has a stable track record. Do not run it on a
+    //    simulator another session is driving: two UI runners on one device
+    //    steal each other's taps (seen 2026-10-05).
+    ui: {
+      type: 'xcodebuild-test',
+      project: 'WiseFlyer.xcodeproj',
+      scheme: 'WiseFlyerUITests',
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
+      signing: { team: '8ZVSPZYSVF' },
+      description: 'XCUITest smoke (WiseFlyerUITests)',
+      tags: ['ui'],
+    },
+
+    // ── String catalog gate: every Shared/Localizable.xcstrings key has a
+    //    translated value for the 8 store locales, and format specifiers match
+    //    the source by argument POSITION (swapped %@/%lld crash at runtime).
+    l10n: {
+      type: 'cmd',
+      cmd: 'node',
+      args: ['scripts/check-xcstrings.mjs', '--self-test'],
+      description: 'xcstrings: 8 locales translated, placeholder parity',
+      tags: ['regression'],
     },
   },
 
-  // NOTE 1 — WiseFlyerMessages has NO suite of its own on purpose. The appex is
-  // embedded in the WiseFlyer app target, so the `ios` suite already compiles it
-  // as a dependency; a separate build gate would only re-prove the same thing.
+  // NOTE 1 — WiseFlyerMessages is covered by the `messages` suite (above).
+  // Its coverage is NOT part of the `coverage` ratchet, which measures the
+  // WiseFlyerTests run only.
   //
   // NOTE 2 — the `SprityBirdInSwift` scheme is intentionally NOT declared. It is
   // a leftover from the upstream Objective-C→Swift Flappy Bird port this project
   // grew out of; it is not part of the shipped app and gating on it would be
   // noise.
   //
-  // NOTE 3 — WiseFlyerUITests/ and WiseFlyerCore/ exist on disk and are TRACKED
-  // IN GIT, but neither is referenced anywhere in WiseFlyer.xcodeproj (grep the
-  // pbxproj: zero hits). They are orphans — WiseFlyerCore's models were moved
-  // into Shared/ (Shared/Models/PortableAttackMatch.swift &c.) and the UI tests
-  // never had a target. Declaring a suite for either would run NOTHING while
-  // reporting green, which is worse than no suite at all. If the UI tests are
-  // ever revived they need a real target in the project first.
+  // NOTE 3 — WiseFlyerUITests now has a real target + scheme (the `ui` suite).
+  // WiseFlyerCore/ and WiseFlyerCoreTests/ are still ORPHANS: tracked in git,
+  // referenced nowhere in the project. WiseFlyerCore's models moved into
+  // Shared/ — but its PortableAttackMatch.validate() did NOT (see the
+  // expected-failure tests in PortableAttackMatchHardeningTests).
+  //
+  // NOTE 4 — no `ipad` / `mac` suites. The unit tests are idiom-agnostic
+  // (scaling is keyed off scene size, tested directly in GameViewModelTests),
+  // so an iPad run would only re-prove the same logic for another simulator
+  // boot. A `mac` (Designed for iPad) suite was not added: ASC availability on
+  // Apple Silicon Macs could not be confirmed from the API, and a native Mac
+  // test host would run against the owner's real keychain/UserDefaults for
+  // com.cenode.TechyOwlFlyer (the tests rotate the HMAC key and write
+  // scores) — it needs its own bundle ID first.
 
   // `soren migrate "Wise Flyer"` — the unit suite carries the payload/model
   // invariants (PortableAttackMatch validation, match coding) that must survive
   // a version bump, including decoding older on-device match data.
-  migration: ['ios'],
+  migration: ['ios', 'messages'],
 
-  release: { requireGreen: ['ios', 'coverage'] },
+  release: { requireGreen: ['ios', 'coverage', 'messages', 'l10n'] },
 };
