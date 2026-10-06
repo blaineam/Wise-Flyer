@@ -13,7 +13,7 @@ final class AttackMenuUITests: WiseFlyerUITestCase {
 
     private func pendingRow(_ id: String) -> XCUIElement { app.buttons["attack.pending.\(id)"] }
 
-    func testAttackButtonOpensMenuListingFixtures() {
+    func testAttackButtonOpensMenuListingFixturesThenCloses() {
         launchToGetReady()
         attackButton.tap()
         waitForExistence(attackMenu)
@@ -39,12 +39,9 @@ final class AttackMenuUITests: WiseFlyerUITestCase {
 
         XCTAssertEqual(app.staticTexts["attack.howToPlay"].label, "HOW TO PLAY")
         XCTAssertTrue(anyElement(labelContaining: "First to spell ATTACK loses!").exists)
-    }
+        XCTAssertTrue(anyElement(labelContaining: "Fail to beat the score = get a letter.").exists)
+        XCTAssertTrue(anyElement(labelContaining: "Take turns trying to beat each other's score.").exists)
 
-    func testCloseDismissesToGetReady() {
-        launchToGetReady()
-        attackButton.tap()
-        waitForExistence(attackMenu)
         app.buttons["attack.closeButton"].tap()
         waitForAbsence(attackMenu)
         waitForHittable(attackButton)
@@ -68,7 +65,9 @@ final class AttackMenuUITests: WiseFlyerUITestCase {
         XCTAssertFalse(app.staticTexts["attack.signedOutNotice"].exists)
     }
 
-    func testFindMatchShowsMatchmakerAndCancelReturns() {
+    /// Cancel opens no match; Find Match again and create one, and it opens
+    /// with you going first.
+    func testMatchmakerCancelThenCreateOpensMatchGoingFirst() {
         launchToAttackMenu()
         app.buttons["attack.findMatchButton"].tap()
         waitForExistence(element("attack.matchmaker.stub"))
@@ -76,14 +75,10 @@ final class AttackMenuUITests: WiseFlyerUITestCase {
         waitForAbsence(element("attack.matchmaker.stub"))
         waitForHittable(app.buttons["attack.findMatchButton"])
         XCTAssertFalse(element("attackGame.canvas").exists, "cancel opens no match")
-    }
 
-    func testCreatingAMatchOpensItWithYouGoingFirst() {
-        launchToAttackMenu()
         app.buttons["attack.findMatchButton"].tap()
         waitForExistence(element("attack.matchmaker.stub"))
         app.buttons["attack.matchmaker.createDemo"].tap()
-
         waitForExistence(element("attackGame.canvas"))
         waitForExistence(app.staticTexts["attackGetReady.goFirst"])
         XCTAssertEqual(app.staticTexts["attackGetReady.goFirst"].label, "YOU GO FIRST!")
@@ -105,35 +100,32 @@ final class AttackMenuUITests: WiseFlyerUITestCase {
 
     // MARK: - Quit Match? alert
 
-    func testQuitAlertNamesOpponentAndCancelKeepsRow() {
+    /// Cancel keeps Riley; Quit removes only Riley; quitting Casey, the only
+    /// waiting match, removes the Waiting section.
+    func testQuitAlertCancelThenQuitPendingAndWaitingMatches() {
         launchToAttackMenu()
         app.buttons["attack.pending.demo.pending.quit"].tap()
-        let alert = app.alerts["Quit Match?"]
+        var alert = app.alerts["Quit Match?"]
         waitForExistence(alert)
         XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "against Riley")).firstMatch.exists)
         alert.buttons["Cancel"].tap()
         waitForAbsence(alert)
         XCTAssertTrue(pendingRow("demo.pending").exists)
-    }
 
-    func testQuitRemovesPendingRow() {
-        launchToAttackMenu()
         app.buttons["attack.pending.demo.pending.quit"].tap()
-        let alert = app.alerts["Quit Match?"]
+        alert = app.alerts["Quit Match?"]
         waitForExistence(alert)
         alert.buttons["Quit"].tap()
         waitForAbsence(pendingRow("demo.pending"))
         XCTAssertTrue(pendingRow("demo.jordan").exists, "only the quit match goes")
-    }
 
-    func testQuitWaitingMatchRemovesWaitingSection() {
-        launchToAttackMenu()
         app.buttons["attack.waiting.demo.waiting.quit"].tap()
-        let alert = app.alerts["Quit Match?"]
+        alert = app.alerts["Quit Match?"]
         waitForExistence(alert)
         XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "against Casey")).firstMatch.exists)
         alert.buttons["Quit"].tap()
         waitForAbsence(element("attack.waiting.demo.waiting"))
         waitForAbsence(app.staticTexts["attack.section.waiting"])
+        XCTAssertEqual(app.staticTexts["attack.section.yourTurn"].label, "YOUR TURN", "other matches remain")
     }
 }

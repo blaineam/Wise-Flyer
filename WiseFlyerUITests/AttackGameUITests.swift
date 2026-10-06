@@ -39,21 +39,25 @@ final class AttackGameUITests: WiseFlyerUITestCase {
         waitForHittable(app.buttons["attack.closeButton"], file: file, line: line)
     }
 
-    // MARK: - Get Ready + HUD
+    /// Taps a pending row on the open Attack menu and waits for its Get Ready.
+    private func reopenMatch(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        app.buttons["attack.pending.\(id)"].tap()
+        waitForExistence(gameCanvas, file: file, line: line)
+        waitForExistence(element("attackGetReady.view"), file: file, line: line)
+    }
 
-    func testOpeningRileyShowsScoreToBeatAndLetters() {
+    // MARK: - Get Ready, HUD and round results
+
+    /// Riley: score to beat and letters on Get Ready, a 0 round gives you the
+    /// next letter; then Sam, where you go first and set the score.
+    func testLosingARoundThenSettingTheScoreAsFirstPlayer() {
         openMatch("demo.pending")
         XCTAssertEqual(app.staticTexts["attackGetReady.beat"].label, "14")
         XCTAssertEqual(app.staticTexts["attackHUD.scoreToBeat"].label, "14")
         XCTAssertEqual(element("attackHUD.myLetters").value as? String, "2", "you hold A-T")
         XCTAssertEqual(element("attackHUD.opponentLetters").value as? String, "1", "Riley holds A")
         XCTAssertFalse(app.staticTexts["attackGetReady.goFirst"].exists)
-    }
 
-    // MARK: - Round results
-
-    func testLosingTheRoundGivesYouTheNextLetter() {
-        openMatch("demo.pending")
         playRound()
         waitForExistence(result)
         XCTAssertEqual(app.staticTexts["attackResult.header"].label, "ROUND OVER")
@@ -62,7 +66,20 @@ final class AttackGameUITests: WiseFlyerUITestCase {
         XCTAssertEqual(app.staticTexts["attackResult.letterOwner"].label, "You got:")
         XCTAssertEqual(app.staticTexts["attackResult.letter"].label, "T", "A-T held, so the third letter")
         XCTAssertEqual(app.buttons["attackResult.continue"].label, "Continue")
+        app.buttons["attackResult.continue"].tap()
+        assertBackOnMenu()
 
+        reopenMatch("demo.sam")
+        XCTAssertEqual(app.staticTexts["attackGetReady.goFirst"].label, "YOU GO FIRST!")
+        XCTAssertTrue(app.staticTexts["attackHUD.setScore"].exists)
+        XCTAssertFalse(app.staticTexts["attackHUD.scoreToBeat"].exists)
+
+        playRound()
+        waitForExistence(result)
+        XCTAssertEqual(app.staticTexts["attackResult.scoreSet"].label, "SCORE SET!")
+        XCTAssertEqual(app.staticTexts["attackResult.yourScore"].label, "0")
+        XCTAssertEqual(app.staticTexts["attackResult.waiting"].label, "Waiting for Sam to play...")
+        XCTAssertEqual(app.buttons["attackResult.continue"].label, "Done")
         app.buttons["attackResult.continue"].tap()
         assertBackOnMenu()
     }
@@ -85,78 +102,63 @@ final class AttackGameUITests: WiseFlyerUITestCase {
         XCTAssertFalse(app.staticTexts["attackResult.letter"].exists)
     }
 
-    func testGoingFirstSetsTheScoreAndWaits() {
-        openMatch("demo.sam")
-        XCTAssertEqual(app.staticTexts["attackGetReady.goFirst"].label, "YOU GO FIRST!")
-        XCTAssertTrue(app.staticTexts["attackHUD.setScore"].exists)
-        XCTAssertFalse(app.staticTexts["attackHUD.scoreToBeat"].exists)
-
-        playRound()
-        waitForExistence(result)
-        XCTAssertEqual(app.staticTexts["attackResult.scoreSet"].label, "SCORE SET!")
-        XCTAssertEqual(app.staticTexts["attackResult.yourScore"].label, "0")
-        XCTAssertEqual(app.staticTexts["attackResult.waiting"].label, "Waiting for Sam to play...")
-        XCTAssertEqual(app.buttons["attackResult.continue"].label, "Done")
-
-        app.buttons["attackResult.continue"].tap()
-        assertBackOnMenu()
-    }
-
     // MARK: - Match end
 
-    func testLosingOnMatchPointShowsMatchLoss() {
-        openMatch("demo.jordan")
+    /// A round score of 4 fails Jordan's 9 on your match point (loss) and
+    /// beats Morgan's 3 on theirs (win).
+    func testMatchPointLossThenMatchPointWin() {
+        openMatch("demo.jordan", ["-UITestRoundScore", "4"])
         XCTAssertEqual(element("attackHUD.myLetters").value as? String, "5")
         playRound()
         waitForExistence(element("matchLoss.view"))
         XCTAssertFalse(result.exists, "the celebration replaces the round result")
-        let done = app.buttons["matchLoss.continue"]
-        waitForHittable(done)
-        done.tap()
+        let lossDone = app.buttons["matchLoss.continue"]
+        waitForHittable(lossDone)
+        lossDone.tap()
         assertBackOnMenu()
-    }
 
-    func testWinningOnTheirMatchPointShowsMatchWin() {
-        openMatch("demo.morgan", ["-UITestRoundScore", "4"])
+        reopenMatch("demo.morgan")
         XCTAssertEqual(element("attackHUD.opponentLetters").value as? String, "5")
         playRound()
         waitForExistence(element("matchWin.view"))
-        let done = app.buttons["matchWin.continue"]
-        waitForHittable(done)
-        done.tap()
+        XCTAssertFalse(result.exists, "the celebration replaces the round result")
+        let winDone = app.buttons["matchWin.continue"]
+        waitForHittable(winDone)
+        winDone.tap()
         assertBackOnMenu()
     }
 
     // MARK: - Leave Game? alert
 
-    private func openLeaveAlert() -> XCUIElement {
-        openMatch("demo.pending")
+    @discardableResult
+    private func showLeaveAlert(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         app.buttons["attackGame.closeButton"].tap()
         let alert = app.alerts["Leave Game?"]
-        waitForExistence(alert)
-        XCTAssertTrue(alert.buttons["Stay"].exists)
-        XCTAssertTrue(alert.buttons["Leave"].exists)
-        XCTAssertTrue(alert.buttons["Quit Match"].exists)
+        waitForExistence(alert, file: file, line: line)
+        XCTAssertTrue(alert.buttons["Stay"].exists, file: file, line: line)
+        XCTAssertTrue(alert.buttons["Leave"].exists, file: file, line: line)
+        XCTAssertTrue(alert.buttons["Quit Match"].exists, file: file, line: line)
         return alert
     }
 
-    func testLeaveAlertStayKeepsTheGame() {
-        let alert = openLeaveAlert()
+    /// Stay keeps the round; Leave returns to the menu keeping the match;
+    /// Quit Match returns to the menu too.
+    func testLeaveAlertStayLeaveAndQuitMatch() {
+        openMatch("demo.pending")
+
+        var alert = showLeaveAlert()
         alert.buttons["Stay"].tap()
         waitForAbsence(alert)
         XCTAssertTrue(gameCanvas.exists)
         XCTAssertTrue(element("attackGetReady.view").exists, "the round has not started")
-    }
 
-    func testLeaveAlertLeaveReturnsToMenuKeepingTheMatch() {
-        let alert = openLeaveAlert()
+        alert = showLeaveAlert()
         alert.buttons["Leave"].tap()
         assertBackOnMenu()
         XCTAssertTrue(app.buttons["attack.pending.demo.pending"].exists)
-    }
 
-    func testLeaveAlertQuitMatchReturnsToMenu() {
-        let alert = openLeaveAlert()
+        reopenMatch("demo.pending")
+        alert = showLeaveAlert()
         alert.buttons["Quit Match"].tap()
         assertBackOnMenu()
     }

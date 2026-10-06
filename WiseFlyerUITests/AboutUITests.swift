@@ -16,7 +16,10 @@ final class AboutUITests: WiseFlyerUITestCase {
         waitForExistence(app.navigationBars["About Wise Flyer"])
     }
 
-    func testAboutShowsSupportAndRatingRows() {
+    /// The rows, then Done (no round starts), then ATTACK still presents.
+    /// Regression: two sheet modifiers on one view meant only the first
+    /// ever presented.
+    func testAboutRowsDoneThenAttackPresents() {
         openAbout()
         for title in ["Report an Issue", "Suggest a Feature", "Ask a Question"] {
             XCTAssertTrue(app.buttons[title].exists, "\(title) row")
@@ -25,34 +28,24 @@ final class AboutUITests: WiseFlyerUITestCase {
         XCTAssertTrue(anyElement(labelContaining: "My Other Apps").exists, "other apps row")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Feedback & Support")).firstMatch.exists,
                       "support section header")
-        XCTAssertTrue(app.buttons["about.doneButton"].exists)
-    }
 
-    func testDoneDismissesWithoutStartingARound() {
-        openAbout()
         app.buttons["about.doneButton"].tap()
         waitForAbsence(app.navigationBars["About Wise Flyer"])
         // Had the (i) tap leaked into SpriteKit the owl would be flying.
         waitForValue(canvas, "ready")
         waitForHittable(aboutButton)
         XCTAssertTrue(getReady.exists)
-    }
 
-    func testAboutThenAttackPresentsTheAttackMenu() {
-        // Regression: two sheet modifiers on one view meant only the first
-        // ever presented.
-        openAbout()
-        app.buttons["about.doneButton"].tap()
-        waitForAbsence(app.navigationBars["About Wise Flyer"])
         waitForHittable(attackButton)
         attackButton.tap()
         waitForExistence(attackMenu)
-        XCTAssertTrue(app.staticTexts["attack.howToPlay"].exists)
+        XCTAssertEqual(app.staticTexts["attack.howToPlay"].label, "HOW TO PLAY")
     }
 
     func testAboutRouteOpensSheetDirectly() {
         launch(bestScore: 17, ["-UITestRoute", "about"])
         waitForExistence(app.navigationBars["About Wise Flyer"])
         XCTAssertTrue(app.buttons["Report an Issue"].exists)
+        XCTAssertEqual(canvas.value as? String, "ready")
     }
 }
