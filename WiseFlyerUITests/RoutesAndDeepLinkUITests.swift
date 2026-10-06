@@ -11,8 +11,16 @@ import XCTest
 
 final class DeepLinkUITests: WiseFlyerUITestCase {
 
-    func testAttackLinkOpensAttackMenu() {
+    /// An unknown host is ignored (still on Get Ready, no sheet); then
+    /// wiseflyer://attack opens the menu without auto-starting a match.
+    func testUnknownLinkIgnoredThenAttackLinkOpensMenu() {
         launchToGetReady()
+        app.open(URL(string: "wiseflyer://leaderboard")!)
+        // Back in the foreground on Get Ready, with no sheet.
+        waitForHittable(attackButton)
+        XCTAssertEqual(canvas.value as? String, "ready")
+        XCTAssertFalse(attackMenu.exists)
+
         app.open(URL(string: "wiseflyer://attack")!)
         waitForExistence(attackMenu)
         XCTAssertFalse(element("attack.matchmaker.stub").exists, "no auto-start without startMatch")
@@ -24,15 +32,6 @@ final class DeepLinkUITests: WiseFlyerUITestCase {
         waitForExistence(element("attack.matchmaker.stub"))
         app.buttons["attack.matchmaker.cancel"].tap()
         waitForExistence(attackMenu)
-    }
-
-    func testUnknownLinkIsIgnored() {
-        launchToGetReady()
-        app.open(URL(string: "wiseflyer://leaderboard")!)
-        // Back in the foreground on Get Ready, with no sheet.
-        waitForHittable(attackButton)
-        XCTAssertEqual(canvas.value as? String, "ready")
-        XCTAssertFalse(attackMenu.exists)
     }
 }
 
@@ -82,10 +81,14 @@ final class ScreenshotRouteUITests: WiseFlyerUITestCase {
 
     func testGameplayRouteStagesMidFlight() {
         launchRig("gameplay")
-        waitForValue(canvas, "playing")
-        XCTAssertFalse(getReady.exists)
-        XCTAssertFalse(gameOver.exists)
+        // The staged scene holds still (no physics), so every signal below is
+        // stable once reached; a late layout pass re-stages it rather than
+        // dropping back to Get Ready.
+        waitForValue(canvas, "playing", timeout: 30)
+        waitForAbsence(getReady, timeout: 30)
         waitForNotHittable(attackButton)
+        XCTAssertFalse(gameOver.exists)
+        XCTAssertEqual(canvas.value as? String, "playing")
     }
 
     func testAttackRouteShowsDemoMatches() {

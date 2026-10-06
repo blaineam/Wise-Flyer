@@ -448,7 +448,21 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
             scene.deviceScale = deviceScale
 
             // Restart to rebuild all nodes with new dimensions
-            scene.startGame()
+            restartScene()
+        }
+    }
+
+    /// The screenshot-rig scene seeded at launch, if any. Kept so a scene
+    /// restart (a late layout pass resizing the play field, or setup deferred
+    /// until the view has a real size) re-stages it instead of dropping back
+    /// to Get Ready. Always nil outside the rig's launch flag.
+    private var stagedScreenshotScene: String?
+
+    /// Rebuilds the scene; under the screenshot rig, re-stages its scene.
+    private func restartScene() {
+        scene.startGame()
+        if let staged = stagedScreenshotScene {
+            seedScreenshotDemo(scene: staged)
         }
     }
 
@@ -458,6 +472,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     /// Only reached when `ScreenshotMode` is active (a launch argument), so it
     /// is a no-op in production and touches no real player data.
     func seedScreenshotDemo(scene: String) {
+        stagedScreenshotScene = scene
         switch scene {
         case "gameover":
             currentScore = 42
@@ -532,7 +547,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         )
 
         // Start the game after setup
-        scene.startGame()
+        restartScene()
     }
 
     @objc func appDidEnterBackground() {
