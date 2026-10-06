@@ -31,23 +31,34 @@ private extension View {
 
 struct GameView: View {
     @StateObject private var viewModel = GameViewModel()
-    @State private var autoStartMatch = false
     /// Which modal is up. Replaces the two separate booleans: they fed two
     /// sheet modifiers, and SwiftUI only ever presented the first.
-    enum ActiveSheet: String, Identifiable {
-        case attack, about
-        var id: String { rawValue }
+    ///
+    /// The Attack case carries the deep link's auto-start flag. It used to be
+    /// a separate @State read inside the sheet's content closure, which saw
+    /// the value from before the deep link set it, so
+    /// wiseflyer://attack?startMatch=true (the iMessage hand-off) opened the
+    /// menu but never the matchmaker. Presenting on the value cannot race.
+    enum ActiveSheet: Identifiable, Equatable {
+        case attack(autoStartMatch: Bool)
+        case about
+        var id: String {
+            switch self {
+            case .attack: return "attack"
+            case .about: return "about"
+            }
+        }
     }
     @State private var activeSheet: ActiveSheet?
 
-    /// Kept so existing call sites (deep links, screenshot hooks) read naturally.
+    /// Kept so existing call sites (screenshot hooks, routes) read naturally.
     private var showAbout: Bool {
         get { activeSheet == .about }
         nonmutating set { activeSheet = newValue ? .about : (activeSheet == .about ? nil : activeSheet) }
     }
     private var showAttackMenu: Bool {
-        get { activeSheet == .attack }
-        nonmutating set { activeSheet = newValue ? .attack : (activeSheet == .attack ? nil : activeSheet) }
+        get { if case .attack = activeSheet { return true } else { return false } }
+        nonmutating set { activeSheet = newValue ? .attack(autoStartMatch: false) : (showAttackMenu ? nil : activeSheet) }
     }
     /// Window-space frames of the HUD buttons, handed to the SKScene so it can
     /// decline the touches they own.
@@ -200,11 +211,9 @@ struct GameView: View {
         // ONE sheet, not two. SwiftUI honours a single sheet modifier per view
         // level — a second `.sheet(isPresented:)` here is silently ignored, which
         // is why the info button appeared wired but never presented anything.
-        .sheet(item: $activeSheet, onDismiss: {
-            autoStartMatch = false
-        }) { sheet in
+        .sheet(item: $activeSheet) { sheet in
             switch sheet {
-            case .attack: AttackMenuView(autoStartMatch: autoStartMatch)
+            case .attack(let autoStartMatch): AttackMenuView(autoStartMatch: autoStartMatch)
             case .about:  AboutView(isPresented: Binding(
                 get: { activeSheet == .about },
                 set: { if !$0 { activeSheet = nil } }
@@ -227,15 +236,12 @@ struct GameView: View {
         let link = AttackDeepLink.parse(url)
         guard link.openAttack else { return }
 
-        if link.autoStart {
-            autoStartMatch = true
-            #if DEBUG
-            print("🎮 Auto-start match enabled from deep link")
-            #endif
-        }
+        #if DEBUG
+        if link.autoStart { print("🎮 Auto-start match enabled from deep link") }
+        #endif
 
         // Open Attack menu - will auto-start matchmaking if autoStartMatch is true
-        showAttackMenu = true
+        activeSheet = .attack(autoStartMatch: link.autoStart)
     }
 }
 
