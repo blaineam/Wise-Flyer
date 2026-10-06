@@ -29,6 +29,8 @@
 #     iMessageGameplayController, iMessageMatchProvider): MSMessage /
 #     extension chrome — requires a Messages host
 #   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
+#   - Swift packages (*/SourcePackages/*: MillerKit). Not app code, but
+#     xccov can list their files under the app target
 # Everything in Shared/Models, Shared/Helpers, Shared/Engine,
 # src/Models, and src/Attack/Models COUNTS. AttackMatchCoder, PipeGenerator,
 # GamePhysics, SecureStorage and AppStoreRatingManager — the former 0%/35%
@@ -57,7 +59,9 @@ MIN_COVERAGE="${MIN_COVERAGE:-90}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCHEME="WiseFlyer"
 TEST_TARGET="WiseFlyerTests"
-DD="/tmp/wiseflyer-coverage-dd"
+# Persistent build folder (not /tmp, which a reboot wipes → cold rebuild).
+# One folder per checkout, so a git worktree never shares the build database.
+DD="${WISEFLYER_COVERAGE_DD:-$HOME/Library/Developer/Xcode/DerivedData/Soren/wise-flyer-coverage-$(printf '%s' "$ROOT" | shasum | cut -c1-8)}"
 XCRESULT="/tmp/wiseflyer-coverage-$$.xcresult"
 
 echo "=== Wise Flyer app-logic coverage gate (min ${MIN_COVERAGE}%) ==="
@@ -107,6 +111,7 @@ EXCLUDE = [
     "*/Shared/Audio/*",
     "*/WiseFlyerMessages/*",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",
+    "*/SourcePackages/*",
 ]
 files = {}
 for t in d["targets"]:

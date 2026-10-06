@@ -24,15 +24,29 @@
 // directly, because an appex cannot be @testable-imported; hosted in
 // WiseFlyer.app for a real keychain) and WiseFlyerUITests (XCUITest smoke).
 // Shared schemes: WiseFlyer (→ WiseFlyerTests), WiseFlyerMessagesTests and
-// WiseFlyerUITests; SprityBirdInSwift / WiseFlyerMessages are vestigial user
+// WiseFlyerUITests (→ the UI bundle only); SprityBirdInSwift / WiseFlyerMessages are vestigial user
 // schemes. The .xcodeproj is hand-maintained and committed — there is no
 // project.yml — so no `xcodegen` flag is needed.
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+import { createHash } from 'node:crypto';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+
+// Persistent build folder for a suite. Soren's default is /tmp, which macOS
+// wipes on reboot, so the first run after every restart was a cold build.
+// Like Soren's own default, a checkout outside ~/Documents (an agent's git
+// worktree) gets its own folder: two xcodebuilds sharing one derived-data
+// folder lock its build database and fail each other.
+const checkoutTag = ROOT.startsWith(join(homedir(), 'Documents') + '/')
+  ? '' : `-wt-${createHash('sha1').update(ROOT).digest('hex').slice(0, 8)}`;
+const persistentDerivedData = (suite) =>
+  join(homedir(), 'Library/Developer/Xcode/DerivedData/Soren', `wise-flyer-${suite}${checkoutTag}`);
 
 export default {
   name: 'Wise Flyer',
-  root: dirname(fileURLToPath(import.meta.url)),
+  root: ROOT,
   suites: {
     // ── THE primary correctness gate. WiseFlyerTests is a hermetic unit bundle
     //    (no UI tests): AttackMatchTests, AttackMatchCoderTests (GC match
@@ -71,6 +85,7 @@ export default {
       scheme: 'WiseFlyer',
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
       signing: { team: '8ZVSPZYSVF' },
+      derivedDataPath: persistentDerivedData('ios'),
       description: 'iOS unit tests (WiseFlyer scheme → WiseFlyerTests)',
       tags: ['regression'],
     },
@@ -111,26 +126,54 @@ export default {
       scheme: 'WiseFlyerMessagesTests',
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
       signing: { team: '8ZVSPZYSVF' },
+      derivedDataPath: persistentDerivedData('messages'),
       description: 'iMessage appex unit tests (WiseFlyerMessagesTests)',
       tags: ['regression'],
     },
 
-    // ── XCUITest smoke of the game shell: Get Ready → play → game over, the
-    //    (i) button opening About WITHOUT starting a round (the HUD
-    //    touch-reservation fix), ATTACK button + wiseflyer://attack deep link
-    //    opening the Attack menu, the staged game-over panel. Every launch
-    //    passes -WiseFlyerScreenshotScene so Game Center auth is skipped — no
-    //    network/account dependency. ~2 min; opt-in (tag `ui`), NOT in
-    //    requireGreen until it has a stable track record. Do not run it on a
-    //    simulator another session is driving: two UI runners on one device
-    //    steal each other's taps (seen 2026-10-05).
-    ui: {
+    // ── XCUITest of every app screen, iPhone + iPad (WiseFlyerUITests scheme,
+    //    which holds ONLY the UI bundle — the `ios` gate stays unit-only).
+    //    Every launch runs the DEBUG-only UI-test mode (`-UITestMode YES`,
+    //    WiseFlyer/src/Views/UITestMode.swift): an isolated UserDefaults suite
+    //    wiped per launch, no Game Center (auth, leaderboard, turn-based calls
+    //    all skipped), no music, animations off, seeded pipes, and fictional
+    //    attack matches (Riley/Casey from the screenshot rig plus Jordan,
+    //    Morgan, Sam). Covers Get Ready → flight → crash → Game Over →
+    //    restart, About, the Attack menu (signed-out, empty, error, quit
+    //    alerts, matchmaker stub), Attack rounds (letter / tie / opponent
+    //    letter / score set / match win / match loss / Leave Game?), the
+    //    match-end cover, wiseflyer:// deep links, and the
+    //    -WiseFlyerScreenshotScene routes the store rig depends on.
+    //
+    //    Dedicated simulators: two UI runners on one device steal each other's
+    //    taps (seen 2026-10-05; on the shared "iPad Pro 13-inch (M5)" a run
+    //    lost taps to other sessions' work), so each suite runs on its own
+    //    "Wise Flyer UI …" device and shuts it down afterwards. If a device is
+    //    missing: xcrun simctl create "Wise Flyer UI iPhone 17 Pro"
+    //    com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
+    //    com.apple.CoreSimulator.SimRuntime.iOS-27-0 (same for the iPad with
+    //    SimDeviceType.iPad-Pro-13-inch-M5-12GB) and update the id below.
+    //    Opt-in (tag `ui`), NOT in requireGreen yet.
+    'ui-iphone': {
       type: 'xcodebuild-test',
       project: 'WiseFlyer.xcodeproj',
       scheme: 'WiseFlyerUITests',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
+      destination: 'platform=iOS Simulator,id=A2CCBE34-7BDA-4FEE-BBCC-82E383106BB9', // Wise Flyer UI iPhone 17 Pro (iOS 27.0)
       signing: { team: '8ZVSPZYSVF' },
-      description: 'XCUITest smoke (WiseFlyerUITests)',
+      shutdownSimulator: true,
+      derivedDataPath: persistentDerivedData('ui-iphone'),
+      description: 'iPhone XCUITest (WiseFlyerUITests, UI-test mode fixtures)',
+      tags: ['ui'],
+    },
+    'ui-ipad': {
+      type: 'xcodebuild-test',
+      project: 'WiseFlyer.xcodeproj',
+      scheme: 'WiseFlyerUITests',
+      destination: 'platform=iOS Simulator,id=108C069A-FAA6-4F6D-A2B5-42B21055BD70', // Wise Flyer UI iPad Pro 13-inch (M5) (iOS 27.0)
+      signing: { team: '8ZVSPZYSVF' },
+      shutdownSimulator: true,
+      derivedDataPath: persistentDerivedData('ui-ipad'),
+      description: 'iPad XCUITest (WiseFlyerUITests, regular-width 2x layouts)',
       tags: ['ui'],
     },
 
@@ -155,16 +198,18 @@ export default {
   // grew out of; it is not part of the shipped app and gating on it would be
   // noise.
   //
-  // NOTE 3 — WiseFlyerUITests now has a real target + scheme (the `ui` suite).
+  // NOTE 3 — WiseFlyerUITests has a real target + scheme (the `ui-iphone` /
+  // `ui-ipad` suites) and replaced the old orphan smoke files.
   // WiseFlyerCore/ and WiseFlyerCoreTests/ are still ORPHANS: tracked in git,
   // referenced nowhere in the project. WiseFlyerCore's models moved into
   // Shared/ — but its PortableAttackMatch.validate() did NOT (see the
   // expected-failure tests in PortableAttackMatchHardeningTests).
   //
-  // NOTE 4 — no `ipad` / `mac` suites. The unit tests are idiom-agnostic
-  // (scaling is keyed off scene size, tested directly in GameViewModelTests),
-  // so an iPad run would only re-prove the same logic for another simulator
-  // boot. A `mac` (Designed for iPad) suite was not added: ASC availability on
+  // NOTE 4 — no unit `ipad` suite and no `mac` suite. The unit tests are
+  // idiom-agnostic (scaling is keyed off scene size, tested directly in
+  // GameViewModelTests), so an iPad run would only re-prove the same logic;
+  // the iPad LAYOUTS are covered by `ui-ipad`. A `mac` (Designed for iPad)
+  // suite was not added: ASC availability on
   // Apple Silicon Macs could not be confirmed from the API, and a native Mac
   // test host would run against the owner's real keychain/UserDefaults for
   // com.cenode.TechyOwlFlyer (the tests rotate the HMAC key and write
