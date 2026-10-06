@@ -88,7 +88,10 @@ final class ClassicGameUITests: WiseFlyerUITestCase {
         waitForValue(canvas, "gameOver")
         waitForHittable(attackButton)
 
-        attackButton.tap()
+        // Tapped at its centre, where a finger lands. XCUITest's own hit point
+        // for this button sits at its rounded top-left corner on iPad while the
+        // Game Over panel is up, which is outside the button's shape.
+        attackButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         waitForExistence(attackMenu)
         // The HUD tap never reached SpriteKit: the round did not restart.
         XCTAssertEqual(canvas.value as? String, "gameOver")
