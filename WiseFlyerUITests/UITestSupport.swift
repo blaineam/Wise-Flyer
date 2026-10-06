@@ -94,7 +94,12 @@ class WiseFlyerUITestCase: XCTestCase {
                  timeout: TimeInterval? = nil, file: StaticString = #filePath, line: UInt = #line) {
         let exp = XCTNSPredicateExpectation(predicate: predicate, object: object)
         let result = XCTWaiter.wait(for: [exp], timeout: timeout ?? self.timeout)
-        XCTAssertEqual(result, .completed, "\(object) never \(what)", file: file, line: line)
+        guard result != .completed else { return }
+        // Say what the element looked like when the wait gave up.
+        let state = object.exists
+            ? "exists, value \(String(describing: object.value)), hittable \(object.isHittable)"
+            : "does not exist"
+        XCTFail("\(object) never \(what) (\(state))", file: file, line: line)
     }
 
     func waitForExistence(_ element: XCUIElement, timeout: TimeInterval? = nil,
