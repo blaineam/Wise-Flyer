@@ -35,6 +35,7 @@
 		A11E57E5700000000000000E /* GameViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000E /* GameViewModelTests.swift */; };
 		ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */; };
 		ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF13 /* GameView.swift */; };
+		ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF20 /* UITestMode.swift */; };
 		BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 18AA52A3F5F80DCA58557DBB /* MillerKit */; };
 /* End PBXBuildFile section */
 
@@ -103,6 +104,7 @@
 		6D00497719424142008F317A /* WiseFlyerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiseFlyerTests.swift; sourceTree = "<group>"; };
 		ABCDEF1234567890ABCDEF11 /* WiseFlyerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiseFlyerApp.swift; sourceTree = "<group>"; };
 		ABCDEF1234567890ABCDEF13 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		ABCDEF1234567890ABCDEF20 /* UITestMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestMode.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000001 /* AttackMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackMatchTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000002 /* GhostReplayDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostReplayDataTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000003 /* SceneGameplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneGameplayTests.swift; sourceTree = "<group>"; };
@@ -360,6 +362,7 @@
 			isa = PBXGroup;
 			children = (
 				ABCDEF1234567890ABCDEF13 /* GameView.swift */,
+				ABCDEF1234567890ABCDEF20 /* UITestMode.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -618,6 +621,7 @@
 				32EA22A91DB6A37C00573C54 /* AppDelegate.swift in Sources */,
 				ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */,
 				ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */,
+				ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */,
 				32EA22A31DB6A0D500573C54 /* Score.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

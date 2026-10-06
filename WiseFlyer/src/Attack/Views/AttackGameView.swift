@@ -29,6 +29,9 @@ struct AttackGameView: View {
                 // SpriteKit Scene (uses shared AttackScene)
                 SpriteView(scene: viewModel.scene)
                     .ignoresSafeArea()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityAddTraits(.allowsDirectInteraction)
+                    .accessibilityIdentifier("attackGame.canvas")
                     .onAppear {
                         viewModel.updateSceneSize(geometry.size)
                         viewModel.setup()
@@ -48,6 +51,7 @@ struct AttackGameView: View {
                                 .font(.title2)
                                 .foregroundColor(.white.opacity(0.6))
                         }
+                        .accessibilityIdentifier("attackGame.closeButton")
                         .padding(.leading, 16)
                         .padding(.top, 12)
 
@@ -307,7 +311,10 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
 
     // MARK: - AttackSceneDelegate
 
-    func attackRoundComplete(score: Int, ghostData: GhostReplayData) {
+    func attackRoundComplete(score crashScore: Int, ghostData: GhostReplayData) {
+        // DEBUG UI tests can stand in a score (a crash always scores 0, which
+        // can never beat or tie a fixture). nil in Release.
+        let score = UITestMode.forcedRoundScore ?? crashScore
         guard !hasSubmittedThisRound else {
             #if DEBUG
             print("⚠️ attackRoundComplete called twice - ignoring")

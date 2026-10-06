@@ -60,12 +60,14 @@ struct AttackGetReadyView: View {
                         .font(.system(size: 48 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.yellow)
                         .shadow(color: .yellow.opacity(0.5), radius: 8 * scale)
+                        .accessibilityIdentifier("attackGetReady.beat")
                 }
             } else {
                 VStack(spacing: 4 * scale) {
                     Text("YOU GO FIRST!")
                         .font(.system(size: 18 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
+                        .accessibilityIdentifier("attackGetReady.goFirst")
                     Text("Set a score to beat")
                         .font(.system(size: 12 * scale, weight: .semibold, design: .rounded))
                         .foregroundColor(.green.opacity(0.8))
@@ -90,6 +92,8 @@ struct AttackGetReadyView: View {
 
             Spacer()
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("attackGetReady.view")
     }
 }
 
@@ -115,21 +119,25 @@ struct AttackRoundResultView: View {
                     Text("SCORE SET!")
                         .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
+                        .accessibilityIdentifier("attackResult.scoreSet")
 
                     Text("\(result.yourScore)")
                         .font(.system(size: 64 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.white)
+                        .accessibilityIdentifier("attackResult.yourScore")
 
                     Text("Waiting for \(result.opponentName) to play...")
                         .font(.system(size: 15 * scale))
                         .foregroundColor(.gray)
                         .padding(.top, 8 * scale)
+                        .accessibilityIdentifier("attackResult.waiting")
 
                 } else {
                     // Result header
                     Text(result.isMatchOver ? String(localized: "MATCH OVER") : String(localized: "ROUND OVER"))
                         .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.white)
+                        .accessibilityIdentifier("attackResult.header")
 
                     // Scores comparison
                     HStack(spacing: 30 * scale) {
@@ -140,6 +148,7 @@ struct AttackRoundResultView: View {
                             Text("\(result.yourScore)")
                                 .font(.system(size: 36 * scale, weight: .bold, design: .rounded))
                                 .foregroundColor(result.youWonRound ? .green : .red)
+                                .accessibilityIdentifier("attackResult.yourScore")
                         }
 
                         Text("vs")
@@ -153,6 +162,7 @@ struct AttackRoundResultView: View {
                             Text("\(result.opponentScore)")
                                 .font(.system(size: 36 * scale, weight: .bold, design: .rounded))
                                 .foregroundColor(result.youWonRound ? .red : .green)
+                                .accessibilityIdentifier("attackResult.opponentScore")
                         }
                     }
 
@@ -162,14 +172,17 @@ struct AttackRoundResultView: View {
                             Text(result.youGotLetter ? String(localized: "You got:") : String(localized: "\(result.opponentName) got:"))
                                 .font(.system(size: 17 * scale))
                                 .foregroundColor(.white)
+                                .accessibilityIdentifier("attackResult.letterOwner")
                             Text(letter)
                                 .font(.system(size: 28 * scale, weight: .bold))
                                 .foregroundColor(.red)
+                                .accessibilityIdentifier("attackResult.letter")
                         }
                     } else if result.isTie {
                         Text("It's a tie! No letter.")
                             .font(.system(size: 17 * scale))
                             .foregroundColor(.yellow)
+                            .accessibilityIdentifier("attackResult.tie")
                     }
 
                     // Match result (if ended)
@@ -191,6 +204,7 @@ struct AttackRoundResultView: View {
                         .background(Color.blue)
                         .cornerRadius(12 * scale)
                 }
+                .accessibilityIdentifier("attackResult.continue")
                 .padding(.top, 10 * scale)
             }
             .padding(30 * scale)
@@ -198,6 +212,8 @@ struct AttackRoundResultView: View {
             .cornerRadius(20 * scale)
             .padding()
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("attackResult.view")
     }
 }
 
@@ -233,10 +249,13 @@ struct MatchWinView: View {
                             .cornerRadius(12 * scale)
                     }
                     .opacity(showButton ? 1.0 : 0)
+                    .accessibilityIdentifier("matchWin.continue")
                     .padding(.bottom, 50 * scale)
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("matchWin.view")
         .onAppear {
             withAnimation(.easeIn(duration: 0.3).delay(0.8)) {
                 showButton = true
@@ -283,10 +302,13 @@ struct MatchLossView: View {
                             .cornerRadius(12 * scale)
                     }
                     .opacity(showButton ? 1.0 : 0)
+                    .accessibilityIdentifier("matchLoss.continue")
                     .padding(.bottom, buttonBottomPadding)
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("matchLoss.view")
         .onAppear {
             withAnimation(.easeIn(duration: 0.3).delay(1.5)) {
                 showButton = true

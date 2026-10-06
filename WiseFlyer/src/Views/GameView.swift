@@ -66,6 +66,12 @@ struct GameView: View {
                 // SpriteKit Scene
                 SpriteView(scene: viewModel.scene)
                     .ignoresSafeArea()
+                    // One element for the whole play field; its value is the
+                    // game phase (ready / playing / gameOver).
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityAddTraits(.allowsDirectInteraction)
+                    .accessibilityIdentifier("game.canvas")
+                    .accessibilityValue(viewModel.phase.rawValue)
                     .onAppear {
                         viewModel.updateSceneSize(geometry.size)
                         viewModel.setup()
@@ -74,6 +80,18 @@ struct GameView: View {
                         if let scene = ScreenshotMode.scene {
                             viewModel.seedScreenshotDemo(scene: scene)
                             if scene == "attack" { showAttackMenu = true }
+                        }
+                        // DEBUG-only UI-test routes (UITestMode); nil in Release.
+                        // Next run-loop turn: with animations off, a sheet
+                        // presented during the first onAppear is dropped.
+                        if let route = UITestMode.route {
+                            DispatchQueue.main.async {
+                                switch route {
+                                case "about": showAbout = true
+                                case "attack", "attackError", "matchEnd-win", "matchEnd-loss": showAttackMenu = true
+                                default: break
+                                }
+                            }
                         }
                     }
                     .onChange(of: geometry.size) { _, newSize in
@@ -109,6 +127,7 @@ struct GameView: View {
                                 .shadow(color: .orange.opacity(0.5), radius: 4)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("hud.attackButton")
                         .reportsHUDFrame()
                         .padding(.trailing, 16)
                         .padding(.top, 50)
@@ -127,6 +146,7 @@ struct GameView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("About Wise Flyer"))
+                        .accessibilityIdentifier("hud.aboutButton")
                         .reportsHUDFrame()
                         .padding(.trailing, 8)
                         .padding(.top, 4)
@@ -157,6 +177,7 @@ struct GameView: View {
                             // GKAccessPoint.trigger is the iOS 26 replacement
                             // for the deprecated GKGameCenterViewController —
                             // the system presents and dismisses the sheet.
+                            guard !UITestMode.isActive else { return }
                             GKAccessPoint.shared.trigger(state: .leaderboards) {}
                         },
                         onTap: {
@@ -241,13 +262,15 @@ struct AboutView: View {
                 SupportSection(app: .wiseFlyer)
                 LoveThisAppSection(app: .wiseFlyer)
             }
+            .accessibilityIdentifier("about.form")
             .navigationTitle(Text("About Wise Flyer"))
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(trailing: Button(action: {
                 isPresented = false
             }) {
                 Text("Done")
-            })
+            }
+            .accessibilityIdentifier("about.doneButton"))
         }
     }
 }
@@ -269,6 +292,8 @@ struct GetReadyView: View {
                     .frame(width: 240, height: 110)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("getReady.overlay")
     }
 }
 
@@ -325,6 +350,8 @@ struct GameOverView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 44, height: 44)
+                                    .accessibilityIdentifier("gameOver.medal")
+                                    .accessibilityValue(medalName)
                                     .padding(.leading, 26)
                             }
 
@@ -334,10 +361,12 @@ struct GameOverView: View {
                                 Text("\(currentScore)")
                                     .font(.custom("Courier New", size: 20).bold())
                                     .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                                    .accessibilityIdentifier("gameOver.score")
 
                                 Text("\(bestScore)")
                                     .font(.custom("Courier New", size: 20).bold())
                                     .foregroundColor(Color(red: 0.343, green: 0.199, blue: 0.187))
+                                    .accessibilityIdentifier("gameOver.best")
                             }
                             .padding(.trailing, 24)
                             .padding(.top, 18)
@@ -353,15 +382,24 @@ struct GameOverView: View {
                                 .frame(width: 226, height: 53)
                         }
                     }
+                    .accessibilityIdentifier("gameOver.rankingsButton")
                     .offset(y: -4)
                 }
             }
             .frame(width: 320)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("gameOver.overlay")
         }
     }
 }
 
 class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Sendable {
+    /// Where the classic round is: waiting for the first tap, in flight, or
+    /// crashed. Exposed as the play field's accessibility value.
+    enum Phase: String {
+        case ready, playing, gameOver
+    }
+    @Published var phase: Phase = .ready
     @Published var showGetReady = false
     @Published var showGameOver = false
     @Published var currentScore = 0
@@ -421,6 +459,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
             medalImage = "medal_gold"
             showGetReady = false
             showGameOver = true
+            phase = .gameOver
         case "welcome":
             showGameOver = false
             showGetReady = true
@@ -430,6 +469,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
             self.scene.stageScreenshotGameplay()
             showGetReady = false
             showGameOver = false
+            phase = .playing
         default:
             break
         }
@@ -456,14 +496,20 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
 
         // Skip Game Center auth during screenshot capture — keeps the run
         // deterministic and PII-free (no sign-in sheet, no real account).
-        if !ScreenshotMode.isActive {
+        // UI-test mode (DEBUG only) skips it too, plays no music, and fixes the
+        // pipe layout with a seed.
+        if !ScreenshotMode.isActive && !UITestMode.isActive {
             GameCenter().authenticateLocalPlayer()
         }
 
-        do {
-            musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
-            musicPlayer?.play()
-        } catch {}
+        if UITestMode.isActive {
+            scene.seededRandom = SeededRandom(seed: 1)
+        } else {
+            do {
+                musicPlayer = try MusicPlayer(filename: "TechyOwlFlyerMusic", type: "mp3")
+                musicPlayer?.play()
+            } catch {}
+        }
 
         // Observe app background/foreground notifications
         NotificationCenter.default.addObserver(
@@ -501,6 +547,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     // MARK: - SceneDelegate
 
     func eventStart() {
+        phase = .ready
         withAnimation(.easeOut(duration: 0.2)) {
             showGameOver = false
             showGetReady = true
@@ -508,6 +555,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     }
 
     func eventPlay() {
+        phase = .playing
         withAnimation(.easeOut(duration: 0.5)) {
             showGetReady = false
         }
@@ -529,6 +577,7 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
 
         currentScore = scene.score
         bestScore = Score.bestScoreCache()
+        phase = .gameOver
 
         withAnimation(.easeIn(duration: 0.6)) {
             showGameOver = true

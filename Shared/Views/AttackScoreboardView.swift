@@ -109,6 +109,9 @@ struct AttackHUDView: View {
         HStack {
             // My letters
             AttackLettersView(letterCount: myLetters, label: "YOU", isLocalPlayer: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier("attackHUD.myLetters")
+                .accessibilityValue(String(myLetters))
 
             Spacer()
 
@@ -121,6 +124,7 @@ struct AttackHUDView: View {
                     Text("\(score)")
                         .font(.system(size: 28 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.yellow)
+                        .accessibilityIdentifier("attackHUD.scoreToBeat")
                 }
             } else {
                 VStack(spacing: 2 * scale) {
@@ -130,6 +134,7 @@ struct AttackHUDView: View {
                     Text("SCORE")
                         .font(.system(size: 20 * scale, weight: .black, design: .rounded))
                         .foregroundColor(.green)
+                        .accessibilityIdentifier("attackHUD.setScore")
                 }
             }
 
@@ -137,6 +142,9 @@ struct AttackHUDView: View {
 
             // Opponent letters
             AttackLettersView(letterCount: opponentLetters, label: opponentName.prefix(8).uppercased().description)
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier("attackHUD.opponentLetters")
+                .accessibilityValue(String(opponentLetters))
         }
         .padding(.horizontal, 16 * scale)
         .padding(.vertical, 12 * scale)

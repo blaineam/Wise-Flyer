@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import Combine
 import SpriteKit
 import GameKit
 
@@ -78,6 +79,7 @@ struct AttackMenuView: View {
                             .cornerRadius(12 * scale)
                         }
                         .padding(.horizontal, 40 * scale)
+                        .accessibilityIdentifier("attack.findMatchButton")
                         .disabled(!viewModel.isGameCenterReady)
                         .opacity(viewModel.isGameCenterReady ? 1 : 0.5)
 
@@ -86,6 +88,7 @@ struct AttackMenuView: View {
                             Text("Sign in to Game Center to play")
                                 .font(.system(size: 12 * scale))
                                 .foregroundColor(.yellow)
+                                .accessibilityIdentifier("attack.signedOutNotice")
                         }
 
                         // Error message
@@ -97,6 +100,8 @@ struct AttackMenuView: View {
                                 .onTapGesture {
                                     viewModel.errorMessage = nil
                                 }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityIdentifier("attack.errorMessage")
                         }
 
                         // Pending Matches Section (Your Turn)
@@ -106,6 +111,7 @@ struct AttackMenuView: View {
                                     .font(.system(size: 12 * scale, weight: .bold))
                                     .foregroundColor(.orange)
                                     .padding(.horizontal)
+                                    .accessibilityIdentifier("attack.section.yourTurn")
 
                                 ForEach(viewModel.pendingMatches) { match in
                                     PendingMatchRow(
@@ -125,6 +131,7 @@ struct AttackMenuView: View {
                                     .font(.system(size: 12 * scale, weight: .bold))
                                     .foregroundColor(.gray)
                                     .padding(.horizontal)
+                                    .accessibilityIdentifier("attack.section.waiting")
 
                                 ForEach(viewModel.waitingMatches) { match in
                                     WaitingMatchRow(
@@ -141,6 +148,7 @@ struct AttackMenuView: View {
                             Text("HOW TO PLAY")
                                 .font(.system(size: 12 * scale, weight: .bold))
                                 .foregroundColor(.white.opacity(0.5))
+                                .accessibilityIdentifier("attack.howToPlay")
 
                             Text("Take turns trying to beat each other's score.\nFail to beat the score = get a letter.\nFirst to spell ATTACK loses!")
                                 .font(.system(size: 12 * scale))
@@ -162,6 +170,7 @@ struct AttackMenuView: View {
                             .frame(height: 40 * scale)
                     }
                 }
+                .accessibilityIdentifier("attack.menu")
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -170,6 +179,7 @@ struct AttackMenuView: View {
                         dismiss()
                     }
                     .foregroundColor(.white)
+                    .accessibilityIdentifier("attack.closeButton")
                 }
             }
         }
@@ -222,18 +232,10 @@ struct AttackMenuView: View {
                 }
             )
         }
-        .fullScreenCover(isPresented: $showMatchmaker) {
-            GameCenterMatchmakerView(
-                onMatchFound: { gkMatch in
-                    viewModel.handleMatchFound(gkMatch)
-                },
-                onError: { error in
-                    viewModel.errorMessage = error.localizedDescription
-                },
-                onCancel: {
-                    // User cancelled - nothing to do
-                }
-            )
+        .fullScreenCover(isPresented: $showMatchmaker, onDismiss: {
+            viewModel.presentQueuedUITestMatch()
+        }) {
+            matchmaker
         }
         .alert("Clean Up All Matches?", isPresented: $viewModel.showCleanupConfirmation) {
             Button("Cancel", role: .cancel) { }
@@ -255,6 +257,43 @@ struct AttackMenuView: View {
                 Text("Are you sure you want to quit the match against \(match.opponentPlayer()?.displayName ?? String(localized: "your opponent"))? This will count as a loss.")
             }
         }
+    }
+}
+
+extension AttackMenuView {
+    /// The Game Center matchmaker, or (DEBUG UI-test mode only) a stub that
+    /// needs no signed-in account.
+    @ViewBuilder
+    private var matchmaker: some View {
+        #if DEBUG
+        if UITestMode.isActive {
+            UITestMatchmakerStub(
+                onCreateDemoMatch: {
+                    viewModel.queueUITestDemoMatch()
+                    showMatchmaker = false
+                },
+                onCancel: { showMatchmaker = false }
+            )
+        } else {
+            gameCenterMatchmaker
+        }
+        #else
+        gameCenterMatchmaker
+        #endif
+    }
+
+    private var gameCenterMatchmaker: some View {
+        GameCenterMatchmakerView(
+            onMatchFound: { gkMatch in
+                viewModel.handleMatchFound(gkMatch)
+            },
+            onError: { error in
+                viewModel.errorMessage = error.localizedDescription
+            },
+            onCancel: {
+                // User cancelled - nothing to do
+            }
+        )
     }
 }
 
@@ -298,6 +337,7 @@ struct PendingMatchRow: View {
                 .background(Color.white.opacity(0.1))
                 .cornerRadius(12 * scale)
             }
+            .accessibilityIdentifier("attack.pending.\(match.matchID)")
 
             // Quit button
             Button(action: onQuit) {
@@ -305,6 +345,7 @@ struct PendingMatchRow: View {
                     .font(.system(size: 22 * scale))
                     .foregroundColor(.red.opacity(0.7))
             }
+            .accessibilityIdentifier("attack.pending.\(match.matchID).quit")
         }
         .padding(.horizontal, 16 * scale)
     }
@@ -352,6 +393,8 @@ struct WaitingMatchRow: View {
             .padding(16 * scale)
             .background(Color.white.opacity(0.05))
             .cornerRadius(12 * scale)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("attack.waiting.\(match.matchID)")
 
             // Quit button
             Button(action: onQuit) {
@@ -359,6 +402,7 @@ struct WaitingMatchRow: View {
                     .font(.system(size: 22 * scale))
                     .foregroundColor(.red.opacity(0.7))
             }
+            .accessibilityIdentifier("attack.waiting.\(match.matchID).quit")
         }
         .padding(.horizontal, 16 * scale)
     }
@@ -398,6 +442,28 @@ class AttackMenuViewModel: ObservableObject {
     @Published var matchEndNotification: MatchEndNotification?
 
     init() {
+        if UITestMode.isActive {
+            // DEBUG UI tests: fictional matches, opened and quit locally. No
+            // Game Center registration, so no turn events arrive.
+            isGameCenterReady = UITestMode.isGameCenterSignedIn
+            if isGameCenterReady && UITestMode.seedsAttackFixtures {
+                seedScreenshotDemoMatches()
+                #if DEBUG
+                let youID = GKLocalPlayer.local.gamePlayerID
+                pendingMatches += [
+                    UITestAttackFixtures.jordan(youID: youID),
+                    UITestAttackFixtures.morgan(youID: youID),
+                    UITestAttackFixtures.firstPlayer(id: "demo.sam", opponent: "Sam", youID: youID),
+                ]
+                #endif
+            }
+            switch UITestMode.route {
+            case "matchEnd-win": matchEndNotification = MatchEndNotification(opponentName: "Riley", didWin: true)
+            case "matchEnd-loss": matchEndNotification = MatchEndNotification(opponentName: "Riley", didWin: false)
+            default: break
+            }
+            return
+        }
         if ScreenshotMode.isActive {
             // App Store screenshot capture: deterministic, PII-free demo
             // content (fictional opponents) — no Game Center calls at all.
@@ -482,7 +548,8 @@ class AttackMenuViewModel: ObservableObject {
     func loadPendingMatches() {
         // Screenshot capture shows seeded demo matches — never hit Game Center
         // (and never let the refresh timer clobber the staged content).
-        guard !ScreenshotMode.isActive else { return }
+        // UI-test mode keeps its fixtures the same way.
+        guard !ScreenshotMode.isActive, !UITestMode.isActive else { return }
         isGameCenterReady = GKLocalPlayer.local.isAuthenticated
 
         AttackMatchManager.shared.loadActiveMatches { [weak self] matches in
@@ -527,6 +594,16 @@ class AttackMenuViewModel: ObservableObject {
     }
 
     func openMatch(_ match: AttackMatch) {
+        if UITestMode.isActive {
+            // Fixtures have no GKTurnBasedMatch behind them: open locally, or
+            // fail the way a Game Center load failure does.
+            if UITestMode.route == "attackError" {
+                errorMessage = String(localized: "Failed to load match")
+            } else {
+                activeMatch = match
+            }
+            return
+        }
         // Load and set the GKMatch in AttackMatchManager before opening the game view
         // This also syncs isCurrentTurn from GameCenter's currentParticipant
         AttackMatchManager.shared.setCurrentMatch(match) { [weak self] success in
@@ -563,6 +640,12 @@ class AttackMenuViewModel: ObservableObject {
 
     func quitConfirmedMatch() {
         guard let match = matchToQuit else { return }
+        if UITestMode.isActive {
+            pendingMatches.removeAll { $0.matchID == match.matchID }
+            waitingMatches.removeAll { $0.matchID == match.matchID }
+            matchToQuit = nil
+            return
+        }
         AttackMatchManager.shared.quitMatch(matchID: match.matchID) { [weak self] success in
             DispatchQueue.main.async {
                 if success {
@@ -573,6 +656,23 @@ class AttackMenuViewModel: ObservableObject {
                 self?.matchToQuit = nil
             }
         }
+    }
+
+    /// A demo match made by the UI-test matchmaker stub, opened once the stub
+    /// has dismissed (two full-screen covers cannot present at once).
+    private var queuedUITestMatch: AttackMatch?
+
+    func queueUITestDemoMatch() {
+        #if DEBUG
+        queuedUITestMatch = UITestAttackFixtures.firstPlayer(
+            id: "demo.new", opponent: "Avery", youID: GKLocalPlayer.local.gamePlayerID)
+        #endif
+    }
+
+    func presentQueuedUITestMatch() {
+        guard let match = queuedUITestMatch else { return }
+        queuedUITestMatch = nil
+        activeMatch = match
     }
 
     func cleanupMatches() {
@@ -716,10 +816,14 @@ struct MatchEndCelebrationView: View {
                             .cornerRadius(12 * scale)
                     }
                     .opacity(showButton ? 1.0 : 0)
+                    .accessibilityIdentifier("matchEnd.continue")
                     .padding(.bottom, buttonBottomPadding)
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("matchEnd.view")
+        .accessibilityValue(Text(verbatim: didWin ? "win" : "lose"))
         .onAppear {
             withAnimation(.easeIn(duration: 0.3).delay(0.8)) {
                 showButton = true

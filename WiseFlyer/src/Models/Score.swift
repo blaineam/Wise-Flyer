@@ -48,8 +48,10 @@ struct Score {
     }
 
     static func setBestScore(bestScore: Int) {
-        GameCenter().reportScore(score: bestScore)
-        UserDefaults.standard.set(bestScore, forKey: "bestScore")
+        if !UITestMode.isActive {
+            GameCenter().reportScore(score: bestScore)
+        }
+        AppDefaults.store.set(bestScore, forKey: "bestScore")
     }
 
     static func bestScore(done: @escaping (Int) -> Void) {
@@ -57,15 +59,15 @@ struct Score {
             // Game Center returns 0 when disabled/unauthenticated — never
             // let that clobber a higher local best (it reset the local
             // best to 0 every game for players with Game Center off).
-            let local = UserDefaults.standard.integer(forKey: "bestScore")
+            let local = AppDefaults.store.integer(forKey: "bestScore")
             let best = max(Int(score), local)
-            UserDefaults.standard.set(best, forKey: "bestScore")
+            AppDefaults.store.set(best, forKey: "bestScore")
             done(best)
         }
     }
 
 
     static func bestScoreCache() -> Int {
-        return UserDefaults.standard.integer(forKey: "bestScore")
+        return AppDefaults.store.integer(forKey: "bestScore")
     }
 }

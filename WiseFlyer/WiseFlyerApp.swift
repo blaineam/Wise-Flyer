@@ -11,6 +11,10 @@ import AVFoundation
 @main
 struct WiseFlyerApp: SwiftUI.App {
     init() {
+        // DEBUG-only UI-test mode (isolated defaults, no Game Center). Must run
+        // before anything reads UserDefaults. A no-op in Release.
+        UITestMode.configureAtLaunch()
+
         // Configure audio session to prevent glitchy/choppy sounds
         configureAudioSession()
 
@@ -34,6 +38,9 @@ struct WiseFlyerApp: SwiftUI.App {
     var body: some SwiftUI.Scene {
         SwiftUI.WindowGroup {
             GameView()
+                .transaction { transaction in
+                    if UITestMode.isActive { transaction.disablesAnimations = true }
+                }
         }
     }
 }

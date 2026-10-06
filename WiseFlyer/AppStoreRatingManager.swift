@@ -22,7 +22,7 @@ public class AppStoreRatingManager {
 
     // MARK: - Singleton
 
-    public static let shared = AppStoreRatingManager()
+    public static let shared = AppStoreRatingManager(defaults: AppDefaults.store)
 
     // MARK: - Configuration
 
