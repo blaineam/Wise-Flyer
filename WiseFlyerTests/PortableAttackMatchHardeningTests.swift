@@ -89,8 +89,17 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
     }
 
     func testPercentEncodedBinaryDecodes() throws {
-        let match = makeMatch(ghostInLastAttempt: true)
-        let encoded = try XCTUnwrap(match.encodeToURLString())
+        // Whether the base64 holds "+", "/" or "=" depends on the compressor's
+        // exact output, so vary the opponent's name (deterministically) until
+        // it does; otherwise the test would prove nothing about escaping.
+        var match = makeMatch(ghostInLastAttempt: true)
+        var encoded = try XCTUnwrap(match.encodeToURLString())
+        var suffix = 0
+        while !encoded.contains(where: { "+/=".contains($0) }) && suffix < 64 {
+            suffix += 1
+            match.player2 = PortablePlayer(playerID: "p2-device", displayName: "Brendan\(suffix)")
+            encoded = try XCTUnwrap(match.encodeToURLString())
+        }
         let escaped = try XCTUnwrap(encoded.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
         XCTAssertNotEqual(escaped, encoded, "fixture must actually contain escapable base64 characters")
         assertSameMatch(PortableAttackMatch.decode(from: escaped), match)
