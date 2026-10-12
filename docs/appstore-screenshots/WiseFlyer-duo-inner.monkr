@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "background": {
+    "type": "gradient",
+    "solidColor": "#0a0820",
+    "gradientCss": "linear-gradient(160deg, #0a0820 0%, #1e1a52 55%, #3e32a0 100%)",
+    "gradientName": "Night Flight",
+    "imageUrl": null
+  },
+  "canvasSize": {
+    "width": 2853,
+    "height": 2007,
+    "presetName": "iPhone Duo inner"
+  },
+  "padding": 0,
+  "exportConfig": {
+    "scale": 1,
+    "format": "png"
+  },
+  "textOverlay": {
+    "enabled": false,
+    "text": "Wise Flyer",
+    "fontSize": 48,
+    "color": "#FFFFFF",
+    "position": "above",
+    "fontWeight": 600,
+    "fontFamily": "Inter",
+    "textAlign": "center",
+    "letterSpacing": -0.5,
+    "lineHeight": 1.2,
+    "x": 60,
+    "y": 40,
+    "tiltX": 0,
+    "tiltY": 0,
+    "rotation": 0,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.5)",
+      "blur": 10,
+      "offsetX": 0,
+      "offsetY": 4
+    },
+    "arcDegrees": 0,
+    "pathType": "arc"
+  },
+  "textBlocks": [],
+  "sceneObjects": [
+    {
+      "id": "obj-1",
+      "deviceId": "iphone-duo-inner-open",
+      "deviceColorId": "night-sky",
+      "screenshotUrl": null,
+      "screenshotFile": null,
+      "extraScreenshots": [],
+      "x": 50,
+      "y": 50,
+      "scale": 3.2,
+      "rotation": 90,
+      "tiltX": 0,
+      "tiltY": 0,
+      "shadow": {
+        "enabled": true,
+        "color": "rgba(0,0,0,0.4)",
+        "blur": 60,
+        "spread": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "frameStyle": "default",
+      "borderRadius": 16,
+      "glow": {
+        "enabled": false,
+        "color": "rgba(255,255,255,0.6)",
+        "blur": 20,
+        "spread": 2
+      }
+    }
+  ]
+}
