@@ -471,4 +471,52 @@ final class iMessageMatchProviderTests: XCTestCase {
         let leftovers = UserDefaults.standard.dictionaryRepresentation().keys.filter { $0.contains(id) }
         XCTAssertEqual(leftovers, [], "no per-match keys left behind")
     }
+
+    // MARK: - Guards on inconsistent state
+
+    func testRecordingWithoutAMatchingRoundIsIgnored() {
+        var m = match()
+        m.currentRoundNumber = 9
+        let p = provider(existing: m)
+        p.recordAttemptLocally(score: 3, ghostData: nil)
+        XCTAssertTrue(p.match.rounds[0].attempts.isEmpty)
+    }
+
+    func testAdvancingWithoutAMatchingRoundIsIgnored() {
+        var m = match(round1Attempts: [attempt("p1", 4), attempt("p2", 2)])
+        m.currentRoundNumber = 9
+        let p = provider(existing: m)
+        p.advanceToNextRound()
+        XCTAssertEqual(p.match.rounds.count, 1)
+        XCTAssertEqual(p.match.currentRoundNumber, 9)
+        XCTAssertEqual(p.match.player2?.letters, [])
+    }
+
+    func testAdvanceGivesTheFirstPlayerTheLetterWhenTheSecondBeatsThem() {
+        let p = provider(existing: match(round1Attempts: [attempt("p1", 2), attempt("p2", 5)]))
+        p.advanceToNextRound()
+        XCTAssertEqual(p.match.player1.letters, [.A1], "second player beat the score: first player loses the round")
+        XCTAssertEqual(p.match.player2?.letters, [])
+        XCTAssertEqual(p.match.currentRoundNumber, 2)
+        XCTAssertEqual(p.match.currentTurnPlayerID, "p1", "the loser goes first")
+
+        // Not applied twice when asked again after the letter is in.
+        p.setCurrentRound(1)
+        p.advanceToNextRound()
+        XCTAssertEqual(p.match.player1.letters, [.A1])
+    }
+
+    func testCorruptSavedStateIsDiscardedAndCleared() {
+        let urlState = match()
+        var corrupt = urlState
+        corrupt.currentRoundNumber = 5        // no such round
+        let key = "SavedMatchState_\(urlState.matchID)"
+        UserDefaults.standard.set(corrupt.encodeToURLString(), forKey: key)
+
+        var target = urlState
+        let restored = iMessageMatchProvider.restoreSavedMatchStateIfNeeded(into: &target, localPlayerID: "p1")
+        XCTAssertFalse(restored)
+        XCTAssertEqual(target.currentRoundNumber, 1, "URL state is kept")
+        XCTAssertNil(UserDefaults.standard.string(forKey: key), "the corrupt blob is removed")
+    }
 }
