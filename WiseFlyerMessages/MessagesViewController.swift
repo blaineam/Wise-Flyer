@@ -676,7 +676,9 @@ class MessagesViewController: MSMessagesAppViewController {
                 #if DEBUG
                 print("🔵 setupMatch: URL has different match, clearing old pending result")
                 #endif
-                iMessageMatchProvider.clearPendingMatchResult(matchID: pendingMatchID)
+                // The blob lives under the URL match's key; clearing the key of the
+                // match ID found *inside* it left the stale result in place.
+                iMessageMatchProvider.clearPendingMatchResult(matchID: urlMatchID)
                 // Use URL state since it's a different match
             } else {
                 // Same match - use the pending result so user can send it

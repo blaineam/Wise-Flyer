@@ -316,6 +316,20 @@ final class MessagesViewControllerLifecycleTests: XCTestCase {
         XCTAssertNotNil(gameplayChild(of: vc))
     }
 
+    func testPendingResultStoredUnderAnotherMatchIsDiscarded() {
+        let m = makeMatch(p1: "opp", p2: me, attempts: [("opp", 4)], turn: me)
+        let other = makeMatch(p1: "x", p2: "y", status: .completed)
+        // Corrupt/foreign data under this match's key.
+        UserDefaults.standard.set(other.encodeToURLString(), forKey: "PendingMatchResult_\(m.matchID)")
+
+        let (vc, conversation) = makeController(selecting: m, style: .compact)
+        vc.willBecomeActive(with: conversation)
+
+        XCTAssertNil(UserDefaults.standard.string(forKey: "PendingMatchResult_\(m.matchID)"),
+                     "the conversation moved on: the stale pending result is dropped")
+        XCTAssertEqual(provider(of: vc)?.match.matchID, m.matchID, "the URL state is used")
+    }
+
     // MARK: - viewDidAppear fallback
 
     func testViewDidAppearExpandedPresentsGameplayWhenItIsMyTurn() {
