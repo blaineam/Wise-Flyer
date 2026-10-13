@@ -64,7 +64,32 @@ class AttackMatchManager: NSObject {
 
     /// Whether the manager is ready (player authenticated)
     var isReady: Bool {
-        return GKLocalPlayer.local.isAuthenticated
+        return isAuthenticatedProvider()
+    }
+
+    // MARK: - GameKit Seams
+    // Each defaults to the real GameKit call; tests substitute canned data so
+    // the orchestration can run without an authenticated Game Center session.
+
+    /// Whether the local player is authenticated.
+    var isAuthenticatedProvider: () -> Bool = { GKLocalPlayer.local.isAuthenticated }
+
+    /// The local player's gamePlayerID.
+    var localPlayerIDProvider: () -> String = { AttackMatch.localPlayerIDProvider() }
+
+    /// `GKTurnBasedMatch.find(for:)`.
+    var findMatchProvider: (GKMatchRequest, @escaping (GKTurnBasedMatch?, Error?) -> Void) -> Void = { request, completion in
+        GKTurnBasedMatch.find(for: request, withCompletionHandler: completion)
+    }
+
+    /// `GKTurnBasedMatch.load(withID:)`.
+    var loadMatchProvider: (String, @escaping (GKTurnBasedMatch?, Error?) -> Void) -> Void = { id, completion in
+        GKTurnBasedMatch.load(withID: id, withCompletionHandler: completion)
+    }
+
+    /// `GKTurnBasedMatch.loadMatches`.
+    var loadMatchesProvider: (@escaping ([GKTurnBasedMatch]?, Error?) -> Void) -> Void = { completion in
+        GKTurnBasedMatch.loadMatches(completionHandler: completion)
     }
 
     /// Check if we've already submitted for this match's current round locally
@@ -141,7 +166,7 @@ class AttackMatchManager: NSObject {
         request.minPlayers = 2
         request.maxPlayers = 2
 
-        GKTurnBasedMatch.find(for: request) { [weak self] match, error in
+        findMatchProvider(request) { [weak self] match, error in
             if let match = match {
                 self?.handleNewMatch(match)
                 completion(match.matchID)
@@ -156,7 +181,7 @@ class AttackMatchManager: NSObject {
     ///   - matchID: The match ID to load
     ///   - completion: Called with the decoded match or nil
     func loadMatch(id matchID: String, completion: @escaping (AttackMatch?) -> Void) {
-        GKTurnBasedMatch.load(withID: matchID) { [weak self] match, error in
+        loadMatchProvider(matchID) { [weak self] match, error in
             guard let match = match, let self = self else {
                 completion(nil)
                 return
@@ -189,7 +214,7 @@ class AttackMatchManager: NSObject {
         print("🎮 Setting current match: \(attackMatch.matchID.prefix(8))...")
         #endif
 
-        GKTurnBasedMatch.load(withID: attackMatch.matchID) { [weak self] gkMatch, error in
+        loadMatchProvider(attackMatch.matchID) { [weak self] gkMatch, error in
             guard let self = self, let gkMatch = gkMatch else {
                 #if DEBUG
                 print("❌ Failed to load GKMatch: \(error?.localizedDescription ?? "unknown")")
@@ -230,7 +255,7 @@ class AttackMatchManager: NSObject {
 
     /// Load all active matches for the current player
     func loadActiveMatches(completion: @escaping ([AttackMatch]) -> Void) {
-        GKTurnBasedMatch.loadMatches { [weak self] matches, error in
+        loadMatchesProvider { [weak self] matches, error in
             guard let self = self, let matches = matches else {
                 #if DEBUG
                 print("🎮 loadActiveMatches: no matches or error: \(error?.localizedDescription ?? "nil")")
@@ -244,7 +269,7 @@ class AttackMatchManager: NSObject {
             #endif
             var attackMatches: [AttackMatch] = []
 
-            let localPlayerID = GKLocalPlayer.local.gamePlayerID
+            let localPlayerID = localPlayerIDProvider()
 
             for match in matches {
                 #if DEBUG
@@ -335,7 +360,7 @@ class AttackMatchManager: NSObject {
     /// Updates the players in an AttackMatch from the GKTurnBasedMatch participants
     /// This ensures all resolved players are included even if they weren't when the match was saved
     /// Also syncs isCurrentTurn based on GameCenter's currentParticipant
-    private func updatePlayersFromGKMatch(_ attackMatch: AttackMatch, gkMatch: GKTurnBasedMatch) -> AttackMatch {
+    func updatePlayersFromGKMatch(_ attackMatch: AttackMatch, gkMatch: GKTurnBasedMatch) -> AttackMatch {
         var updatedMatch = attackMatch
         let currentParticipantID = gkMatch.currentParticipant?.player?.gamePlayerID
 
@@ -428,7 +453,7 @@ class AttackMatchManager: NSObject {
 
     // MARK: - Match Handling
 
-    private func handleNewMatch(_ gkMatch: GKTurnBasedMatch) {
+    func handleNewMatch(_ gkMatch: GKTurnBasedMatch) {
         currentGKMatch = gkMatch
 
         if let existingData = gkMatch.matchData, !existingData.isEmpty {
@@ -451,15 +476,13 @@ class AttackMatchManager: NSObject {
         }
     }
 
-    private func createNewMatch(gkMatch: GKTurnBasedMatch) -> AttackMatch {
-        let localPlayer = GKLocalPlayer.local
-
+    func createNewMatch(gkMatch: GKTurnBasedMatch) -> AttackMatch {
         // Determine whose turn it is based on GameCenter's currentParticipant
         let currentParticipantID = gkMatch.currentParticipant?.player?.gamePlayerID
 
         #if DEBUG
         print("🎮 Creating new match:")
-        print("   - Local player ID: \(localPlayer.gamePlayerID)")
+        print("   - Local player ID: \(localPlayerIDProvider())")
         print("   - Current participant ID: \(currentParticipantID ?? "nil")")
         print("   - Participant count: \(gkMatch.participants.count)")
         #endif
@@ -494,7 +517,7 @@ class AttackMatchManager: NSObject {
         }
 
         // If current participant is the local player, it's our turn
-        let isOurTurn = currentParticipantID == localPlayer.gamePlayerID
+        let isOurTurn = currentParticipantID == localPlayerIDProvider()
         #if DEBUG
         print("   - Is our turn: \(isOurTurn)")
         #endif
@@ -556,7 +579,7 @@ class AttackMatchManager: NSObject {
             return
         }
 
-        let localPlayerID = GKLocalPlayer.local.gamePlayerID
+        let localPlayerID = localPlayerIDProvider()
 
         // Find current round index (use last round)
         guard !currentMatch.rounds.isEmpty else {
@@ -670,7 +693,7 @@ class AttackMatchManager: NSObject {
         }
     }
 
-    private func saveAndAdvanceTurn(match: AttackMatch) {
+    func saveAndAdvanceTurn(match: AttackMatch) {
         guard let gkMatch = currentGKMatch else { return }
 
         do {
@@ -758,7 +781,7 @@ class AttackMatchManager: NSObject {
 
                 // If we couldn't find the player, fall back to opponent
                 let finalNextParticipants = nextParticipants.isEmpty
-                    ? gkMatch.participants.filter { $0.player?.gamePlayerID != GKLocalPlayer.local.gamePlayerID }
+                    ? gkMatch.participants.filter { $0.player?.gamePlayerID != localPlayerIDProvider() }
                     : nextParticipants
 
                 gkMatch.endTurn(
@@ -788,11 +811,11 @@ class AttackMatchManager: NSObject {
         guard let gkMatch = currentGKMatch else { return }
 
         // If it's our turn, end match. Otherwise, just quit.
-        if gkMatch.currentParticipant?.player?.gamePlayerID == GKLocalPlayer.local.gamePlayerID {
+        if gkMatch.currentParticipant?.player?.gamePlayerID == localPlayerIDProvider() {
             gkMatch.participantQuitInTurn(
                 with: .quit,
                 nextParticipants: gkMatch.participants.filter {
-                    $0.player?.gamePlayerID != GKLocalPlayer.local.gamePlayerID
+                    $0.player?.gamePlayerID != localPlayerIDProvider()
                 },
                 turnTimeout: GKTurnTimeoutDefault,
                 match: gkMatch.matchData ?? Data(),
@@ -808,7 +831,7 @@ class AttackMatchManager: NSObject {
 
     /// Force remove/end all stuck matches (for cleanup)
     func cleanupAllMatches(completion: @escaping (Int) -> Void) {
-        GKTurnBasedMatch.loadMatches { [weak self] matches, error in
+        loadMatchesProvider { [weak self] matches, error in
             guard let self = self, let matches = matches else {
                 #if DEBUG
                 print("❌ Failed to load matches for cleanup: \(error?.localizedDescription ?? "unknown")")
@@ -817,7 +840,7 @@ class AttackMatchManager: NSObject {
                 return
             }
 
-            let localPlayerID = GKLocalPlayer.local.gamePlayerID
+            let localPlayerID = localPlayerIDProvider()
             var cleanedCount = 0
             let group = DispatchGroup()
 
@@ -950,7 +973,7 @@ class AttackMatchManager: NSObject {
         // Clear local submission tracking for this match
         clearSubmissionTracking(matchID: matchID)
 
-        GKTurnBasedMatch.load(withID: matchID) { match, error in
+        loadMatchProvider(matchID) { match, error in
             guard let match = match else {
                 #if DEBUG
                 print("❌ Could not load match to quit: \(error?.localizedDescription ?? "unknown")")
@@ -959,7 +982,7 @@ class AttackMatchManager: NSObject {
                 return
             }
 
-            let localPlayerID = GKLocalPlayer.local.gamePlayerID
+            let localPlayerID = self.localPlayerIDProvider()
             let isOurTurn = match.currentParticipant?.player?.gamePlayerID == localPlayerID
 
             // Helper to try remove as fallback

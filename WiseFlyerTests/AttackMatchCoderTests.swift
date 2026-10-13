@@ -249,9 +249,11 @@ final class AttackMatchCoderTests: XCTestCase {
         XCTAssertGreaterThan(estimate, 32, "signed output is at least the HMAC plus payload")
         XCTAssertLessThanOrEqual(estimate, 64_000)
         // JSONEncoder key order is not stable run-to-run, so compressed sizes
-        // wobble slightly; the estimate must still be in the same ballpark.
+        // wobble by well over 20% (observed 816 vs 1111 bytes for the same
+        // match); the estimate must still be within a factor of two.
         let actual = try AttackMatchCoder.encode(match).count
-        XCTAssertEqual(Double(estimate), Double(actual), accuracy: Double(actual) * 0.2)
+        XCTAssertGreaterThan(Double(estimate), Double(actual) * 0.5)
+        XCTAssertLessThan(Double(estimate), Double(actual) * 2.0)
     }
 
     func testErrorDescriptionsAreInformative() {

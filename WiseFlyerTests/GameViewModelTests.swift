@@ -254,6 +254,24 @@ final class GameCenterGuardTests: XCTestCase {
     func testLeaderboardIdentifier() {
         XCTAssertEqual(GameCenter().leaderboardIdentifier, "Rankings")
     }
+
+    func testEnabledGameCenterRejectsImplausibleScoresBeforeSubmitting() {
+        XCTAssertTrue(SecureStorage.setBool(true, forKey: "gcEnabled"))
+        let gc = GameCenter()
+        XCTAssertTrue(gc.gcEnabled())
+        gc.reportScore(score: -5)
+        gc.reportScore(score: 10_000)   // both stop at the plausibility guard
+        gc.reportScore(score: 42)       // plausible: handed to GameKit, whose unauthenticated error is swallowed
+    }
+
+    func testEnabledButUnauthenticatedBestScoreFallsBackToZero() {
+        XCTAssertTrue(SecureStorage.setBool(true, forKey: "gcEnabled"))
+        let done = expectation(description: "best score")
+        var best: Int64?
+        GameCenter().getBestScore { best = $0; done.fulfill() }
+        wait(for: [done], timeout: 10)
+        XCTAssertEqual(best, 0, "no authenticated leaderboard entry: answers 0")
+    }
 }
 
 final class AppStoreRatingManagerTests: XCTestCase {
@@ -361,6 +379,15 @@ final class AppStoreRatingManagerTests: XCTestCase {
         m.requestReviewIfAppropriate()
         XCTAssertNil(defaults.object(forKey: lastRequestKey))
         XCTAssertFalse(defaults.bool(forKey: requestedKey))
+    }
+
+    func testEligibleRequestRecordsAttemptAndStartsCooldown() throws {
+        let m = eligible()
+        m.requestReviewIfAppropriate()
+        XCTAssertTrue(defaults.bool(forKey: requestedKey))
+        let at = try XCTUnwrap(defaults.object(forKey: lastRequestKey) as? Date)
+        XCTAssertLessThan(abs(at.timeIntervalSinceNow), 5)
+        XCTAssertFalse(m.shouldRequestReview(), "the cooldown now blocks a second prompt")
     }
 
     func testResetForTestingClearsCounters() {

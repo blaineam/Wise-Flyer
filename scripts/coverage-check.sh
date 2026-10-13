@@ -21,9 +21,6 @@
 #   - Shared/Scenes/ (SpriteKit nodes: Scene, BirdNode, GhostOwlNode,
 #     FireworksNode, AttackScene, SKScrollingNode): rendering, exercised
 #     visually
-#   - AttackMatchManager.swift + GameCenter.swift: GKTurnBasedMatch /
-#     GKLocalPlayer orchestration — requires authenticated Game Center,
-#     not hermetic-testable (its portable model layer IS gated below)
 #   - Shared/Audio/ (MusicPlayer): AVFoundation wrapper
 #   - WiseFlyerMessages/ target-local sources (MessagesViewController,
 #     iMessageGameplayController, iMessageMatchProvider): MSMessage /
@@ -31,6 +28,11 @@
 #   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
 #   - Swift packages (*/SourcePackages/*: MillerKit). Not app code, but
 #     xccov can list their files under the app target
+# AttackMatchManager.swift + GameCenter.swift COUNT since 2026-10-13: the
+# manager's GameKit calls sit behind injectable seams and the tests drive them
+# with GKTurnBasedMatch/GKTurnBasedParticipant/GKPlayer subclasses. Only the
+# authenticate handler, the matchmaker/leaderboard UI presentation and
+# registerForEvents-style system calls stay uncovered.
 # Everything in Shared/Models, Shared/Helpers, Shared/Engine,
 # src/Models, and src/Attack/Models COUNTS. AttackMatchCoder, PipeGenerator,
 # GamePhysics, SecureStorage and AppStoreRatingManager — the former 0%/35%
@@ -53,8 +55,9 @@ set -euo pipefail
 # MatchDataSigning tests lifted those files from 0%), then 92.6% on
 # 2026-10-05 (AttackMatchCoder, SecureStorage, PipeGenerator/GamePhysics,
 # AppStoreRatingManager, Score GC-off paths). MIN sits ~2% under the
-# measurement to absorb host-app-launch noise.
-MIN_COVERAGE="${MIN_COVERAGE:-90}"
+# measurement to absorb host-app-launch noise. 2026-10-13: AttackMatchManager
+# + GameCenter joined the gate (93.3% measured with them) -> MIN 91.
+MIN_COVERAGE="${MIN_COVERAGE:-91}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCHEME="WiseFlyer"
@@ -106,8 +109,6 @@ EXCLUDE = [
     "*/WiseFlyer/src/Views/*", "*/WiseFlyer/src/Attack/Views/*",
     "*/WiseFlyer/src/Controllers/*",
     "*/WiseFlyer/AppDelegate.swift", "*/WiseFlyer/WiseFlyerApp.swift",
-    "*/WiseFlyer/src/Attack/Managers/AttackMatchManager.swift",
-    "*/WiseFlyer/GameCenter.swift",
     "*/Shared/Audio/*",
     "*/WiseFlyerMessages/*",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",

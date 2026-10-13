@@ -123,6 +123,10 @@ struct AttackMatch: Codable, Identifiable {
 
     var id: String { matchID }
 
+    /// Source of the local Game Center player ID. Always the real GameKit
+    /// player in the app; tests substitute a fixed ID (testability seam only).
+    static var localPlayerIDProvider: () -> String = { GKLocalPlayer.local.gamePlayerID }
+
     // MARK: - Computed Properties
 
     /// Get the current round
@@ -132,13 +136,13 @@ struct AttackMatch: Codable, Identifiable {
 
     /// Get the local player
     func localPlayer() -> AttackPlayer? {
-        let localPlayerID = GKLocalPlayer.local.gamePlayerID
+        let localPlayerID = Self.localPlayerIDProvider()
         return players.first { $0.playerID == localPlayerID }
     }
 
     /// Get the opponent player
     func opponentPlayer() -> AttackPlayer? {
-        let localPlayerID = GKLocalPlayer.local.gamePlayerID
+        let localPlayerID = Self.localPlayerIDProvider()
         return players.first { $0.playerID != localPlayerID }
     }
 
@@ -146,7 +150,7 @@ struct AttackMatch: Codable, Identifiable {
     /// - For new rounds with no attempts: check if local player is marked as going first (isCurrentTurn)
     /// - For rounds with one attempt: check if local player hasn't submitted yet (they go second)
     var isLocalPlayerTurn: Bool {
-        let gkLocalPlayerID = GKLocalPlayer.local.gamePlayerID
+        let gkLocalPlayerID = Self.localPlayerIDProvider()
         let foundLocalPlayer = localPlayer()
 
         guard let localPlayer = foundLocalPlayer,
