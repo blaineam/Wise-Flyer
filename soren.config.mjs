@@ -86,6 +86,10 @@ export default {
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
       signing: { team: '8ZVSPZYSVF' },
       derivedDataPath: persistentDerivedData('ios'),
+      coverageFloor: 35, // Soren single-suite figure (measured 35.7% on 2026-10-13)
+      // No parallel-test device clones: cloning the shared, often-booted named
+      // iPhone fails ('Failed to clone device ... remained in Creating state').
+      extraArgs: ['-parallel-testing-enabled', 'NO'],
       description: 'iOS unit tests (WiseFlyer scheme → WiseFlyerTests)',
       tags: ['regression'],
     },
@@ -110,7 +114,7 @@ export default {
     coverage: {
       type: 'cmd',
       cmd: './scripts/coverage-check.sh',
-      description: 'app-logic coverage ratchet (fails under MIN_COVERAGE=90)',
+      description: 'app-logic coverage ratchet (fails under MIN_COVERAGE=91)',
     },
 
     // ── The iMessage extension (WiseFlyerMessages) — its own platform surface
@@ -127,6 +131,10 @@ export default {
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
       signing: { team: '8ZVSPZYSVF' },
       derivedDataPath: persistentDerivedData('messages'),
+      coverageFloor: 39, // Soren single-suite figure (measured 39.4% on 2026-10-13)
+      // No parallel-test device clones: cloning the shared, often-booted named
+      // iPhone fails ('Failed to clone device ... remained in Creating state').
+      extraArgs: ['-parallel-testing-enabled', 'NO'],
       description: 'iMessage appex unit tests (WiseFlyerMessagesTests)',
       tags: ['regression'],
     },
@@ -162,6 +170,7 @@ export default {
       signing: { team: '8ZVSPZYSVF' },
       shutdownSimulator: true,
       derivedDataPath: persistentDerivedData('ui-iphone'),
+      coverageFloor: 43, // Soren single-suite figure (measured 44.5% on 2026-10-13)
       description: 'iPhone XCUITest (WiseFlyerUITests, UI-test mode fixtures)',
       tags: ['ui'],
     },
