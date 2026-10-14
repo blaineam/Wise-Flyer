@@ -2,6 +2,34 @@
 
 All notable changes to Wise Flyer are documented here.
 
+## [Unreleased]
+
+## [1.10.1] - 2026-10-14
+
+Optimized for iPhone Duo.
+
+### Added
+
+- **Optimized for iPhone Duo.** Wise Flyer plays on both the folded and the
+  opened screen, with iPhone Duo App Store screenshots in all nine listing
+  languages.
+
+### Fixed
+
+- **"Play on Game Center" from the iMessage app now opens the matchmaker.**
+  The `wiseflyer://attack?startMatch=true` hand-off opened the Attack menu but
+  never the Game Center matchmaker.
+- **Corrupt ghost replays can no longer crash the game.** A malformed or
+  tampered replay from an opponent (Game Center match data or the iMessage
+  URL) could trap in the ghost interpolation; it now plays or is skipped safely.
+- **A stale pending match result is cleared under the right key**, so it is no
+  longer re-read every time the iMessage app opens.
+
+### Changed
+
+- Internal: DEBUG-only UI-test mode, testability seams and expanded unit,
+  iMessage and UI test suites (no user-visible change).
+
 ## [1.8.0] — Unreleased
 
 OS 26 adoption pass.

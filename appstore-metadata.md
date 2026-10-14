@@ -29,13 +29,10 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Fixed: the info button now actually opens.
-
-Tapping the (i) in the corner used to start a round instead of opening About — the game was grabbing the touch out from under the button. The button now keeps the taps that belong to it, and it has a proper finger-sized target. Tapping anywhere else still flies, exactly as before.
-
-Which means the About screen is finally reachable:
-- Report an issue, suggest a feature, or ask a question, with your version and device already filled in.
-- Rate Wise Flyer, or take a look at the other apps I make.
+Optimized for iPhone Duo. Wise Flyer plays on both the folded and the opened screen.
+• Tapping "play on Game Center" in the iMessage app now opens the Game Center matchmaker, not just the Attack menu.
+• A corrupt or tampered ghost replay from an opponent can no longer crash the game or the iMessage app.
+• A finished-match result left over from an earlier game is no longer re-read every time the iMessage app opens.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

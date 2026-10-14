@@ -69,8 +69,17 @@ XCRESULT="/tmp/wiseflyer-coverage-$$.xcresult"
 
 echo "=== Wise Flyer app-logic coverage gate (min ${MIN_COVERAGE}%) ==="
 
-SIM_NAME="$(xcrun simctl list devices available 2>/dev/null \
-    | grep -E '^\s+iPhone' | head -1 | sed -E 's/^ +//; s/ \([0-9A-F-]+\).*//')"
+# Pin to the dedicated Wise Flyer sim when it exists; otherwise auto-pick, but
+# NEVER an iPhone Duo (those two sims are a shared capture rig).
+DEDICATED_ID="A2CCBE34-7BDA-4FEE-BBCC-82E383106BB9"
+if xcrun simctl list devices available 2>/dev/null | grep -q "$DEDICATED_ID"; then
+    DEST="platform=iOS Simulator,id=$DEDICATED_ID"
+    SIM_NAME="Wise Flyer UI iPhone 17 Pro"
+else
+    SIM_NAME="$(xcrun simctl list devices available 2>/dev/null \
+        | grep -E '^\s+iPhone' | grep -v 'Duo' | head -1 | sed -E 's/^ +//; s/ \([0-9A-F-]+\).*//')"
+    DEST="platform=iOS Simulator,name=$SIM_NAME"
+fi
 if [ -z "$SIM_NAME" ]; then
     echo "  no iOS simulator available → skipping coverage gate (exit 0)."
     exit 0
@@ -84,7 +93,7 @@ if ! xcodebuild test \
         -project "WiseFlyer.xcodeproj" \
         -scheme "$SCHEME" \
         -only-testing:"$TEST_TARGET" \
-        -destination "platform=iOS Simulator,name=$SIM_NAME" \
+        -destination "$DEST" \
         -enableCodeCoverage YES \
         -parallel-testing-enabled NO \
         -derivedDataPath "$DD" \
