@@ -86,7 +86,6 @@ export default {
       // Pinned to the dedicated sim: cloning the shared 'iPhone 17 Pro' for parallel testing fails
       // ("device remained in Creating state") whenever many sims are booted.
       destination: 'platform=iOS Simulator,id=A2CCBE34-7BDA-4FEE-BBCC-82E383106BB9', // Wise Flyer UI iPhone 17 Pro (iOS 27.0)
-      extraArgs: ['-parallel-testing-enabled', 'NO'],
       signing: { team: '8ZVSPZYSVF' },
       derivedDataPath: persistentDerivedData('ios'),
       coverageFloor: 35, // Soren single-suite figure (measured 35.7% on 2026-10-13)
