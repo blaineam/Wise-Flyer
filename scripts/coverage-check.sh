@@ -21,6 +21,11 @@
 #   - Shared/Scenes/ (SpriteKit nodes: Scene, BirdNode, GhostOwlNode,
 #     FireworksNode, AttackScene, SKScrollingNode): rendering, exercised
 #     visually
+#   - WiseFlyer/src/CrossPlay/RaceView.swift + RaceScene.swift (cross-play race
+#     SwiftUI chrome + SpriteKit view layer: same category as src/Views and
+#     Shared/Scenes — rendering, exercised visually / by the live cross-play
+#     check). The logic behind them COUNTS: RaceModel, RaceSession, RaceWire and
+#     WFSim have direct tests (golden parity, mock-relay lobby/host-migration).
 #   - Shared/Audio/ (MusicPlayer): AVFoundation wrapper
 #   - WiseFlyerMessages/ target-local sources (MessagesViewController,
 #     iMessageGameplayController, iMessageMatchProvider): MSMessage /
@@ -118,6 +123,7 @@ EXCLUDE = [
     "*/WiseFlyer/src/Views/*", "*/WiseFlyer/src/Attack/Views/*",
     "*/WiseFlyer/src/Controllers/*",
     "*/WiseFlyer/AppDelegate.swift", "*/WiseFlyer/WiseFlyerApp.swift",
+    "*/WiseFlyer/src/CrossPlay/RaceView.swift", "*/WiseFlyer/src/CrossPlay/RaceScene.swift",
     "*/Shared/Audio/*",
     "*/WiseFlyerMessages/*",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",
