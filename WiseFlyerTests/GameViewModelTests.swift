@@ -297,7 +297,12 @@ final class AppStoreRatingManagerTests: XCTestCase {
         super.tearDown()
     }
 
-    private func daysAgo(_ n: Int) -> Date { Date().addingTimeInterval(-Double(n) * 86_400 - 60) }
+    /// Calendar days, like the manager's cooldown: a fixed 86_400 s per day is an hour short of 120
+    /// calendar days whenever the window crosses the autumn DST change, which failed this test every
+    /// December through March.
+    private func daysAgo(_ n: Int) -> Date {
+        (Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date()).addingTimeInterval(-60)
+    }
 
     /// A manager whose counters all exactly meet the thresholds.
     private func eligible() -> AppStoreRatingManager {
