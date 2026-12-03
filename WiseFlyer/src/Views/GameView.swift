@@ -42,8 +42,10 @@ struct GameView: View {
     enum ActiveSheet: Identifiable, Equatable {
         case attack(autoStartMatch: Bool)
         case about
+        case race
         var id: String {
             switch self {
+            case .race: return "race"
             case .attack: return "attack"
             case .about: return "about"
             }
@@ -99,6 +101,7 @@ struct GameView: View {
                             DispatchQueue.main.async {
                                 switch route {
                                 case "about": showAbout = true
+                                case "race": activeSheet = .race
                                 case "attack", "attackError", "matchEnd-win", "matchEnd-loss": showAttackMenu = true
                                 default: break
                                 }
@@ -142,6 +145,32 @@ struct GameView: View {
                         .reportsHUDFrame()
                         .padding(.trailing, 16)
                         .padding(.top, 50)
+                    }
+                    HStack {
+                        Spacer()
+                        // Cross-play: race friends (iOS or any browser) on the same seeded pipes.
+                        Button(action: { activeSheet = .race }) {
+                            Label("RACE", systemImage: "link")
+                                .font(.system(size: 12, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color(red: 0.20, green: 0.55, blue: 0.85), Color(red: 0.42, green: 0.36, blue: 0.90)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .cornerRadius(8)
+                                .shadow(color: Color(red: 0.20, green: 0.55, blue: 0.85).opacity(0.5), radius: 4)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Race friends by link"))
+                        .accessibilityIdentifier("hud.raceButton")
+                        .reportsHUDFrame()
+                        .padding(.trailing, 16)
+                        .padding(.top, 6)
                     }
                     HStack {
                         Spacer()
@@ -214,6 +243,7 @@ struct GameView: View {
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .attack(let autoStartMatch): AttackMenuView(autoStartMatch: autoStartMatch)
+            case .race: RaceView()
             case .about:  AboutView(isPresented: Binding(
                 get: { activeSheet == .about },
                 set: { if !$0 { activeSheet = nil } }

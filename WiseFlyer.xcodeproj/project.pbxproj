@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A1C0DE0000000000000A001 /* TetherKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C0DE0000000000000A003 /* TetherKit */; };
 		C0FFEE5EED00000000000007 /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0DDC13AC2F0272C80066727E /* Messages.framework */; };
 		0D3EF373279957D10020D73E /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3EF372279957D10020D73E /* GameCenter.swift */; };
 		0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0DCF22B52EF36EF70084139B /* wise-flyer.icon */; };
@@ -155,6 +156,16 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		7A1C0DE0000000000000B001 /* CrossPlay */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CrossPlay;
+			sourceTree = "<group>";
+		};
+		7A1C0DE0000000000000B002 /* CrossPlay */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CrossPlay;
+			sourceTree = "<group>";
+		};
 		0D296FA02F04FEC00061A173 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -220,6 +231,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */,
+				7A1C0DE0000000000000A001 /* TetherKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -252,6 +264,7 @@
 			isa = PBXGroup;
 			children = (
 				0DDC139B2F0272890066727E /* Attack */,
+				7A1C0DE0000000000000B001 /* CrossPlay */,
 				32EA22911DB6A0D500573C54 /* Controllers */,
 				32EA22971DB6A0D500573C54 /* Models */,
 				ABCDEF1234567890ABCDEF15 /* Views */,
@@ -330,6 +343,7 @@
 		6D00497419424141008F317A /* WiseFlyerTests */ = {
 			isa = PBXGroup;
 			children = (
+				7A1C0DE0000000000000B002 /* CrossPlay */,
 				6D00497719424142008F317A /* WiseFlyerTests.swift */,
 				B11E5F000000000000000001 /* AttackMatchTests.swift */,
 				B11E5F000000000000000002 /* GhostReplayDataTests.swift */,
@@ -452,10 +466,12 @@
 			fileSystemSynchronizedGroups = (
 				0D296FA02F04FEC00061A173 /* Shared */,
 				0DDC139B2F0272890066727E /* Attack */,
+				7A1C0DE0000000000000B001 /* CrossPlay */,
 			);
 			name = WiseFlyer;
 			packageProductDependencies = (
 				18AA52A3F5F80DCA58557DBB /* MillerKit */,
+				7A1C0DE0000000000000A003 /* TetherKit */,
 			);
 			productName = SprityBirdInSwift;
 			productReference = 6D00495F19424141008F317A /* WiseFlyer.app */;
@@ -473,6 +489,9 @@
 			);
 			dependencies = (
 				6D00497319424141008F317A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A1C0DE0000000000000B002 /* CrossPlay */,
 			);
 			name = WiseFlyerTests;
 			productName = SprityBirdInSwiftTests;
@@ -533,6 +552,7 @@
 			mainGroup = 6D00495619424141008F317A;
 			packageReferences = (
 				C0FD0BF03CEA69DBEBFEAF66 /* XCRemoteSwiftPackageReference "MillerKit" */,
+				7A1C0DE0000000000000A002 /* XCLocalSwiftPackageReference "../../Tether/swift/TetherKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6D00496019424141008F317A /* Products */;
@@ -1122,6 +1142,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		7A1C0DE0000000000000A002 /* XCLocalSwiftPackageReference "../../Tether/swift/TetherKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Tether/swift/TetherKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		C0FD0BF03CEA69DBEBFEAF66 /* XCRemoteSwiftPackageReference "MillerKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -1138,6 +1165,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C0FD0BF03CEA69DBEBFEAF66 /* XCRemoteSwiftPackageReference "MillerKit" */;
 			productName = MillerKit;
+		};
+		7A1C0DE0000000000000A003 /* TetherKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TetherKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

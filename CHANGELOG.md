@@ -4,6 +4,20 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Race friends by link (cross-play).** A new RACE button on the title and
+  game-over screens opens a lobby: share a link or QR code, and friends join
+  from another iPhone or from any browser (including Android) with no app or
+  account. Everyone races the same seeded pipes at once, sees the others as
+  translucent live birds, and gets a ranked scoreboard at the end. Needs a
+  connection only for this mode; the rest of the game stays fully offline.
+  Built on the open-source Tether framework (TetherKit + a free relay).
+  Race mode runs on a shared fixed-step 60 Hz integrator (so iOS and the web
+  agree to the bit on every score); classic mode, Game Center and the iMessage
+  Attack matches keep SpriteKit physics and are unchanged. See
+  `docs/cross-play.md`.
+
 ## [1.10.1] - 2026-10-14
 
 Optimized for iPhone Duo.
