@@ -81,9 +81,13 @@ if xcrun simctl list devices available 2>/dev/null | grep -q "$DEDICATED_ID"; th
     DEST="platform=iOS Simulator,id=$DEDICATED_ID"
     SIM_NAME="Wise Flyer UI iPhone 17 Pro"
 else
-    SIM_NAME="$(xcrun simctl list devices available 2>/dev/null \
-        | grep -E '^\s+iPhone' | grep -v 'Duo' | head -1 | sed -E 's/^ +//; s/ \([0-9A-F-]+\).*//')"
-    DEST="platform=iOS Simulator,name=$SIM_NAME"
+    # Select by UDID: simulator names are not unique on this machine (several "iPhone 17 Pro" and "iPhone 18 Pro Max"),
+    # and a name match can resolve to a device xcodebuild rejects. Prefer an already-booted iPhone, never a Duo.
+    pick_udid() { grep -E '^\s+iPhone' | grep -v 'Duo' | head -1 | grep -oE '\([0-9A-F-]{36}\)' | tr -d '()' || true; }
+    SIM_UDID="$(xcrun simctl list devices booted available 2>/dev/null | pick_udid)"
+    SIM_UDID="${SIM_UDID:-$(xcrun simctl list devices available 2>/dev/null | pick_udid)}"
+    SIM_NAME="${SIM_UDID:+iPhone $SIM_UDID}"
+    DEST="platform=iOS Simulator,id=$SIM_UDID"
 fi
 if [ -z "$SIM_NAME" ]; then
     echo "  no iOS simulator available → skipping coverage gate (exit 0)."
