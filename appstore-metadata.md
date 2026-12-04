@@ -29,10 +29,7 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Optimized for iPhone Duo. Wise Flyer plays on both the folded and the opened screen.
-• Tapping "play on Game Center" in the iMessage app now opens the Game Center matchmaker, not just the Attack menu.
-• A corrupt or tampered ghost replay from an opponent can no longer crash the game or the iMessage app.
-• A finished-match result left over from an earlier game is no longer re-read every time the iMessage app opens.
+New: Race friends. Tap the new RACE button on the title screen or the game-over screen, then share the invite link or QR code. Your friends join with a tap, no account needed. Everyone flies through the same pipes at the same moment, you can see the other birds as live translucent ghosts, and a ranked scoreboard wraps up the race. A connection is only needed for racing; the rest of Wise Flyer still plays fully offline.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/
