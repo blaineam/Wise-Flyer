@@ -56,7 +56,7 @@ final class RaceModel: ObservableObject {
     }
 
     init(displayName: String = RaceModel.localPlayerName(), baseURL: URL = RaceModel.relayURL(), lobby: Lobby? = nil) {
-        self.lobby = lobby ?? Lobby(baseURL: baseURL, displayName: Self.cleanName(displayName))
+        self.lobby = lobby ?? Lobby(baseURL: baseURL, displayName: Self.cleanName(displayName), invitePath: "/wiseflyer/")   // the web guest page; "/" is the Tri-Add page
         monitor.pathUpdateHandler = { [weak self] path in
             let ok = path.status == .satisfied
             Task { @MainActor in self?.isOnline = ok }

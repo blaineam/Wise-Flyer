@@ -105,6 +105,14 @@ final class RaceModelTests: XCTestCase {
         XCTAssertEqual(RaceModel.relayURL().host, "tether-relay.wemiller.workers.dev")
     }
 
+    /// The invite link must open the Wise Flyer web page, not the relay's root (the Tri-Add page).
+    func testInviteLinkPointsAtTheWiseFlyerPage() {
+        let m = RaceModel(displayName: "Ada", baseURL: URL(string: "https://relay.test")!)
+        XCTAssertEqual(m.lobby.invitePath, "/wiseflyer/")
+        XCTAssertEqual(Lobby.inviteURL(base: URL(string: "https://relay.test")!, code: "ABCD", path: m.lobby.invitePath)?.absoluteString,
+                       "https://relay.test/wiseflyer/?c=ABCD")
+    }
+
     func testCleanNameTrimsTruncatesAndNeverEmpty() {
         XCTAssertEqual(RaceModel.cleanName("  Ada  "), "Ada")
         XCTAssertEqual(RaceModel.cleanName(String(repeating: "x", count: 40)).count, 16)
