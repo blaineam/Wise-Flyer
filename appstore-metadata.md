@@ -29,7 +29,7 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-New: Race friends. Tap the new RACE button on the title screen or the game-over screen, then share the invite link or QR code. Your friends join with a tap, no account needed. Everyone flies through the same pipes at the same moment, you can see the other birds as live translucent ghosts, and a ranked scoreboard wraps up the race. A connection is only needed for racing; the rest of Wise Flyer still plays fully offline.
+Fixes Game Center Attack matches, where your opponent's turn could fail to load. Also more secure and stable: damaged or tampered match data from Messages and links is now rejected safely instead of crashing the app.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

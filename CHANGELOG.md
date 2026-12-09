@@ -2,7 +2,7 @@
 
 All notable changes to Wise Flyer are documented here.
 
-## [Unreleased]
+## [1.10.4] - 2026-12-09
 
 ### Security
 
