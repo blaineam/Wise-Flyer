@@ -359,9 +359,15 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         }
     }
 
+    /// Upper bound on an encoded match link (UTF-8 bytes, before decoding).
+    static let maxEncodedLength = 200_000
+
     /// Decode match from URL string (handles binary, compressed JSON, and legacy formats)
     public static func decode(from urlString: String) -> PortableAttackMatch? {
-        guard let decoded = urlString.removingPercentEncoding else { return nil }
+        // Hostile-input cap: refuse oversized links before base64/LZFSE decoding.
+        guard urlString.utf8.count <= maxEncodedLength,
+              let decoded = urlString.removingPercentEncoding,
+              decoded.utf8.count <= maxEncodedLength else { return nil }
 
         // Binary format (prefixed with "b")
         if decoded.hasPrefix("b") {

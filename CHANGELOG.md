@@ -4,6 +4,14 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- Match links decoded by the iMessage extension now run the same post-decode
+  validation as the main app (the shipping `Shared` copy of the decoder had
+  lost it), and oversized links are rejected before decompression.
+- Race: a lobby peer can no longer grow memory or force unbounded re-simulation
+  by flooding taps or repeated end messages (per-opponent cap, first end wins).
+
 ### Added
 
 - **Race friends by link (cross-play).** A new RACE button on the title and

@@ -31,6 +31,10 @@ struct RaceSession {
     }
 
     static let maxTapFrame = 1_000_000
+    /// Hostile-peer bounds: a legitimate run is at most a few thousand taps, and a
+    /// peer dies once. Without these a lobby member could grow memory and force
+    /// an unbounded number of O(frame) re-simulations.
+    static let maxTapsPerOpponent = 20_000
 
     let seed: UInt64
     private(set) var clock = 0
@@ -112,13 +116,15 @@ struct RaceSession {
         case .tap(let f):
             guard f > 0, f < Self.maxTapFrame else { return }
             addOpponent(from)
-            guard opponents[from]?.taps.contains(f) == false else { return }
+            guard opponents[from]?.taps.contains(f) == false,
+                  (opponents[from]?.taps.count ?? 0) < Self.maxTapsPerOpponent else { return }
             opponents[from]?.taps.insert(f)
             if let o = opponents[from], f <= Int(o.game.frame) { rebuild(from) }   // late tap: rewind + replay
             advance(from)
         case .end(let f, let score, let hash):
             guard f > 0, f < Self.maxTapFrame else { return }
             addOpponent(from)
+            guard opponents[from]?.end == nil else { return }   // first end wins; repeats would force re-sims
             opponents[from]?.end = End(frame: f, score: score, hash: hash)
             if let o = opponents[from], Int(o.game.frame) > f { rebuild(from) }
             opponents[from]?.verified = nil

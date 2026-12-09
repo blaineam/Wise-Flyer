@@ -387,9 +387,16 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         }
     }
 
+    /// Upper bound on an encoded match link (UTF-8 bytes, before decoding).
+    static let maxEncodedLength = 200_000
+
     /// Decode match from URL string (handles binary, compressed JSON, and legacy formats)
     public static func decode(from urlString: String) -> PortableAttackMatch? {
-        guard let decoded = urlString.removingPercentEncoding else { return nil }
+        // Hostile-input cap: a match link is a few KB; refuse anything big before
+        // base64/LZFSE decompression can balloon memory.
+        guard urlString.utf8.count <= maxEncodedLength,
+              let decoded = urlString.removingPercentEncoding,
+              decoded.utf8.count <= maxEncodedLength else { return nil }
 
         // Binary format (prefixed with "b")
         if decoded.hasPrefix("b") {
@@ -400,15 +407,21 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
         if decoded.hasPrefix("c") {
             let base64String = String(decoded.dropFirst())
             guard let compressedData = Data(base64Encoded: base64String),
-                  let jsonData = try? (compressedData as NSData).decompressed(using: .lzfse) as Data else {
+                  let jsonData = try? (compressedData as NSData).decompressed(using: .lzfse) as Data,
+                  let match = try? JSONDecoder().decode(PortableAttackMatch.self, from: jsonData),
+                  match.validate() else {
                 return nil
             }
-            return try? JSONDecoder().decode(PortableAttackMatch.self, from: jsonData)
+            return match
         }
 
         // Legacy uncompressed JSON format
-        guard let data = Data(base64Encoded: decoded) else { return nil }
-        return try? JSONDecoder().decode(PortableAttackMatch.self, from: data)
+        guard let data = Data(base64Encoded: decoded),
+              let match = try? JSONDecoder().decode(PortableAttackMatch.self, from: data),
+              match.validate() else {
+            return nil
+        }
+        return match
     }
 
     private static func decodeBinary(_ base64String: String) -> PortableAttackMatch? {
@@ -605,7 +618,7 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
             rounds.append(round)
         }
 
-        return PortableAttackMatch(
+        let match = PortableAttackMatch(
             matchID: matchID,
             createdAt: createdAt,
             currentRoundNumber: Int(roundNum),
@@ -615,6 +628,28 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
             status: status,
             currentTurnPlayerID: turnPlayerID
         )
+
+        // Post-decode validation
+        guard match.validate() else { return nil }
+
+        return match
+    }
+
+    // MARK: - Validation
+
+    /// Validate match state invariants after decoding untrusted data.
+    /// Returns false if any invariant is violated.
+    public func validate() -> Bool {
+        guard currentRoundNumber > 0, !rounds.isEmpty,
+              rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
+        let maxLetters = AttackLetter.sequence.count
+        guard player1.letters.count <= maxLetters else { return false }
+        if let p2 = player2 { guard p2.letters.count <= maxLetters else { return false } }
+        for round in rounds {
+            guard round.attempts.count <= 2 else { return false }
+            for attempt in round.attempts { guard attempt.score >= 0 else { return false } }
+        }
+        return true
     }
 
     // MARK: - Initialization
