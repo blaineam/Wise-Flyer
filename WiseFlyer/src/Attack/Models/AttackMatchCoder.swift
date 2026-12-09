@@ -57,26 +57,30 @@ struct AttackMatchCoder {
     /// - Returns: Decoded AttackMatch
     /// - Throws: Signature verification, decompression, or decoding errors
     static func decode(_ data: Data) throws -> AttackMatch {
-        // Verify HMAC signature first
-        // Fall back to unsigned data for backwards compatibility with existing matches
-        let compressed: Data
-        if let verified = MatchDataSigning.verify(data) {
-            compressed = verified
-        } else {
-            // Attempt to decode without signature (legacy data)
-            #if DEBUG
-            print("⚠️ Match data is unsigned — accepting for backwards compatibility")
-            #endif
-            compressed = data
+        // The HMAC key is per-device (Keychain), so only matchData this device
+        // wrote verifies. matchData written by the OPPONENT's device carries a
+        // 32-byte tag we cannot check; it must still decode, so fall back to
+        // the payload after the tag (or the whole blob for legacy unsigned data).
+        // The tag is integrity-for-nobody here (Game Center authenticates the
+        // participants); every payload goes through the same size cap and
+        // post-decode validation below.
+        guard data.count <= maxMatchDataSize else {
+            throw AttackMatchCoderError.dataTooLarge(data.count)
         }
+        let tagLength = 32
+        var candidates: [Data] = []
+        if let verified = MatchDataSigning.verify(data) { candidates.append(verified) }
+        candidates.append(data)
+        if data.count > tagLength { candidates.append(Data(data.dropFirst(tagLength))) }
 
-        // Reject oversized payloads before decompression
-        guard compressed.count <= maxMatchDataSize else {
-            throw AttackMatchCoderError.dataTooLarge(compressed.count)
+        var decompressed: Data?
+        for candidate in candidates {
+            if let d = try? (candidate as NSData).decompressed(using: .lzfse) as Data {
+                decompressed = d
+                break
+            }
         }
-
-        // Decompress from LZFSE
-        let decompressed = try (compressed as NSData).decompressed(using: .lzfse) as Data
+        guard let decompressed else { throw AttackMatchCoderError.invalidSignature }
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970

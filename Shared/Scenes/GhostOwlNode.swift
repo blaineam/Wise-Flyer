@@ -124,7 +124,7 @@ class GhostOwlNode: SKSpriteNode {
         }
 
         let elapsed = currentTime - startTime
-        let elapsedMs = UInt16(min(elapsed * 1000, Double(UInt16.max)))
+        let elapsedMs = UInt16(max(0, min(elapsed * 1000, Double(UInt16.max))))
 
         // Check if ghost has died (past death timestamp)
         if elapsed >= replayData.deathTimestamp {

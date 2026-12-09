@@ -188,14 +188,12 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
 
     // MARK: - Invariant validation (SECURITY_AUDIT #3 / #7)
 
-    // The audit says validate() runs after every decode path. It exists only in
-    // the orphaned WiseFlyerCore/ copy; the compiled Shared/ decoder has none.
+    // validate() runs after every decode path (binary, compressed JSON, legacy JSON).
 
     func testDecodeRejectsNegativeScore() throws {
         var match = makeMatch()
         match.rounds[1].attempts[0].score = -5
         let decoded = PortableAttackMatch.decode(from: try XCTUnwrap(match.encodeToURLString()))
-        XCTExpectFailure("KNOWN GAP: Shared PortableAttackMatch.decode has no post-decode validate() (SECURITY_AUDIT #3/#7)")
         XCTAssertNil(decoded)
     }
 
@@ -203,7 +201,6 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
         var match = makeMatch()
         match.currentRoundNumber = 9
         let decoded = PortableAttackMatch.decode(from: try compressedJSONString(match))
-        XCTExpectFailure("KNOWN GAP: Shared PortableAttackMatch.decode has no post-decode validate() (SECURITY_AUDIT #3/#7)")
         XCTAssertNil(decoded)
     }
 
@@ -211,7 +208,6 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
         var match = makeMatch()
         match.rounds[0].attempts.append(PortableAttempt(playerID: "p3", score: 1, isComplete: true))
         let decoded = PortableAttackMatch.decode(from: try compressedJSONString(match))
-        XCTExpectFailure("KNOWN GAP: Shared PortableAttackMatch.decode has no post-decode validate() (SECURITY_AUDIT #3/#7)")
         XCTAssertNil(decoded)
     }
 
@@ -219,8 +215,67 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
         var match = makeMatch()
         match.player1.letters = AttackLetter.sequence + [.K]
         let decoded = PortableAttackMatch.decode(from: try compressedJSONString(match))
-        XCTExpectFailure("KNOWN GAP: Shared PortableAttackMatch.decode has no post-decode validate() (SECURITY_AUDIT #3/#7)")
         XCTAssertNil(decoded)
+    }
+
+    func testValidMatchPassesValidate() {
+        XCTAssertTrue(makeMatch().validate())
+        XCTAssertTrue(makeMatch(ghostInLastAttempt: true).validate())
+    }
+
+    func testValidateRejectsEmptyRoundsAndNonPositiveRound() {
+        var m = makeMatch()
+        m.currentRoundNumber = 0
+        XCTAssertFalse(m.validate())
+        m = makeMatch()
+        m.rounds = []
+        XCTAssertFalse(m.validate())
+    }
+
+    /// encodeToURLString traps on out-of-range integers / >255-byte strings, and
+    /// decoded JSON is peer-authored: validate() must refuse what cannot round-trip.
+    func testDecodeRejectsValuesTheBinaryEncoderCannotRepresent() throws {
+        var m = makeMatch()
+        m.rounds[1].attempts[0].score = Int(Int16.max) + 1
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+
+        m = makeMatch()
+        m.rounds[1].scoreToBeat = Int(Int16.max) + 1
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+
+        m = makeMatch()
+        m.currentRoundNumber = Int(UInt16.max) + 1
+        m.rounds[1] = PortableRound(roundNumber: m.currentRoundNumber, seed: 1)
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+
+        m = makeMatch()
+        m.player1 = PortablePlayer(playerID: String(repeating: "x", count: 256), displayName: "Ada")
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+
+        m = makeMatch()
+        m.rounds[1].attempts[0].ghostData = GhostReplayData(finalScore: Int(Int16.max) + 1, deathTimestamp: 1, snapshots: [])
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+
+        m = makeMatch()
+        m.rounds = (1...256).map { PortableRound(roundNumber: $0, seed: 1) }
+        m.currentRoundNumber = 1
+        XCTAssertNil(PortableAttackMatch.decode(from: try compressedJSONString(m)))
+    }
+
+    func testLimitValuesStillRoundTripThroughBinaryEncoder() throws {
+        var m = makeMatch()
+        m.rounds[1].attempts[0].score = Int(Int16.max)
+        m.rounds[1].scoreToBeat = Int(Int16.max)
+        m.player1 = PortablePlayer(playerID: String(repeating: "x", count: 255), displayName: "Ada")
+        let decoded = PortableAttackMatch.decode(from: try compressedJSONString(m))
+        XCTAssertNotNil(decoded)
+        // Must not trap, and must decode again.
+        XCTAssertNotNil(PortableAttackMatch.decode(from: try XCTUnwrap(decoded?.encodeToURLString())))
+    }
+
+    func testOversizedLinkIsRejectedBeforeDecoding() {
+        let huge = "b" + String(repeating: "A", count: PortableAttackMatch.maxEncodedLength + 1)
+        XCTAssertNil(PortableAttackMatch.decode(from: huge))
     }
 
     // MARK: - Byte-offset helpers (binary format v2)

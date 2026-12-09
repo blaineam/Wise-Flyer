@@ -143,10 +143,14 @@ final class AttackMatchCoderTests: XCTestCase {
         XCTAssertFalse(AttackMatchCoder.isValidMatchData(data))
     }
 
-    func testTamperedHMACByteIsRejected() throws {
+    /// The tag is per-device, so a tag this device cannot verify is NOT a reason
+    /// to reject (that is exactly what the opponent's data looks like); the
+    /// payload still has to decompress, parse and validate.
+    func testUnverifiableTagStillDecodesThePayload() throws {
         var data = try AttackMatchCoder.encode(makeMatch())
         data[3] ^= 0x01
-        XCTAssertThrowsError(try AttackMatchCoder.decode(data))
+        XCTAssertNil(MatchDataSigning.verify(data))
+        XCTAssertEqual(try AttackMatchCoder.decode(data).matchID, "match-123")
     }
 
     // MARK: - Post-decode validation
@@ -279,7 +283,6 @@ final class AttackMatchCoderTests: XCTestCase {
         _ = MatchDataSigning.sign(Data([1, 2, 3])) // forces a new key into the keychain
         XCTAssertNil(MatchDataSigning.verify(fromSender), "precondition: a different key cannot verify")
 
-        XCTExpectFailure("KNOWN BUG: per-device HMAC key + fallback that keeps the 32-byte prefix — the opponent's device cannot decode Game Center match data (see AttackMatchCoder.decode / MatchDataSigning.signingKey)")
         let decoded = try? AttackMatchCoder.decode(fromSender)
         XCTAssertEqual(decoded?.matchID, "match-123")
     }

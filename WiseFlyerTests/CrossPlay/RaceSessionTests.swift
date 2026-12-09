@@ -95,6 +95,22 @@ final class RaceSessionTests: XCTestCase {
         XCTAssertTrue(a.opponents.isEmpty)
     }
 
+    func testPerOpponentTapCapBoundsAHostilePeer() {
+        var a = RaceSession(seed: 3)
+        for f in 1...(RaceSession.maxTapsPerOpponent + 500) { a.receive(from: 2, .tap(frame: f)) }
+        XCTAssertEqual(a.opponents[2]?.taps.count, RaceSession.maxTapsPerOpponent)
+        // A different peer is unaffected by the cap.
+        a.receive(from: 3, .tap(frame: 1))
+        XCTAssertEqual(a.opponents[3]?.taps.count, 1)
+    }
+
+    func testFirstEndWinsAndRepeatsAreIgnored() {
+        var a = RaceSession(seed: 3)
+        a.receive(from: 2, .end(frame: 10, score: 1, hash: "1"))
+        a.receive(from: 2, .end(frame: 20, score: 9, hash: "2"))
+        XCTAssertEqual(a.opponents[2]?.end, RaceSession.End(frame: 10, score: 1, hash: "1"))
+    }
+
     func testResendCoversEveryTapAndTheEnd() {
         var a = RaceSession(seed: 11)
         let sent = run(&a, frames: 2000, period: 25)

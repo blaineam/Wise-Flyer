@@ -362,14 +362,12 @@ final class MessagesViewControllerLogicTests: XCTestCase {
     }
 
     /// The shipped extension reads messages through extractMatchFromURL, which
-    /// calls PortableAttackMatch.decode directly — NOT the validated
-    /// iMessageMatchProvider.extractMatch(from:) (dead code). A peer can send
-    /// states the audit says are rejected.
+    /// calls PortableAttackMatch.decode directly; decode now runs validate(), so
+    /// peer-sent invariant violations are rejected on this path too.
     func testHostileStateFromPeerIsRejected() {
         var m = match(attempts: ["p2"])
         m.rounds[0].attempts[0].score = -40
         let decoded = MessagesViewController.extractMatchFromURL(messageURL(m))
-        XCTExpectFailure("KNOWN GAP: MessagesViewController.extractMatchFromURL skips the post-decode validation (SECURITY_AUDIT #3)")
         XCTAssertNil(decoded)
     }
 }

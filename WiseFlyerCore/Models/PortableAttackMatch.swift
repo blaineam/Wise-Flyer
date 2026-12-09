@@ -575,33 +575,42 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
 
     // MARK: - Validation
 
-    /// Validate match state invariants after decoding.
+    /// Largest field the compact binary encoder (and Game Center-sized payloads)
+    /// can represent. Decoded JSON is peer-authored, and `encodeToURLString` traps
+    /// (crashes) on out-of-range integers or >255-byte strings, so validate()
+    /// rejects anything the encoder could not round-trip.
+    static let maxWireInt = Int(Int16.max)
+    static let maxWireRound = Int(UInt16.max)
+    static let maxWireRounds = Int(UInt8.max)
+    static let maxWireStringBytes = Int(UInt8.max)
+    static let maxGhostSnapshots = 150_000
+
+    /// Validate match state invariants after decoding untrusted data.
     /// Returns false if any invariant is violated.
     public func validate() -> Bool {
-        // Round number must be positive
-        guard currentRoundNumber > 0 else { return false }
-
-        // Must have at least one round
-        guard !rounds.isEmpty else { return false }
-
-        // Current round must exist
-        guard rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
-
-        // Letter counts must be within bounds
+        guard currentRoundNumber > 0, currentRoundNumber <= Self.maxWireRound,
+              !rounds.isEmpty, rounds.count <= Self.maxWireRounds,
+              rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
+        func fits(_ s: String) -> Bool { s.utf8.count <= Self.maxWireStringBytes }
+        guard fits(matchID), fits(currentTurnPlayerID) else { return false }
         let maxLetters = AttackLetter.sequence.count
-        guard player1.letters.count <= maxLetters else { return false }
-        if let p2 = player2 {
-            guard p2.letters.count <= maxLetters else { return false }
+        for player in [player1] + (player2.map { [$0] } ?? []) {
+            guard player.letters.count <= maxLetters,
+                  fits(player.playerID), fits(player.displayName) else { return false }
         }
-
-        // Each round: max 2 attempts, non-negative scores
         for round in rounds {
-            guard round.attempts.count <= 2 else { return false }
+            guard round.roundNumber > 0, round.roundNumber <= Self.maxWireRound,
+                  round.attempts.count <= 2,
+                  (round.scoreToBeat ?? 0) >= 0, (round.scoreToBeat ?? 0) <= Self.maxWireInt else { return false }
             for attempt in round.attempts {
-                guard attempt.score >= 0 else { return false }
+                guard attempt.score >= 0, attempt.score <= Self.maxWireInt,
+                      fits(attempt.playerID) else { return false }
+                if let ghost = attempt.ghostData {
+                    guard ghost.finalScore >= 0, ghost.finalScore <= Self.maxWireInt,
+                          ghost.snapshots.count <= Self.maxGhostSnapshots else { return false }
+                }
             }
         }
-
         return true
     }
 

@@ -104,7 +104,7 @@ public class GhostRecorder {
         let elapsed = time - startTime
 
         // Cap at UInt16.max (~65 seconds)
-        let timestampMs = UInt16(min(elapsed * 1000, Double(UInt16.max)))
+        let timestampMs = UInt16(max(0, min(elapsed * 1000, Double(UInt16.max))))
 
         // Normalize Y position relative to PLAYABLE area (above floor)
         // This ensures cross-device compatibility regardless of screen size/aspect ratio

@@ -6,6 +6,15 @@ All notable changes to Wise Flyer are documented here.
 
 ### Security
 
+- Game Center Attack: match data written by the opponent's device now decodes
+  (the per-device HMAC tag could never verify there and its 32 bytes were then
+  fed to the decompressor, so every opponent turn failed). Size cap and
+  post-decode validation still apply to every payload.
+- Match validation now also bounds scores, round numbers, round count, string
+  lengths and ghost size to what the binary encoder can represent, so a
+  hostile JSON link can no longer crash the app when it is re-encoded; both
+  copies of the model (`Shared`, `WiseFlyerCore`) carry it. Ghost-replay clock
+  clamps negative time instead of trapping.
 - Match links decoded by the iMessage extension now run the same post-decode
   validation as the main app (the shipping `Shared` copy of the decoder had
   lost it), and oversized links are rejected before decompression.
