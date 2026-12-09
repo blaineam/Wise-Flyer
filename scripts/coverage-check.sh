@@ -55,6 +55,13 @@
 
 set -euo pipefail
 
+# On the owner's Mac the simulator gate runs in the silent Tart guest, never on the host:
+# gate-in-guest (~/.local/bin) syncs this repo to the guest and re-runs this very script there.
+# GATE_LOCAL=1 forces a local run; CI / machines without the helper run locally as before.
+if [[ -z "${GATE_IN_GUEST:-}" && -z "${GATE_LOCAL:-}" && -x "$HOME/.local/bin/gate-in-guest" ]]; then
+  exec "$HOME/.local/bin/gate-in-guest" "$0" "$@"
+fi
+
 # ── The ratchet. Only raise, never lower. ──
 # Measured 74.1% app-logic on 2026-06-11 (after PortableAttackMatch +
 # MatchDataSigning tests lifted those files from 0%), then 92.6% on

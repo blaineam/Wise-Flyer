@@ -651,8 +651,9 @@ public struct PortableAttackMatch: Codable, Identifiable, Sendable {
     /// Returns false if any invariant is violated.
     public func validate() -> Bool {
         guard currentRoundNumber > 0, currentRoundNumber <= Self.maxWireRound,
-              !rounds.isEmpty, rounds.count <= Self.maxWireRounds,
-              rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
+              rounds.count <= Self.maxWireRounds,
+              // A freshly created match has no rounds yet; otherwise the current round must exist.
+              rounds.isEmpty || rounds.contains(where: { $0.roundNumber == currentRoundNumber }) else { return false }
         func fits(_ s: String) -> Bool { s.utf8.count <= Self.maxWireStringBytes }
         guard fits(matchID), fits(currentTurnPlayerID) else { return false }
         let maxLetters = AttackLetter.sequence.count
