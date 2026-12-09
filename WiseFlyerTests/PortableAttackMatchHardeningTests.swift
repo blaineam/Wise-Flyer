@@ -227,9 +227,12 @@ final class PortableAttackMatchHardeningTests: XCTestCase {
         var m = makeMatch()
         m.currentRoundNumber = 0
         XCTAssertFalse(m.validate())
+        // A fresh match (no rounds yet) is valid; a non-empty match whose current round is missing is not.
         m = makeMatch()
-        m.rounds = []
+        m.currentRoundNumber = 99
         XCTAssertFalse(m.validate())
+        m.rounds = []
+        XCTAssertTrue(m.validate())
     }
 
     /// encodeToURLString traps on out-of-range integers / >255-byte strings, and
