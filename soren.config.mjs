@@ -211,10 +211,9 @@ export default {
   //
   // NOTE 3 — WiseFlyerUITests has a real target + scheme (the `ui-iphone` /
   // `ui-ipad` suites) and replaced the old orphan smoke files.
-  // WiseFlyerCore/ and WiseFlyerCoreTests/ are still ORPHANS: tracked in git,
-  // referenced nowhere in the project. WiseFlyerCore's models moved into
-  // Shared/ — but its PortableAttackMatch.validate() did NOT (see the
-  // expected-failure tests in PortableAttackMatchHardeningTests).
+  // WiseFlyerCore/ and WiseFlyerCoreTests/ (orphans, referenced nowhere in the
+  // project) were removed on 2026-12-10: Shared/ is the single source of truth
+  // for the models and engine (SingleSourceTests fails if a second copy returns).
   //
   // NOTE 4 — no unit `ipad` suite and no `mac` suite. The unit tests are
   // idiom-agnostic (scaling is keyed off scene size, tested directly in

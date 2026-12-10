@@ -8,7 +8,7 @@
 import Foundation
 import GameKit
 
-// AttackLetter and AttackMatchStatus are now in WiseFlyerCore
+// AttackLetter and AttackMatchStatus are now in Shared/Models
 
 // MARK: - Player
 

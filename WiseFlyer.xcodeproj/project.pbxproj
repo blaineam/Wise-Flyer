@@ -30,6 +30,7 @@
 		A11E57E57000000000000008 /* SecureStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000008 /* SecureStorageTests.swift */; };
 		A11E57E57000000000000009 /* AttackMatchManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F000000000000000009 /* AttackMatchManagerTests.swift */; };
 		A11E57E5700000000000000A /* PortableAttackMatchHardeningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */; };
+		A11E57E5700000000000000B /* SingleSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000B /* SingleSourceTests.swift */; };
 		A11E57E5700000000000000B /* PipeGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000B /* PipeGeneratorTests.swift */; };
 		A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000C /* SceneMechanicsTests.swift */; };
 		A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E5F00000000000000000D /* AttackSceneTests.swift */; };
@@ -116,6 +117,7 @@
 		B11E5F000000000000000008 /* SecureStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorageTests.swift; sourceTree = "<group>"; };
 		B11E5F000000000000000009 /* AttackMatchManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackMatchManagerTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableAttackMatchHardeningTests.swift; sourceTree = "<group>"; };
+		B11E5F00000000000000000B /* SingleSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleSourceTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000B /* PipeGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipeGeneratorTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000C /* SceneMechanicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneMechanicsTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000D /* AttackSceneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackSceneTests.swift; sourceTree = "<group>"; };
@@ -355,6 +357,7 @@
 				B11E5F000000000000000008 /* SecureStorageTests.swift */,
 				B11E5F000000000000000009 /* AttackMatchManagerTests.swift */,
 				B11E5F00000000000000000A /* PortableAttackMatchHardeningTests.swift */,
+				B11E5F00000000000000000B /* SingleSourceTests.swift */,
 				B11E5F00000000000000000B /* PipeGeneratorTests.swift */,
 				B11E5F00000000000000000C /* SceneMechanicsTests.swift */,
 				B11E5F00000000000000000D /* AttackSceneTests.swift */,
@@ -661,6 +664,7 @@
 				A11E57E57000000000000008 /* SecureStorageTests.swift in Sources */,
 				A11E57E57000000000000009 /* AttackMatchManagerTests.swift in Sources */,
 				A11E57E5700000000000000A /* PortableAttackMatchHardeningTests.swift in Sources */,
+				A11E57E5700000000000000B /* SingleSourceTests.swift in Sources */,
 				A11E57E5700000000000000B /* PipeGeneratorTests.swift in Sources */,
 				A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */,
 				A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */,

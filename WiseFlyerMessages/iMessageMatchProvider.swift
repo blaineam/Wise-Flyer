@@ -3,7 +3,7 @@
 //  WiseFlyerMessages
 //
 //  iMessage-specific implementation of match management.
-//  Uses WiseFlyerCore types for cross-platform consistency.
+//  Uses the shared PortableAttackMatch (Shared/Models) for a consistent match representation.
 //
 
 import Foundation
@@ -13,7 +13,7 @@ import UIKit
 // MARK: - iMessage Match Provider
 
 /// Manages Attack match state for iMessage turn-based gameplay.
-/// Uses PortableAttackMatch from WiseFlyerCore for consistent match representation.
+/// Uses PortableAttackMatch (Shared/Models) for consistent match representation.
 class iMessageMatchProvider {
     private weak var conversation: MSConversation?
     private weak var extensionContext: NSExtensionContext?
