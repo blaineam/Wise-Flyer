@@ -174,21 +174,44 @@ final class RaceModelTests: XCTestCase {
 
     // MARK: full race
 
+    /// True once `to` has received every tap and the end message `from` has produced so far.
+    /// Messages travel through unstructured `Task`s and async streams, so without this a
+    /// peer can finish its re-simulation before the other's taps arrive (wrong score, and a
+    /// frozen clock so the end hash is never verified): the original flake.
+    private func hasDelivered(from: RaceModel, to: RaceModel) -> Bool {
+        guard let src = from.session, let id = from.lobby.myId else { return true }
+        guard let opp = to.session?.opponents[id] else { return false }
+        return opp.taps == Set(src.myTaps) && (src.myEnd == nil || opp.end == src.myEnd)
+    }
+
+    /// Wait for the actual state change (delivery), yielding rather than sleeping; the
+    /// timed poll in `eventually` is only the failure bound.
+    private func settle(_ h: RaceModel, _ g: RaceModel, file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<20_000 {
+            if hasDelivered(from: h, to: g) && hasDelivered(from: g, to: h) { return }
+            await Task.yield()
+        }
+        await eventually("messages delivered", { hasDelivered(from: h, to: g) && hasDelivered(from: g, to: h) },
+                         file: file, line: line)
+    }
+
     func testRaceRunsToResultsAndScoreboardsAgree() async {
         let (_, h, g) = await makePair()
         h.hostStart()
         await eventually("guest racing") { g.phase == .racing }
-        // Host flaps on a cadence; guest never taps and drops to the floor.
+        // Host flaps on a cadence; guest never taps and drops to the floor. Every frame is
+        // followed by waiting for both peers to have received each other's messages, so
+        // delivery order no longer depends on scheduling.
         var f = 0
         while (h.phase == .racing || g.phase == .racing) && f < 3000 {
             f += 1
             h.tick(flap: f % 22 == 1)
             g.tick(flap: f == 1)   // one tap starts the sim, then it falls
-            if f % 10 == 0 { await Task.yield() }
+            await settle(h, g)
         }
         // Both must finish (the guest dies first; host keeps its clock via idle ticks).
         for _ in 0..<2000 where h.phase == .racing || g.phase == .racing {
-            h.idleTick(); g.idleTick(); await Task.yield()
+            h.idleTick(); g.idleTick(); await settle(h, g)
         }
         await eventually("results") { h.phase == .results && g.phase == .results }
         let hs = h.standings.map { [$0.score, $0.dead ? 1 : 0] }
