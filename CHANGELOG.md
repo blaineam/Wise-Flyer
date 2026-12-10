@@ -2,6 +2,17 @@
 
 All notable changes to Wise Flyer are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Race: the results screen no longer appears on a guess. With a slow connection,
+  a friend's taps or final score could arrive after your bird had died, and the
+  results were shown (and kept) with a predicted score. Results now wait for each
+  friend's final score and check it against the race you saw. If a friend's
+  final score never arrives, the results appear after about ten seconds with a
+  small question-mark marker on that score instead of presenting it as confirmed.
+
 ## [1.10.4] - 2026-12-09
 
 ### Security

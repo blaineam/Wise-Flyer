@@ -42,6 +42,12 @@ struct RaceSession {
     private(set) var myTaps: [Int] = []
     private(set) var myEnd: End?
     private(set) var opponents: [Int: Opponent] = [:]
+    /// Shared-clock frame at which my bird died (nil while alive). The results wait is
+    /// measured from here, in frames, so it is deterministic (no wall clock).
+    private(set) var diedAtClock: Int?
+    /// How long (60 Hz frames, ~10 s) to wait for opponents' end messages after I die
+    /// before showing the results with those scores marked unconfirmed.
+    static let settleTimeoutFrames = 600
     /// Render interpolation anchors for the local bird.
     private(set) var prevY: Double
     private(set) var prevScroll: Double
@@ -71,6 +77,7 @@ struct RaceSession {
         if !me.dead {
             let f = Int(me.frame) + 1
             let ev = me.step(flap: flap)
+            if me.dead && diedAtClock == nil { diedAtClock = clock }
             if flap { myTaps.append(f); outbox.append(.tap(frame: f)) }
             if ev & 4 != 0 {
                 let e = End(frame: Int(me.frame), score: Int(me.score), hash: String(me.stateHash()))
@@ -153,4 +160,26 @@ struct RaceSession {
     }
 
     func isOver(myId: Int) -> Bool { rows(myId: myId).allSatisfy(\.dead) }
+
+    /// Every opponent still in the race has reported its end AND our re-simulation of it
+    /// has been checked against that report (an opponent who left without ending needs
+    /// nothing). Until then a score shown for it is only our PREDICTION from the taps seen
+    /// so far (a late tap or end message can still change it).
+    var allOpponentsConfirmed: Bool {
+        opponents.values.allSatisfy { o in
+            (o.left && o.end == nil) || (o.end != nil && o.verified != nil)
+        }
+    }
+
+    /// I died and have waited the bounded time for opponents' reports.
+    var settleTimedOut: Bool {
+        guard let d = diedAtClock else { return false }
+        return clock - d >= Self.settleTimeoutFrames
+    }
+
+    /// Results may be shown: everyone is dead AND either every score is confirmed or the
+    /// bounded wait has elapsed (those scores then stay `verified == nil` = unconfirmed).
+    func isFinal(myId: Int) -> Bool {
+        isOver(myId: myId) && (allOpponentsConfirmed || settleTimedOut)
+    }
 }

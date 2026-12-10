@@ -116,4 +116,95 @@ final class RaceSessionTests: XCTestCase {
         let sent = run(&a, frames: 2000, period: 25)
         XCTAssertEqual(a.resendMessages(), sent)
     }
+
+    // MARK: results wait for opponents' reports (late tap / late end / timeout)
+
+    /// "Me" (id 1) dies quickly; opponent id 2 really flies longer, but only its FIRST tap has
+    /// arrived, so my prediction has it falling to its death. Returns me, and the opponent's
+    /// full true message stream (taps then end), which the test delivers LATE.
+    private func lateScenario(seed: UInt64 = 0xC0FFEE) -> (me: RaceSession, theirs: [RaceMsg], end: RaceSession.End) {
+        var opp = RaceSession(seed: seed)
+        let theirs = run(&opp, frames: 3000, period: 22)
+        guard case .end(let f, let sc, let h)? = theirs.last else { fatalError("opponent run must end in death") }
+        var me = RaceSession(seed: seed)
+        me.addOpponent(2)
+        me.receive(from: 2, theirs[0])                    // only the first tap got through
+        // I flap once and die.
+        for f in 1...3000 where !me.me.dead { me.tick(flap: f == 1) }
+        for _ in 0..<5 { me.tick(flap: false) }
+        return (me, theirs, RaceSession.End(frame: f, score: sc, hash: h))
+    }
+
+    func testPredictedDeathIsNotFinalUntilOpponentReports() {
+        let (me, theirs, end) = lateScenario()
+        XCTAssertTrue(me.isOver(myId: 1), "predicted from the taps seen so far, the opponent looks dead")
+        XCTAssertGreaterThan(end.frame, Int(me.me.frame) + 5, "scenario: the real opponent outlives the prediction")
+        XCTAssertFalse(me.allOpponentsConfirmed)
+        XCTAssertFalse(me.isFinal(myId: 1), "a predicted score must not become the final result")
+        XCTAssertNil(me.rows(myId: 1).first { $0.id == 2 }?.verified)
+        XCTAssertFalse(theirs.isEmpty)
+    }
+
+    func testLateTapsThenLateEndSettleWithTheRealScore() {
+        var (me, theirs, end) = lateScenario()
+        let taps = theirs.filter { if case .tap = $0 { return true } else { return false } }
+        for m in taps { me.receive(from: 2, m) }          // late taps: rewind + replay
+        for _ in 0..<(end.frame + 5) { me.tick(flap: false) }
+        XCTAssertFalse(me.isFinal(myId: 1), "taps alone never confirm: the end report is still missing")
+        me.receive(from: 2, .end(frame: end.frame, score: end.score, hash: end.hash))
+        XCTAssertTrue(me.isFinal(myId: 1))
+        let row = me.rows(myId: 1).first { $0.id == 2 }
+        XCTAssertEqual(row?.verified, true)
+        XCTAssertEqual(row?.score, end.score, "the final score is the opponent's real one, not the prediction")
+    }
+
+    func testLateEndWaitsForTheClockToReachTheEndFrame() {
+        var (me, theirs, end) = lateScenario()
+        for m in theirs.dropFirst() { me.receive(from: 2, m) }   // the rest, all late
+        // The shared clock must reach the opponent's end frame before its run is checked.
+        while me.clock < end.frame - 1 { XCTAssertFalse(me.isFinal(myId: 1)); me.tick(flap: false) }
+        XCTAssertFalse(me.isFinal(myId: 1))
+        me.tick(flap: false)
+        XCTAssertTrue(me.isFinal(myId: 1))
+        XCTAssertEqual(me.rows(myId: 1).first { $0.id == 2 }?.verified, true)
+    }
+
+    func testTimeoutShowsResultsButNeverMarksThePredictionVerified() {
+        var (me, _, _) = lateScenario()
+        let died = try! XCTUnwrap(me.diedAtClock)
+        while me.clock - died < RaceSession.settleTimeoutFrames - 1 {
+            XCTAssertFalse(me.isFinal(myId: 1))
+            me.tick(flap: false)
+        }
+        XCTAssertFalse(me.isFinal(myId: 1), "one frame before the bound")
+        me.tick(flap: false)
+        XCTAssertTrue(me.settleTimedOut)
+        XCTAssertTrue(me.isFinal(myId: 1), "bounded wait elapsed")
+        XCTAssertNil(me.rows(myId: 1).first { $0.id == 2 }?.verified, "unconfirmed, never presented as verified")
+    }
+
+    func testTimeoutIsNotArmedWhileIAmAlive() {
+        var me = RaceSession(seed: 1)
+        me.addOpponent(2)
+        XCTAssertNil(me.diedAtClock)
+        XCTAssertFalse(me.settleTimedOut)
+        XCTAssertFalse(me.isFinal(myId: 1))
+    }
+
+    func testOpponentWhoLeftWithoutEndingDoesNotHoldResults() {
+        var me = RaceSession(seed: 3)
+        me.addOpponent(2); me.opponentLeft(2)
+        for f in 1...3000 where !me.me.dead { me.tick(flap: f == 1) }
+        XCTAssertTrue(me.allOpponentsConfirmed)
+        XCTAssertTrue(me.isFinal(myId: 1))
+    }
+
+    func testTamperedEndSettlesAsDisagreeNotAsVerified() {
+        var (me, theirs, end) = lateScenario()
+        for m in theirs.dropFirst().dropLast() { me.receive(from: 2, m) }
+        me.receive(from: 2, .end(frame: end.frame, score: end.score, hash: "1"))
+        for _ in 0..<(end.frame + 5) { me.tick(flap: false) }
+        XCTAssertTrue(me.isFinal(myId: 1))
+        XCTAssertEqual(me.rows(myId: 1).first { $0.id == 2 }?.verified, false)
+    }
 }

@@ -135,6 +135,11 @@ struct RaceFieldView: View {
                             Circle().fill(color(row)).frame(width: 10, height: 10)
                             if row.isMe { Text("\(row.name) (you)").lineLimit(1) } else { Text(row.name).lineLimit(1) }
                             if row.left { Image(systemName: "wifi.slash").foregroundStyle(.secondary) }
+                            if row.verified == nil && !row.isMe && !row.left {
+                                Image(systemName: "questionmark.circle").foregroundStyle(.secondary)
+                                    .accessibilityLabel(Text("Score not confirmed"))
+                                    .accessibilityIdentifier("race.unconfirmed")
+                            }
                             if row.verified == false {
                                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                                     .accessibilityLabel(Text("Scores disagree"))

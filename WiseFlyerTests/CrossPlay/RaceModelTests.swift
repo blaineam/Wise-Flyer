@@ -232,6 +232,50 @@ final class RaceModelTests: XCTestCase {
         XCTAssertEqual(h.iWon, h.standings.first?.isMe == true)
     }
 
+    /// Host (id 0) dies at once while guest (id 1) really flies on. Nothing is delivered
+    /// through the relay: the guest's true messages are injected directly, so ordering and
+    /// timing are fully controlled (no sleeps, no scheduling dependence).
+    private func lateOpponent(_ h: RaceModel) -> (msgs: [RaceMsg], endFrame: Int, endScore: Int)? {
+        guard let seed = h.seed else { return nil }
+        var b = RaceSession(seed: seed)
+        var msgs: [RaceMsg] = []
+        for f in 1...3000 {
+            b.tick(flap: f % 22 == 1); msgs += b.drainOutbox()
+            if b.me.dead { break }
+        }
+        guard case .end(let f, let sc, _)? = msgs.last else { return nil }
+        return (msgs, f, sc)
+    }
+
+    func testResultsWaitForTheOpponentsEndThenShowTheRealScore() async throws {
+        let (_, h, _) = await makePair()
+        h.hostStart()
+        let b = try XCTUnwrap(lateOpponent(h))
+        h.handle(from: 1, b.msgs[0])                             // only its first tap got through
+        h.tick(flap: true)
+        for _ in 0..<400 where h.standings.first(where: \.isMe)?.dead != true { h.tick(flap: false) }
+        for _ in 0..<5 { h.tick(flap: false) }
+        XCTAssertEqual(h.phase, .racing, "the opponent only LOOKS dead (its taps are late): not final")
+        for m in b.msgs.dropFirst() { h.handle(from: 1, m) }     // the rest: late taps + late end
+        for _ in 0..<(b.endFrame + 5) where h.phase == .racing { h.tick(flap: false) }
+        XCTAssertEqual(h.phase, .results)
+        let row = try XCTUnwrap(h.standings.first { !$0.isMe })
+        XCTAssertEqual(row.verified, true)
+        XCTAssertEqual(row.score, b.endScore)
+    }
+
+    func testResultsAfterTheBoundedWaitAreMarkedUnconfirmed() async throws {
+        let (_, h, _) = await makePair()
+        h.hostStart()
+        let b = try XCTUnwrap(lateOpponent(h))
+        h.handle(from: 1, b.msgs[0])                             // first tap only; the rest never arrives
+        h.tick(flap: true)
+        for _ in 0..<(RaceSession.settleTimeoutFrames + 400) where h.phase == .racing { h.tick(flap: false) }
+        XCTAssertEqual(h.phase, .results, "an opponent that never reports cannot hold the results forever")
+        let row = try XCTUnwrap(h.standings.first { !$0.isMe })
+        XCTAssertNil(row.verified, "never shown as verified")
+    }
+
     func testPlayAgainStartsNewRaceNumber() async {
         let (_, h, g) = await makePair()
         h.hostStart()

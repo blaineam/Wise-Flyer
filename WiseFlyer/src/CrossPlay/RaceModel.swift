@@ -121,7 +121,7 @@ final class RaceModel: ObservableObject {
 
     private func evaluateFinish() {
         guard phase == .racing, let r = session, r.me.dead else { return }
-        if r.isOver(myId: lobby.myId ?? -1) { phase = .results }
+        if r.isFinal(myId: lobby.myId ?? -1) { phase = .results }
     }
 
     /// While dead and waiting for others, keep the clock running (their re-sims advance on it).
