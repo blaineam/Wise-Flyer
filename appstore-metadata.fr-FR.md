@@ -31,7 +31,7 @@ hibou,voler,oiseau,labyrinthe,nuit,sombre,esquive,niveaux,arcade,jeu rapide,méd
 Un jeu de hibou volant, avec une musique géniale et un score à battre !
 
 ## whats_new
-Corrige les parties Attaque de Game Center, où le tour de votre adversaire pouvait ne pas se charger. Plus sûr et plus stable aussi : les données de partie endommagées ou falsifiées provenant de Messages et des liens sont désormais rejetées sans faire planter l’app.
+Les résultats de la course attendent désormais le score final de chaque ami au lieu d'afficher une estimation ; si un score n'arrive jamais, un petit point d'interrogation l'indique. Connexion de course également plus stable.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

@@ -4,6 +4,8 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+## [1.10.5] - 2026-12-13
+
 ### Fixed
 
 - Race: the results screen no longer appears on a guess. With a slow connection,

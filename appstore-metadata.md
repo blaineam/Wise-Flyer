@@ -29,7 +29,7 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Fixes Game Center Attack matches, where your opponent's turn could fail to load. Also more secure and stable: damaged or tampered match data from Messages and links is now rejected safely instead of crashing the app.
+Race results now wait for each friend's final score instead of showing a guess, and if a score never arrives the results say so with a small question mark. Plus a steadier race connection.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

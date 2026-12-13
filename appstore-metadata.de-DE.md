@@ -31,7 +31,7 @@ Eule,Vogel,fliegen,flattern,Labyrinth,Nacht,dunkel,ausweichen,Level,Zeitvertreib
 Ein Eulen-Flugspiel mit cooler Musik und einer Highscore-Liste, die es zu knacken gilt!
 
 ## whats_new
-Behebt Game-Center-Angriffspartien, bei denen der Zug deines Gegners nicht geladen werden konnte. Außerdem sicherer und stabiler: Beschädigte oder manipulierte Spieldaten aus Nachrichten und Links werden jetzt sicher abgelehnt, statt die App zum Absturz zu bringen.
+Die Ergebnisse eines Rennens warten jetzt auf den Endstand jedes Freundes, statt einen Schätzwert zu zeigen. Kommt ein Stand nie an, erscheint ein kleines Fragezeichen. Außerdem eine stabilere Rennverbindung.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

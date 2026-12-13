@@ -31,7 +31,7 @@ gufo,volo,uccello,labirinto,notte,buio,schivare,livelli,medaglia,passatempo,arca
 Un gioco di volo con un gufo, musica trascinante e un punteggio record da battere!
 
 ## whats_new
-Corregge le partite Attacco di Game Center, in cui il turno dell’avversario poteva non caricarsi. Inoltre è più sicura e stabile: i dati di partita danneggiati o manomessi provenienti da Messaggi e link ora vengono rifiutati in sicurezza invece di bloccare l’app.
+I risultati della gara ora aspettano il punteggio finale di ogni amico invece di mostrare una stima; se un punteggio non arriva, compare un piccolo punto interrogativo. Inoltre, una connessione di gara più stabile.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

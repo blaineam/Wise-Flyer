@@ -31,7 +31,7 @@ búho,volar,pájaro,aleteo,laberinto,esquivar,niveles,noche,juego rápido,arcade
 ¡Un juego de vuelo con búhos, música genial y un marcador que superar!
 
 ## whats_new
-Corrige las partidas de Ataque de Game Center, en las que el turno de tu oponente podía no cargarse. Además, es más seguro y estable: los datos de partida dañados o manipulados de Mensajes y enlaces ahora se rechazan de forma segura en lugar de cerrar la app.
+Los resultados de la carrera ahora esperan la puntuación final de cada amigo en lugar de mostrar una suposición; si una puntuación no llega, se indica con un pequeño signo de interrogación. Además, una conexión de carrera más estable.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

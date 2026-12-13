@@ -31,7 +31,7 @@ coruja,pássaro,voar,labirinto,noite,escuro,desviar,fases,jogo casual,medalha,ar
 Um jogo de coruja voadora com música massa e um placar pra você superar!
 
 ## whats_new
-Corrige as partidas de Ataque do Game Center, nas quais a vez do oponente podia não carregar. Também mais seguro e estável: dados de partida danificados ou adulterados vindos do Mensagens e de links agora são rejeitados com segurança, em vez de travar o app.
+Os resultados da corrida agora aguardam a pontuação final de cada amigo em vez de mostrar um palpite; se uma pontuação não chegar, aparece um pequeno ponto de interrogação. Também há uma conexão de corrida mais estável.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/
