@@ -551,11 +551,19 @@ class iMessageMatchProvider {
     /// Returns true if a more recent state was restored
     static func restoreSavedMatchStateIfNeeded(into match: inout PortableAttackMatch, localPlayerID: String) -> Bool {
         let key = savedMatchStateKey(matchID: match.matchID)
-        guard let encoded = UserDefaults.standard.string(forKey: key),
-              let savedMatch = PortableAttackMatch.decode(from: encoded) else {
+        guard let encoded = UserDefaults.standard.string(forKey: key) else {
             #if DEBUG
             print("🔵 No saved match state found for \(match.matchID.prefix(8))...")
             #endif
+            return false
+        }
+        // decode(from:) validates the match and returns nil when the current round is missing or the data is
+        // unreadable. That copy can never be restored, so clear it instead of failing on it at every launch.
+        guard let savedMatch = PortableAttackMatch.decode(from: encoded) else {
+            #if DEBUG
+            print("🔴 Saved match state can't be decoded, clearing")
+            #endif
+            UserDefaults.standard.removeObject(forKey: key)
             return false
         }
 
