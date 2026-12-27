@@ -22,6 +22,9 @@ Medals:
 
 Enjoy!
 
+This uses Apple's Standard Terms of Use (EULA):
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-waster, medal, flayer
 
@@ -29,7 +32,7 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Race results now wait for each friend's final score instead of showing a guess, and if a score never arrives the results say so with a small question mark. Plus a steadier race connection.
+A small maintenance update. No new features or changes to how the app works.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

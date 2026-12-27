@@ -2,6 +2,10 @@
 
 All notable changes to Wise Flyer are documented here.
 
+## [1.10.6] - 2026-12-24
+
+Maintenance release: no new features or changes to how the app works.
+
 ## [Unreleased]
 
 ## [1.10.5] - 2026-12-13
