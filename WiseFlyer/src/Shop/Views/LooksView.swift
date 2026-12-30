@@ -422,7 +422,7 @@ enum TrailArt {
         case "stardust": Color(red: 0.72 + 0.28 * t, green: 0.55 + 0.4 * t, blue: 1)
         case "petals": Color(red: 1, green: 0.45 + 0.4 * t, blue: 0.65 + 0.25 * t)
         case "bubbles": Color(red: 0.4 + 0.5 * t, green: 0.8 + 0.2 * t, blue: 1)
-        case "comet": Color(red: 0.75 + 0.25 * t, green: 0.2 + 0.6 * t, blue: 0.55 + 0.1 * t)
+        case "comet": Color(red: 0.55 + 0.45 * t, green: 0.12 + 0.42 * t, blue: 0.66 - 0.26 * t)
         case "snow": Color(red: 0.65 + 0.35 * t, green: 0.85 + 0.15 * t, blue: 1)
         default: Color(red: 0.75 + 0.25 * t, green: 0.82 + 0.18 * t, blue: 1)
         }

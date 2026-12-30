@@ -8539,59 +8539,6 @@
         }
       }
     },
-    "Everything in Wise Flyer and in all my other games.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles in Wise Flyer und in allen meinen anderen Spielen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo lo de Wise Flyer y de todos mis otros juegos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout Wise Flyer et tout le contenu de mes autres jeux."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutto in Wise Flyer e in tutti gli altri miei giochi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wise Flyerとほかのすべてのゲームの全コンテンツ。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wise Flyer와 저의 다른 모든 게임의 전체 콘텐츠."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tudo no Wise Flyer e em todos os meus outros jogos."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wise Flyer 和我其他所有游戏的全部内容。"
-          }
-        }
-      }
-    },
     "Every game and every app I make.": {
       "extractionState": "manual",
       "localizations": {
@@ -12245,6 +12192,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "经典"
+          }
+        }
+      }
+    },
+    "Everything in every game I make.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles in jedem meiner Spiele."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo, en cada juego que hago."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout, dans chacun de mes jeux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto, in ogni gioco che creo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私が作るすべてのゲームの全コンテンツ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제가 만드는 모든 게임의 전체 콘텐츠."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo, em cada jogo que eu faço."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我每一款游戏的全部内容。"
           }
         }
       }

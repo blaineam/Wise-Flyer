@@ -84,7 +84,7 @@ enum FlyerPaywall {
         let colors = [Color(red: 1.0, green: 0.37, blue: 0.62), Color(red: 0.48, green: 0.25, blue: 0.88)]
         return SuiteShowcaseContent.Bundle(
             tier: .playerWon, title: "Player Won",
-            detail: String(localized: "Everything in Wise Flyer and in all my other games."),
+            detail: String(localized: "Everything in every game I make."),
             art: AnyViewBox(IconWall(families: ["games"], colors: colors)))
     }
 
