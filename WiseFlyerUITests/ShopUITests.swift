@@ -42,6 +42,35 @@ final class ShopUITests: WiseFlyerUITestCase {
         waitForHittable(target)
     }
 
+    /// Brings something on the plans screen to where a tap lands on it. The buy panel (its choices, then the button)
+    /// lies over the bottom of the page on a phone; on a wide screen the choices have a column of their own.
+    private func scrollOnPlans(to target: XCUIElement) {
+        waitForExistence(target)
+        let buy = app.buttons["SuiteShowcaseBuy"]
+        waitForExistence(buy)
+        for _ in 0..<24 {
+            let page = element("SuiteShowcasePage").frame
+            let f = target.frame
+            let beside = buy.frame.minX >= page.maxX
+            let choices = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'SuiteOffer.'"))
+            let panelTop = choices.allElementsBoundByIndex.map(\.frame.minY).reduce(buy.frame.minY, min)
+            let inSidebar = beside && f.midX > page.maxX
+            let bottom = inSidebar ? buy.frame.minY - 20 : beside ? page.maxY - 40 : panelTop - 40
+            let top = page.minY + 90
+            let x = inSidebar ? buy.frame.minX + 4 : page.minX + 12
+            let room = bottom - top - 20
+            let distance: CGFloat
+            if f.midY > bottom { distance = -min(f.midY - bottom + 60, room) }
+            else if f.midY < top { distance = min(top - f.midY + 60, room) }
+            else { break }
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: x, dy: distance < 0 ? bottom - 10 : top + 10))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                        withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        waitForHittable(target)
+    }
+
     private func bought(_ session: SKTestSession, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let found = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             session.allTransactions().contains { $0.productIdentifier == id }
@@ -167,7 +196,7 @@ final class ShopUITests: WiseFlyerUITestCase {
         waitForExistence(app.buttons["SuiteOffer.\(prefix)everything"])
         for pack in ["owlcolors", "aurora", "space"] {
             let tile = element("SuitePack.\(prefix)pack.\(pack)")
-            scrollTo(tile)
+            scrollOnPlans(to: tile)
             shot("plans-\(pack)")
         }
     }
@@ -177,7 +206,7 @@ final class ShopUITests: WiseFlyerUITestCase {
         launchShop("paywall")
         waitForExistence(app.buttons["SuiteOffer.\(prefix)everything"])
         let suite = element("SuiteBundle.suite")
-        scrollTo(suite)
+        scrollOnPlans(to: suite)
         suite.tap()
         for (plan, price) in [("monthly", "14.99"), ("yearly", "119.99")] {
             let offer = app.buttons["SuiteOffer.\(prefix)suite.suite.\(plan)"]
@@ -196,7 +225,7 @@ final class ShopUITests: WiseFlyerUITestCase {
         launchShop("paywall")
         waitForExistence(app.buttons["SuiteOffer.\(prefix)everything"])
         let ultimate = element("SuiteBundle.ultimate")
-        scrollTo(ultimate)
+        scrollOnPlans(to: ultimate)
         shot("plans-bundles")
         ultimate.tap()
         for (plan, price) in [("monthly", "17.99"), ("yearly", "149.99"), ("lifetime", "499.99")] {
@@ -207,7 +236,7 @@ final class ShopUITests: WiseFlyerUITestCase {
         shot("plans-ultimate")
         app.buttons["SuiteShowcaseBack"].tap()
         let playerWon = element("SuiteBundle.playerwon")
-        scrollTo(playerWon)
+        scrollOnPlans(to: playerWon)
         playerWon.tap()
         let monthly = app.buttons["SuiteOffer.\(prefix)suite.playerwon.monthly"]
         waitForHittable(monthly)

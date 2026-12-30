@@ -81,7 +81,8 @@ final class SuiteShop {
         #else
         let stores: [any SuiteEntitlementStore] = [keychain, CloudKitEntitlementStore(containerID: SuiteGate.cloudContainer)]
         #endif
-        return SuiteAccess(verifier: verifier, stores: stores,
+        // A UI test starts with nothing owned: a membership one test bought must not stay in the keychain for the next.
+        return SuiteAccess(verifier: verifier, stores: UITestMode.isActive ? [] : stores,
                            own: StoreKitSuiteSource(bundleID: SuiteGate.bundleID), catalog: catalog)
     }
 
