@@ -38,7 +38,7 @@ Wise Flyer
 
 在 Wise Flyer 免费之前就已购买？全部内容都归你所有，现在和以后都是。
 
-Player Won 和 Ultimate 订阅也包含 Wise Flyer 的全部内容。订阅会自动续期，直到你在 Apple 账户设置中取消。
+Miller Suite、Player Won 和 Ultimate 订阅也包含 Wise Flyer 的全部内容。订阅会自动续期，直到你在 Apple 账户设置中取消。
 
 使用条款: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 

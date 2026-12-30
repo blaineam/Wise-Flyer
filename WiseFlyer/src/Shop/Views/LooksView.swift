@@ -44,7 +44,7 @@ extension LookKind {
 }
 
 struct LooksView: View {
-    /// Opens the plans: everything at once, Player Won and Ultimate.
+    /// Opens the plans: everything at once, and the plans.
     let onSeeAll: () -> Void
     let onClose: () -> Void
 

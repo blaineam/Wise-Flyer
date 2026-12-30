@@ -47,8 +47,7 @@ enum FlyerPaywall {
             sections: sections,
             featured: [FlyerProduct.endless, FlyerProduct.everything],
             preselected: FlyerProduct.everything,
-            bundlesTitle: String(localized: "Or unlock every game I make"),
-            bundles: [playerWon, ultimate],
+            bundles: [playerWon, millerSuite, ultimate],
             freeNote: String(localized: "Free for everyone: levels 1 to 25 as often as you like, and every match with friends."),
             supportNote: String(localized: "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way."),
             termsURL: FlyerPaywallView.termsURL, privacyURL: FlyerPaywallView.privacyURL)
@@ -84,6 +83,14 @@ enum FlyerPaywall {
             tier: .playerWon, title: "Player Won",
             detail: String(localized: "Everything in every game I make."),
             art: AnyViewBox(IconWall(families: ["games"], colors: colors)))
+    }
+
+    private static var millerSuite: SuiteShowcaseContent.Bundle {
+        let colors = [Color(red: 0.06, green: 0.55, blue: 0.70), Color(red: 0.20, green: 0.30, blue: 0.82)]
+        return SuiteShowcaseContent.Bundle(
+            tier: .suite, title: "Miller Suite",
+            detail: String(localized: "Everything in every utility app I make."),
+            art: AnyViewBox(IconWall(families: ["utilities"], colors: colors)))
     }
 
     private static var ultimate: SuiteShowcaseContent.Bundle {

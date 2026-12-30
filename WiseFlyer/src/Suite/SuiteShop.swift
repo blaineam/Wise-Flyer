@@ -2,7 +2,7 @@
 //  SuiteShop.swift
 //  WiseFlyer
 //
-//  StoreKit side of Player Won and Ultimate. A purchase made here is shared
+//  StoreKit side of Miller Suite, Player Won and Ultimate. A purchase made here is shared
 //  with the other apps through the keychain group and iCloud.
 //
 

@@ -38,7 +38,7 @@ Wise Flyer
 
 Wise Flyer가 무료가 되기 전에 구매하셨나요? 지금도 앞으로도 모든 것이 회원님 것입니다.
 
-Player Won 및 Ultimate 구독에도 Wise Flyer 전체가 포함됩니다. Apple 계정 설정에서 해지할 때까지 자동으로 갱신됩니다.
+Miller Suite, Player Won 및 Ultimate 구독에도 Wise Flyer 전체가 포함됩니다. Apple 계정 설정에서 해지할 때까지 자동으로 갱신됩니다.
 
 이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 

@@ -38,7 +38,7 @@ Optional im Spiel:
 
 Du hast Wise Flyer gekauft, bevor es kostenlos wurde? Dann gehört dir alles, jetzt und später.
 
-Auch die Abos Player Won und Ultimate enthalten ganz Wise Flyer. Sie verlängern sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst.
+Auch die Abos Miller Suite, Player Won und Ultimate enthalten ganz Wise Flyer. Sie verlängern sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst.
 
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 

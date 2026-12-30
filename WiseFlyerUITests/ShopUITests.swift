@@ -172,6 +172,25 @@ final class ShopUITests: WiseFlyerUITestCase {
         }
     }
 
+    func testMillerSuiteIsSoldHereToo() throws {
+        let session = try store()
+        launchShop("paywall")
+        waitForExistence(app.buttons["SuiteOffer.\(prefix)everything"])
+        let suite = element("SuiteBundle.suite")
+        scrollTo(suite)
+        suite.tap()
+        for (plan, price) in [("monthly", "14.99"), ("yearly", "119.99")] {
+            let offer = app.buttons["SuiteOffer.\(prefix)suite.suite.\(plan)"]
+            waitForExistence(offer)
+            XCTAssertTrue(offer.label.contains(price), offer.label)
+        }
+        shot("plans-millersuite")
+        app.buttons["SuiteOffer.\(prefix)suite.suite.monthly"].tap()
+        waitForExistence(element("SuiteRenewalLine"))
+        app.buttons["SuiteShowcaseBuy"].tap()
+        bought(session, prefix + "suite.suite.monthly")
+    }
+
     func testPlayerWonAndUltimate() throws {
         let session = try store()
         launchShop("paywall")

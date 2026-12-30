@@ -19,13 +19,13 @@ everything, now and later.
   fireworks, with a live preview that plays itself. Maps can be shuffled every
   round. The bird's body, the gaps and the speed are the same in every look.
 - Purchases: endless levels, twelve packs, and "Everything", which includes
-  packs added later. Player Won and Ultimate include all of it.
+  packs added later. Miller Suite, Player Won and Ultimate include all of it.
 - A plans screen on MillerSuite's shared design.
 
 ### Changed
 
-- Wise Flyer counts as a game: it sells Player Won and Ultimate, not Miller
-  Suite. This replaces the 1.10.7 screen, which was never released.
+- Wise Flyer counts as both a game and a utility: it sells Miller Suite, Player
+  Won and Ultimate.
 
 ## [1.10.7] - 2026-12-29 (not released)
 

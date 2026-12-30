@@ -4,7 +4,7 @@
 //
 //  StoreKit side of the game's own purchases: endless levels, the packs and
 //  everything at once. What it finds out goes to the Hangar, where the game asks.
-//  Player Won and Ultimate are sold and read by SuiteShop.
+//  Miller Suite, Player Won and Ultimate are sold and read by SuiteShop.
 //
 
 import Foundation

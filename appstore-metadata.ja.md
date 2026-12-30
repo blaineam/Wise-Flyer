@@ -38,7 +38,7 @@ Wise Flyer
 
 無料になる前にWise Flyerを購入された方は、今も今後もすべてご利用いただけます。
 
-Player WonとUltimateのサブスクリプションにもWise Flyerの全内容が含まれます。Appleアカウントの設定で解約するまで自動的に更新されます。
+Miller Suite、Player WonとUltimateのサブスクリプションにもWise Flyerの全内容が含まれます。Appleアカウントの設定で解約するまで自動的に更新されます。
 
 利用規約: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 

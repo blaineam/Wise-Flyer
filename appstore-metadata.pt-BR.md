@@ -38,7 +38,7 @@ Opcional, dentro do jogo:
 
 Comprou o Wise Flyer antes de ele ficar grátis? Tudo é seu, agora e depois.
 
-As assinaturas Player Won e Ultimate também incluem todo o Wise Flyer. Elas são renovadas automaticamente até você cancelar nos ajustes da sua conta Apple.
+As assinaturas Miller Suite, Player Won e Ultimate também incluem todo o Wise Flyer. Elas são renovadas automaticamente até você cancelar nos ajustes da sua conta Apple.
 
 Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 

@@ -36,7 +36,7 @@ Optional, in the game:
 
 Bought Wise Flyer before it became free? Everything is yours, now and later.
 
-Player Won and Ultimate subscriptions also include all of Wise Flyer. They renew automatically until you cancel in your Apple Account settings.
+Miller Suite, Player Won and Ultimate subscriptions also include all of Wise Flyer. They renew automatically until you cancel in your Apple Account settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
@@ -54,13 +54,13 @@ Version 1.11.0 (51) turns Wise Flyer from a paid app into a free one with option
 
 What is free: the classic game up to level 25, all Attack matches, races with friends, and the iMessage game.
 
-What is sold (19 products, all on the plans screen):
+What is sold (21 products, all on the plans screen):
 - Endless levels, com.cenode.TechyOwlFlyer.endless
 - Everything (endless levels and every pack, now and later), com.cenode.TechyOwlFlyer.everything
 - Six maps and six look packs, com.cenode.TechyOwlFlyer.pack.*
-- Player Won monthly and yearly, and Ultimate monthly and yearly (auto-renewable), and Ultimate Lifetime (one payment). These cover this game and the developer's other games (Player Won) or all of the developer's apps and games (Ultimate).
+- Miller Suite, Player Won and Ultimate, each monthly and yearly (auto-renewable), and Ultimate Lifetime (one payment). These cover this game and the developer's other utility apps (Miller Suite), other games (Player Won) or all of them (Ultimate).
 
-Where to find it: on the title screen tap LOOKS at the top right, then "Everything, now and later" at the bottom. Or tap the info button at the top right, then "Endless levels, packs and plans", the first row. Scroll down for the packs, the maps, Player Won and Ultimate; tap a pack or a plan to select it, and the button at the bottom buys what is selected. Restore, Redeem code, Terms of Use and Privacy Policy are under the button.
+Where to find it: on the title screen tap LOOKS at the top right, then "Everything, now and later" at the bottom. Or tap the info button at the top right, then "Endless levels, packs and plans", the first row. Scroll down for the packs, the maps, Player Won, Miller Suite and Ultimate; tap a pack or a plan to select it, and the button at the bottom buys what is selected. Restore, Redeem code, Terms of Use and Privacy Policy are under the button.
 
 Each pack can also be tried and bought in LOOKS: pick Maps, Birds, Pipes, Trails or Fireworks, tap a locked one to see it in the preview, and the buy button appears.
 

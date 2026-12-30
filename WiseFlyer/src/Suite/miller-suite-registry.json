@@ -12,6 +12,7 @@
     "com.blaineam.revela"
   ],
   "utilities": [
+    "com.cenode.TechyOwlFlyer",
     "com.blainemiller.Deepsi",
     "com.blainemiller.Blip",
     "com.blaineam.kith",

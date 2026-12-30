@@ -16,7 +16,7 @@ struct FlyerAccess: Equatable, Sendable {
     var owned: Set<String> = []
     /// Bought the app when it cost money: keeps everything, also what comes later.
     var earlierBuyer = false
-    /// Player Won or Ultimate, from this app or another one.
+    /// Miller Suite, Player Won or Ultimate, from this app or another one.
     var member = false
     /// Whether the App Store has said who this player is, now or on an earlier
     /// launch. Until then nobody is stopped: they may well have paid.

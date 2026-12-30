@@ -8486,55 +8486,55 @@
         }
       }
     },
-    "Or unlock every game I make": {
+    "Everything in every utility app I make.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oder schalte alle meine Spiele frei"
+            "value": "Alles in jedem meiner Dienstprogramme."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "O desbloquea todos mis juegos"
+            "value": "Todo, en cada utilidad que hago."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou débloquez tous mes jeux"
+            "value": "Tout, dans chacun de mes utilitaires."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oppure sblocca tutti i miei giochi"
+            "value": "Tutto, in ogni utility che creo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "または、私が作るすべてのゲームを解除"
+            "value": "私が作るすべてのユーティリティアプリの全コンテンツ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "또는 제가 만드는 모든 게임을 잠금 해제"
+            "value": "제가 만드는 모든 유틸리티 앱의 전체 콘텐츠."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou desbloqueie todos os meus jogos"
+            "value": "Tudo, em cada utilitário que eu faço."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "或解锁我制作的每一款游戏"
+            "value": "我每一款实用工具 App 的全部内容。"
           }
         }
       }
