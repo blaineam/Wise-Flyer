@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "map_mesa_near.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
