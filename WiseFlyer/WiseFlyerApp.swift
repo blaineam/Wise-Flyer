@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVFoundation
+import MillerSuite
 
 @main
 struct WiseFlyerApp: SwiftUI.App {
@@ -41,6 +42,8 @@ struct WiseFlyerApp: SwiftUI.App {
     var body: some SwiftUI.Scene {
         SwiftUI.WindowGroup {
             GameView()
+                // One level above the game's own sheets, which SwiftUI allows only one of.
+                .suiteOffer(PlansOffer.center) { FlyerPaywallView(onClose: { PlansOffer.center.isPresented = false }) }
                 // Finishes purchases and shares membership; shows nothing.
                 .onAppear {
                     SuiteShop.shared.start()

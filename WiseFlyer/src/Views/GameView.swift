@@ -311,6 +311,7 @@ struct GameView: View {
             ))
             }
         }
+        .onChange(of: viewModel.phase) { _, phase in PlansOffer.round(phase, score: viewModel.currentScore) }
         .onOpenURL { url in
             handleDeepLink(url)
         }

@@ -4,6 +4,8 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+The shop shows itself once, after the first flight that earns a medal, while Get Ready waits. Later offers are at least 30 and 90 days apart, and never near a review request.
+
 ## [1.11.0] - 2026-12-30
 
 Free to play, with optional purchases. Everyone who bought the app before keeps

@@ -31,6 +31,7 @@ struct FlyerPaywallView: View {
         SuiteShowcaseView(store: store, content: FlyerPaywall.content(), style: FlyerPaywall.style, focus: focus) { _ in onClose() }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("paywall.screen")
+            .onAppear { PlansOffer.center.plansOpened() }
     }
 }
 

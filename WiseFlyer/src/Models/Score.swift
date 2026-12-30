@@ -31,7 +31,10 @@ struct Score {
 
                 // Track new best score for app store rating
                 AppStoreRatingManager.shared.incrementSignificantActionCount()
-                AppStoreRatingManager.shared.requestReviewIfAppropriate()
+                // Never within a week of the shop.
+                Task { @MainActor in
+                    if PlansOffer.center.mayAskForReview { AppStoreRatingManager.shared.requestReviewIfAppropriate() }
+                }
 
                 // Notify caller of new best score
                 #if DEBUG
