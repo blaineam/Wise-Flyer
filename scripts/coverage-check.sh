@@ -141,6 +141,9 @@ EXCLUDE = [
     "*/SourcePackages/*",
     # Sibling Tether package (TetherKit, with its own tests) is shared cross-play transport, not Wise Flyer app logic.
     "*/Tether/swift/*",
+    # Vendored MillerSuite (tested in its own repo) and the StoreKit/keychain glue of the Suite screen.
+    # The screen's rules (src/Suite/SuiteGate.swift) count.
+    "*/Packages/MillerSuite/*", "*/WiseFlyer/src/Suite/SuiteShop.swift",
 ]
 files = {}
 for t in d["targets"]:

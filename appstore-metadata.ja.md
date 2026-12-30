@@ -24,6 +24,8 @@ Wise Flyer
 
 さあ、楽しんで！
 
+利用規約: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 フクロウ,鳥,横スクロール,アクション,暇つぶし,ミニゲーム,無料,迷路,夜,回避,ジャンプ,簡単,片手
 
@@ -31,7 +33,7 @@ Wise Flyer
 かっこいい音楽とハイスコアへの挑戦が楽しめる、フクロウのフライトゲーム！
 
 ## whats_new
-レースの結果は、推測値ではなく各フレンドの最終スコアを待って表示されるようになりました。スコアが届かない場合は小さなクエスチョンマークで示します。レース接続もより安定しました。
+情報画面にMiller Suiteのページを追加しました。開発者の他のアプリ向けの任意のプランです。Wise Flyerに有料機能はなく、ゲームの内容は変わりません。
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

@@ -24,6 +24,8 @@ Medaglie:
 
 Buon divertimento!
 
+Condizioni d’uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 gufo,volo,uccello,labirinto,notte,buio,schivare,livelli,medaglia,passatempo,arcade,rocket
 
@@ -31,7 +33,7 @@ gufo,volo,uccello,labirinto,notte,buio,schivare,livelli,medaglia,passatempo,arca
 Un gioco di volo con un gufo, musica trascinante e un punteggio record da battere!
 
 ## whats_new
-I risultati della gara ora aspettano il punteggio finale di ogni amico invece di mostrare una stima; se un punteggio non arriva, compare un piccolo punto interrogativo. Inoltre, una connessione di gara più stabile.
+La schermata Informazioni ora include una pagina Miller Suite con piani facoltativi per le altre app dello sviluppatore. Wise Flyer non ha funzioni a pagamento e il gioco non cambia.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

@@ -24,6 +24,8 @@ Wise Flyer
 
 즐겨 보세요!
 
+이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 올빼미,새,플래피,플랩,미로,야간,장애물,회피,피하기,아케이드,캐주얼,단순게임,심심풀이,메달,도전
 
@@ -31,7 +33,7 @@ Wise Flyer
 멋진 음악과 도전할 최고 점수가 기다리는 올빼미 비행 게임!
 
 ## whats_new
-레이스 결과가 추정값 대신 각 친구의 최종 점수를 기다린 후 표시됩니다. 점수가 도착하지 않으면 작은 물음표로 표시됩니다. 레이스 연결도 더 안정적입니다.
+정보 화면에 개발자의 다른 앱을 위한 선택형 요금제를 안내하는 Miller Suite 페이지가 추가되었습니다. Wise Flyer에는 유료 기능이 없으며 게임은 달라지지 않습니다.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

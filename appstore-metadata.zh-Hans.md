@@ -24,6 +24,8 @@ Wise Flyer
 
 尽情享受吧！
 
+使用条款: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 猫头鹰,飞行,小鸟,躲避,闯关,像素,横版,街机,休闲,单机,黑夜,反应,挑战,打发时间,上瘾,迷宫
 
@@ -31,7 +33,7 @@ Wise Flyer
 一款猫头鹰飞行游戏，配上炫酷音乐，还有等你打破的排行榜纪录！
 
 ## whats_new
-比赛结果现在会等待每位好友的最终得分，而不是显示预测值；如果某个得分始终未到，会以小问号标注。比赛连接也更稳定。
+“关于”页面新增 Miller Suite，为开发者的其他 App 提供可选方案。Wise Flyer 没有付费功能，游戏内容不变。
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

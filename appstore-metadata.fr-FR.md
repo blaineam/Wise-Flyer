@@ -24,6 +24,8 @@ Médailles :
 
 Bon vol !
 
+Conditions d’utilisation: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 hibou,voler,oiseau,labyrinthe,nuit,sombre,esquive,niveaux,arcade,jeu rapide,médaille,vol,plumes
 
@@ -31,7 +33,7 @@ hibou,voler,oiseau,labyrinthe,nuit,sombre,esquive,niveaux,arcade,jeu rapide,méd
 Un jeu de hibou volant, avec une musique géniale et un score à battre !
 
 ## whats_new
-Les résultats de la course attendent désormais le score final de chaque ami au lieu d'afficher une estimation ; si un score n'arrive jamais, un petit point d'interrogation l'indique. Connexion de course également plus stable.
+L’écran À propos propose désormais une page Miller Suite avec des formules facultatives pour les autres apps du développeur. Wise Flyer n’a aucune fonctionnalité payante et le jeu ne change pas.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

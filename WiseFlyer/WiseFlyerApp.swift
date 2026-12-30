@@ -38,6 +38,8 @@ struct WiseFlyerApp: SwiftUI.App {
     var body: some SwiftUI.Scene {
         SwiftUI.WindowGroup {
             GameView()
+                // Finishes purchases and shares membership; shows nothing.
+                .onAppear { SuiteShop.shared.start() }
                 .transaction { transaction in
                     if UITestMode.isActive { transaction.disablesAnimations = true }
                 }

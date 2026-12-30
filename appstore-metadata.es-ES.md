@@ -24,6 +24,8 @@ Medallas:
 
 ¡A disfrutar!
 
+Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 búho,volar,pájaro,aleteo,laberinto,esquivar,niveles,noche,juego rápido,arcade,medalla,oscuro
 
@@ -31,7 +33,7 @@ búho,volar,pájaro,aleteo,laberinto,esquivar,niveles,noche,juego rápido,arcade
 ¡Un juego de vuelo con búhos, música genial y un marcador que superar!
 
 ## whats_new
-Los resultados de la carrera ahora esperan la puntuación final de cada amigo en lugar de mostrar una suposición; si una puntuación no llega, se indica con un pequeño signo de interrogación. Además, una conexión de carrera más estable.
+La pantalla de información incluye ahora una página de Miller Suite con planes opcionales para las demás apps del desarrollador. Wise Flyer no tiene funciones de pago y el juego no cambia.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

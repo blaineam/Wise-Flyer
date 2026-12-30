@@ -24,6 +24,8 @@ Medalhas:
 
 Divirta-se!
 
+Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 coruja,pássaro,voar,labirinto,noite,escuro,desviar,fases,jogo casual,medalha,arcade
 
@@ -31,7 +33,7 @@ coruja,pássaro,voar,labirinto,noite,escuro,desviar,fases,jogo casual,medalha,ar
 Um jogo de coruja voadora com música massa e um placar pra você superar!
 
 ## whats_new
-Os resultados da corrida agora aguardam a pontuação final de cada amigo em vez de mostrar um palpite; se uma pontuação não chegar, aparece um pequeno ponto de interrogação. Também há uma conexão de corrida mais estável.
+A tela Sobre agora tem uma página do Miller Suite com planos opcionais para os outros apps do desenvolvedor. O Wise Flyer não tem recursos pagos e nada muda no jogo.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

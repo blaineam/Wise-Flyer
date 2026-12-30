@@ -22,6 +22,8 @@ Medals:
 
 Enjoy!
 
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-waster, medal, flayer
 
@@ -29,7 +31,14 @@ wise, owl, flyer, flap, bird, scroller, maze, night, dark, dodge. levels, time-w
 An Owl Flying game with cool music and a scoreboard to beat!
 
 ## whats_new
-Race results now wait for each friend's final score instead of showing a guess, and if a score never arrives the results say so with a small question mark. Plus a steadier race connection.
+The About sheet now has a Miller Suite page with optional plans for the maker's other apps. Wise Flyer has no paid features, and nothing in the game changes.
+
+## review_notes
+Version 1.10.7 adds one screen, "Miller Suite", which sells five optional products: Suite Monthly and Yearly, Ultimate Monthly and Yearly (auto-renewable), and Ultimate Lifetime (non-consumable).
+
+Where to find it: on the title screen (or after a round ends) tap the info button at the top right, scroll to the bottom of the About sheet and tap "Miller Suite". The row appears once the App Store has returned the products. The screen has the five plans with their prices, Restore purchases, Redeem offer code, Terms of Use and Privacy Policy. It is never shown during play and there is no popup.
+
+Wise Flyer has no paid features: nothing in the game is locked or changed by a purchase, and the screen says so. The plans unlock the paid features of the developer's other apps and games on the App Store (Suite: the other utility apps; Ultimate: all apps and games). Membership is shared with those apps through a shared keychain group and the user's own iCloud private database. There is no account.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

@@ -297,7 +297,9 @@ struct AboutView: View {
             Form {
                 SupportSection(app: .wiseFlyer)
                 LoveThisAppSection(app: .wiseFlyer)
+                SuiteEntrySection()
             }
+            .task { await SuiteShop.shared.load() }
             .accessibilityIdentifier("about.form")
             .navigationTitle(Text("About Wise Flyer"))
             .navigationBarTitleDisplayMode(.inline)

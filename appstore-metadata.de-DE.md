@@ -24,6 +24,8 @@ Medaillen:
 
 Viel Spaß!
 
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 Eule,Vogel,fliegen,flattern,Labyrinth,Nacht,dunkel,ausweichen,Level,Zeitvertreib,Medaille,Arcade
 
@@ -31,7 +33,7 @@ Eule,Vogel,fliegen,flattern,Labyrinth,Nacht,dunkel,ausweichen,Level,Zeitvertreib
 Ein Eulen-Flugspiel mit cooler Musik und einer Highscore-Liste, die es zu knacken gilt!
 
 ## whats_new
-Die Ergebnisse eines Rennens warten jetzt auf den Endstand jedes Freundes, statt einen Schätzwert zu zeigen. Kommt ein Stand nie an, erscheint ein kleines Fragezeichen. Außerdem eine stabilere Rennverbindung.
+Unter „Info“ gibt es jetzt eine Miller-Suite-Seite mit optionalen Abos für die anderen Apps des Entwicklers. Wise Flyer hat keine kostenpflichtigen Funktionen, und am Spiel ändert sich nichts.
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

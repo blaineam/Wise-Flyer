@@ -4,6 +4,16 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+## [1.10.7] - 2026-12-29
+
+### Added
+
+- A Miller Suite screen, opened from the About sheet: Suite and Ultimate monthly
+  and yearly plans and Ultimate Lifetime, with Restore purchases and Redeem
+  offer code. Wise Flyer has no paid features; the plans unlock paid features in
+  other apps, and nothing in the game changes. The row appears only when the App
+  Store lists the plans or one is already owned.
+
 ## [1.10.5] - 2026-12-13
 
 ### Fixed

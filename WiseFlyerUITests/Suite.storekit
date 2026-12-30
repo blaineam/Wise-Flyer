@@ -1,0 +1,134 @@
+{
+  "identifier": "5A1E5017",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "499.99",
+      "familyShareable": false,
+      "internalID": "6000000005",
+      "localizations": [
+        {
+          "description": "Ultimate Lifetime",
+          "displayName": "Ultimate Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.cenode.TechyOwlFlyer.suite.ultimate.lifetime",
+      "referenceName": "Ultimate Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21000001",
+      "localizations": [],
+      "name": "Miller Suite",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "17.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6000000001",
+          "localizations": [
+            {
+              "description": "Ultimate Monthly",
+              "displayName": "Ultimate Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.cenode.TechyOwlFlyer.suite.ultimate.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Ultimate Monthly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": null
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "149.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6000000002",
+          "localizations": [
+            {
+              "description": "Ultimate Yearly",
+              "displayName": "Ultimate Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.cenode.TechyOwlFlyer.suite.ultimate.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Ultimate Yearly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": {
+            "internalID": "6100000002",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          }
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6000000003",
+          "localizations": [
+            {
+              "description": "Suite Monthly",
+              "displayName": "Suite Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.cenode.TechyOwlFlyer.suite.suite.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Suite Monthly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": null
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "79.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6000000004",
+          "localizations": [
+            {
+              "description": "Suite Yearly",
+              "displayName": "Suite Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.cenode.TechyOwlFlyer.suite.suite.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Suite Yearly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": {
+            "internalID": "6100000004",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          }
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

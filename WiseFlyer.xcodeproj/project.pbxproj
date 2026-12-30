@@ -39,6 +39,9 @@
 		ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF13 /* GameView.swift */; };
 		ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF20 /* UITestMode.swift */; };
 		BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 18AA52A3F5F80DCA58557DBB /* MillerKit */; };
+		5A1E000000000000000000A1 /* MillerSuite in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1E000000000000000000A3 /* MillerSuite */; };
+		5A1E000000000000000000B1 /* SuiteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E000000000000000000B2 /* SuiteView.swift */; };
+		5A1E000000000000000000C1 /* SuiteGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E000000000000000000C2 /* SuiteGateTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -123,6 +126,8 @@
 		B11E5F00000000000000000D /* AttackSceneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackSceneTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000E /* GameViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTests.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
+		5A1E000000000000000000B2 /* SuiteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiteView.swift; sourceTree = "<group>"; };
+		5A1E000000000000000000C2 /* SuiteGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiteGateTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -202,6 +207,11 @@
 			path = WiseFlyerUITests;
 			sourceTree = "<group>";
 		};
+		5A1E000000000000000000D1 /* Suite */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Suite;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -234,6 +244,7 @@
 			files = (
 				BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */,
 				7A1C0DE0000000000000A001 /* TetherKit in Frameworks */,
+				5A1E000000000000000000A1 /* MillerSuite in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,6 +278,7 @@
 			children = (
 				0DDC139B2F0272890066727E /* Attack */,
 				7A1C0DE0000000000000B001 /* CrossPlay */,
+				5A1E000000000000000000D1 /* Suite */,
 				32EA22911DB6A0D500573C54 /* Controllers */,
 				32EA22971DB6A0D500573C54 /* Models */,
 				ABCDEF1234567890ABCDEF15 /* Views */,
@@ -362,6 +374,7 @@
 				B11E5F00000000000000000C /* SceneMechanicsTests.swift */,
 				B11E5F00000000000000000D /* AttackSceneTests.swift */,
 				B11E5F00000000000000000E /* GameViewModelTests.swift */,
+				5A1E000000000000000000C2 /* SuiteGateTests.swift */,
 				6D00497519424142008F317A /* Supporting Files */,
 			);
 			path = WiseFlyerTests;
@@ -380,6 +393,7 @@
 			children = (
 				ABCDEF1234567890ABCDEF13 /* GameView.swift */,
 				ABCDEF1234567890ABCDEF20 /* UITestMode.swift */,
+				5A1E000000000000000000B2 /* SuiteView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -470,11 +484,13 @@
 				0D296FA02F04FEC00061A173 /* Shared */,
 				0DDC139B2F0272890066727E /* Attack */,
 				7A1C0DE0000000000000B001 /* CrossPlay */,
+				5A1E000000000000000000D1 /* Suite */,
 			);
 			name = WiseFlyer;
 			packageProductDependencies = (
 				18AA52A3F5F80DCA58557DBB /* MillerKit */,
 				7A1C0DE0000000000000A003 /* TetherKit */,
+				5A1E000000000000000000A3 /* MillerSuite */,
 			);
 			productName = SprityBirdInSwift;
 			productReference = 6D00495F19424141008F317A /* WiseFlyer.app */;
@@ -556,6 +572,7 @@
 			packageReferences = (
 				C0FD0BF03CEA69DBEBFEAF66 /* XCRemoteSwiftPackageReference "MillerKit" */,
 				7A1C0DE0000000000000A002 /* XCLocalSwiftPackageReference "../../Tether/swift/TetherKit" */,
+				5A1E000000000000000000A2 /* XCLocalSwiftPackageReference "Packages/MillerSuite" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6D00496019424141008F317A /* Products */;
@@ -645,6 +662,7 @@
 				ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */,
 				ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */,
 				ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */,
+				5A1E000000000000000000B1 /* SuiteView.swift in Sources */,
 				32EA22A31DB6A0D500573C54 /* Score.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -669,6 +687,7 @@
 				A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */,
 				A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */,
 				A11E57E5700000000000000E /* GameViewModelTests.swift in Sources */,
+				5A1E000000000000000000C1 /* SuiteGateTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -794,7 +813,7 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -836,7 +855,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -988,7 +1007,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
@@ -1015,7 +1034,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
@@ -1151,6 +1170,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../Tether/swift/TetherKit;
 		};
+		5A1E000000000000000000A2 /* XCLocalSwiftPackageReference "Packages/MillerSuite" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MillerSuite;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1173,6 +1196,10 @@
 		7A1C0DE0000000000000A003 /* TetherKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TetherKit;
+		};
+		5A1E000000000000000000A3 /* MillerSuite */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MillerSuite;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
