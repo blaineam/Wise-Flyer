@@ -46,32 +46,54 @@ enum FlyerPaywall {
             headline: String(localized: "The sky doesn't end at 25"),
             subheadline: String(localized: "Fly on forever, with the birds, trails and skies you pick."),
             hero: AnyViewBox(FlyerHero()),
-            sections: [
-                .card(.init(title: String(localized: "Endless levels"),
-                            detail: String(localized: "Keep going past 25, for gold, platinum and as far as you can stay up."),
-                            prices: [.init(FlyerProduct.endless)], art: AnyViewBox(PixelFill("art_endless")))),
-                .shelf(title: String(localized: "Make it yours"),
-                       detail: String(localized: "New birds, colors, pipes, trails and fireworks. Each pack is yours to keep."),
-                       packs: LookCatalog.looks.map(pack)),
-                .grid(title: String(localized: "New skies"),
-                      detail: String(localized: "Pick one, or let the game surprise you every round. Each brings its own pipes."),
-                      packs: LookCatalog.maps.map(pack)),
-                .card(.init(title: String(localized: "Everything"),
-                            detail: String(localized: "All of this in one payment, and every pack I add later."),
-                            prices: [.init(FlyerProduct.everything)], artHeight: 250, art: AnyViewBox(PixelFill("art_everything")))),
-            ],
+            sections: sections,
             featured: [FlyerProduct.endless, FlyerProduct.everything],
             preselected: FlyerProduct.everything,
             bundlesTitle: String(localized: "Or unlock every game I make"),
-            bundles: [
-                .init(tier: .playerWon, title: "Player Won", detail: String(localized: "Everything in Wise Flyer and in all my other games."),
-                      art: AnyViewBox(IconWall(families: ["games"], colors: [Color(red: 1.0, green: 0.37, blue: 0.62), Color(red: 0.48, green: 0.25, blue: 0.88)]))),
-                .init(tier: .ultimate, title: "Ultimate", detail: String(localized: "Every game and every app I make."),
-                      art: AnyViewBox(IconWall(families: ["games", "utilities"], colors: [Color(red: 0.20, green: 0.42, blue: 0.96), Color(red: 0.52, green: 0.26, blue: 0.90)]))),
-            ],
+            bundles: [playerWon, ultimate],
             freeNote: String(localized: "Free for everyone: levels 1 to 25 as often as you like, and every match with friends."),
             supportNote: String(localized: "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way."),
             termsURL: FlyerPaywallView.termsURL, privacyURL: FlyerPaywallView.privacyURL)
+    }
+
+    private static var sections: [SuiteShowcaseContent.Section] {
+        let endless = SuiteShowcaseContent.Card(
+            title: String(localized: "Endless levels"),
+            detail: String(localized: "Keep going past 25, for gold, platinum and as far as you can stay up."),
+            prices: [SuiteShowcaseContent.Price(FlyerProduct.endless)],
+            art: AnyViewBox(PixelFill("art_endless")))
+        let everything = SuiteShowcaseContent.Card(
+            title: String(localized: "Everything"),
+            detail: String(localized: "All of this in one payment, and every pack I add later."),
+            prices: [SuiteShowcaseContent.Price(FlyerProduct.everything)],
+            artHeight: 250,
+            art: AnyViewBox(PixelFill("art_everything")))
+        return [
+            .card(endless),
+            .shelf(title: String(localized: "Make it yours"),
+                   detail: String(localized: "New birds, colors, pipes, trails and fireworks. Each pack is yours to keep."),
+                   packs: LookCatalog.looks.map { pack($0) }),
+            .grid(title: String(localized: "New skies"),
+                  detail: String(localized: "Pick one, or let the game surprise you every round. Each brings its own pipes."),
+                  packs: LookCatalog.maps.map { pack($0) }),
+            .card(everything),
+        ]
+    }
+
+    private static var playerWon: SuiteShowcaseContent.Bundle {
+        let colors = [Color(red: 1.0, green: 0.37, blue: 0.62), Color(red: 0.48, green: 0.25, blue: 0.88)]
+        return SuiteShowcaseContent.Bundle(
+            tier: .playerWon, title: "Player Won",
+            detail: String(localized: "Everything in Wise Flyer and in all my other games."),
+            art: AnyViewBox(IconWall(families: ["games"], colors: colors)))
+    }
+
+    private static var ultimate: SuiteShowcaseContent.Bundle {
+        let colors = [Color(red: 0.20, green: 0.42, blue: 0.96), Color(red: 0.52, green: 0.26, blue: 0.90)]
+        return SuiteShowcaseContent.Bundle(
+            tier: .ultimate, title: "Ultimate",
+            detail: String(localized: "Every game and every app I make."),
+            art: AnyViewBox(IconWall(families: ["games", "utilities"], colors: colors)))
     }
 
     private static func pack(_ pack: LookPack) -> SuiteShowcaseContent.Pack {

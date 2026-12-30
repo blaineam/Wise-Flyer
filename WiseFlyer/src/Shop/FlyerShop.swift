@@ -175,7 +175,7 @@ final class FlyerShop {
 extension FlyerShop: SuiteShowcaseStore {
     /// Everything first, then endless levels and the packs, with the App Store's prices.
     var offers: [SuiteShowcaseOffer] {
-        FlyerProduct.all.compactMap { id in
+        FlyerProduct.all.compactMap { id -> SuiteShowcaseOffer? in
             guard let price = prices[id] else { return nil }
             let everything = id == FlyerProduct.everything
             return SuiteShowcaseOffer(

@@ -20,15 +20,17 @@ struct LevelLimitView: View {
     var body: some View {
         ZStack {
             Color(red: 0.03, green: 0.02, blue: 0.14).opacity(0.55).ignoresSafeArea()
-            ScrollView {
-                card
-                    .frame(maxWidth: 400)
-                    .padding(20)
-                    .frame(maxWidth: .infinity)
-                    .containerRelativeFrame(.vertical, alignment: .center) { height, _ in height }
+            GeometryReader { geo in
+                ScrollView {
+                    card
+                        .frame(maxWidth: 400)
+                        .padding(20)
+                        // In the middle when it fits, scrolling when it does not (small phones, large type).
+                        .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
         }
         .foregroundStyle(.white)
         .task { await shop.load() }
