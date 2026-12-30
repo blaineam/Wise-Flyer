@@ -15,6 +15,9 @@ struct WiseFlyerApp: SwiftUI.App {
         // before anything reads UserDefaults. A no-op in Release.
         UITestMode.configureAtLaunch()
 
+        // Was the game played here before it became free? Asked before this launch is counted.
+        Hangar.noteFirstLaunch(defaults: AppDefaults.store)
+
         // Configure audio session to prevent glitchy/choppy sounds
         configureAudioSession()
 
@@ -39,7 +42,10 @@ struct WiseFlyerApp: SwiftUI.App {
         SwiftUI.WindowGroup {
             GameView()
                 // Finishes purchases and shares membership; shows nothing.
-                .onAppear { SuiteShop.shared.start() }
+                .onAppear {
+                    SuiteShop.shared.start()
+                    FlyerShop.shared.start()
+                }
                 .transaction { transaction in
                     if UITestMode.isActive { transaction.disablesAnimations = true }
                 }

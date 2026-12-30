@@ -24,7 +24,8 @@
 //    -UITestRoundScore <n>            replaces the score of the next attack
 //                                     round (a crash scores 0; this reaches
 //                                     the win and tie results)
-//    -UITestRoute about|attack|attackError|matchEnd-win|matchEnd-loss
+//    -UITestRoute about|attack|attackError|matchEnd-win|matchEnd-loss|looks|paywall|levelLimit
+//    -UITestAccess free|endless|everything|<pack>,<pack>   what the player owns (default free)
 //
 
 import Foundation
@@ -55,6 +56,17 @@ enum UITestMode {
     static var seedsAttackFixtures: Bool { value(for: "-UITestAttackFixtures") != "empty" }
     static var forcedRoundScore: Int? { value(for: "-UITestRoundScore").flatMap(Int.init) }
     static var route: String? { value(for: "-UITestRoute") }
+
+    /// What the player owns when a UI test runs without a store. Screenshots show the full game.
+    static var ownedProducts: Set<String> {
+        if ScreenshotMode.isActive { return [FlyerProduct.everything] }
+        switch value(for: "-UITestAccess") {
+        case nil, "free": return []
+        case "endless": return [FlyerProduct.endless]
+        case "everything": return [FlyerProduct.everything]
+        case let packs?: return Set(packs.split(separator: ",").map { FlyerProduct.pack(String($0)) })
+        }
+    }
 
     /// The isolated defaults suite. Never the app's own domain.
     static let defaultsSuiteName = "com.cenode.TechyOwlFlyer.uitest"

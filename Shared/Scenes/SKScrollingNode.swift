@@ -45,6 +45,7 @@ class SKScrollingNode: SKSpriteNode {
         var total:CGFloat = 0.0;
         while(total < CGFloat(containerWidth) + image!.size.width) {
             let child = SKSpriteNode(imageNamed: imageNamed);
+            if imageNamed != FlightLook.floor(FlightLook.original) { child.texture?.filteringMode = .nearest }
             child.anchorPoint = CGPoint.zero;
             child.position = CGPoint(x: total, y: 0);
             result.addChild(child);

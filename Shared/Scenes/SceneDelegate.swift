@@ -15,4 +15,12 @@ protocol SceneDelegate {
     func eventBirdDeath()
     func eventGameOver(score: Int)
     func rankingsView() -> UIButton
+    /// The free levels are flown. The round is held in mid-air until
+    /// `Scene.armResume()` or `Scene.landAtLimit()`.
+    func eventLevelLimit(score: Int)
+}
+
+extension SceneDelegate {
+    /// Only the classic game has a limit; Attack, races and iMessage never call this.
+    func eventLevelLimit(score: Int) {}
 }

@@ -372,7 +372,11 @@ def cloud_sky(c):
     c.drawPaint(linear(0, 0, 0, 800, [(0, '#2a6fe8'), (.35, '#5aa9ff'), (.7, '#b4e0ff'), (.9, '#ffe4f2'), (1, '#fff4fa')])); x, y = 640, 175
     c.drawCircle(x, y, 190, radial(x, y, 190, [(0, ('#ffffff', .95)), (.2, ('#ffffff', .6)), (1, ('#ffffff', 0))])); c.drawCircle(x, y, 30, paint('#ffffff')); r = R(3)
     for i in range(16): puff(c, r.uniform(0, SW), r.uniform(120, 620), r.uniform(18, 46), '#ffffff', '#d8ecff', r, 7)
-    for i, col in enumerate(('#ff7f9f', '#ffb09a', '#fff0c9', '#a6efc4', '#8fc9ff', '#bba2ff')): c.drawArc(skia.Rect.MakeXYWH(230 + i * 8, 330 + i * 8, 560 - i * 16, 560 - i * 16), 180, 180, False, paint(col, .42, stroke=8.4, cap=False))
+    for bx, by, k, ca, cb in ((330, 300, 1.0, '#ff7fae', '#ffffff'), (742, 372, .62, '#8f7bff', '#e6deff'), (150, 210, .5, '#5a8cff', '#dbe8ff')):  # balloons
+        for j in range(5): c.drawOval(skia.Rect.MakeXYWH(bx - 34 * k * (1 - j * .22), by - 40 * k, 68 * k * (1 - j * .22), 80 * k), paint(ca if j % 2 == 0 else cb))
+        c.drawPath(poly([(bx - 17 * k, by + 33 * k), (bx + 17 * k, by + 33 * k), (bx + 7 * k, by + 48 * k), (bx - 7 * k, by + 48 * k)]), paint(ca)); c.drawOval(skia.Rect.MakeXYWH(bx - 24 * k, by - 34 * k, 16 * k, 34 * k), paint('#ffffff', .35))
+        for d in (-6, 6): c.drawLine(bx + d * k, by + 48 * k, bx + d * k, by + 60 * k, paint('#6a4fb8', stroke=1))
+        c.drawRoundRect(skia.Rect.MakeXYWH(bx - 8 * k, by + 59 * k, 16 * k, 11 * k), 2, 2, paint('#6a4fb8'))
 
 
 def island(c, x, y, w, r, castle=False, tree=True):

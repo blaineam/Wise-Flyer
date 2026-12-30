@@ -42,6 +42,28 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     /// Optional seeded random generator for deterministic pipe generation (Attack mode)
     var seededRandom: SeededRandom? = nil
     
+    /// What this round looks like. Set by `lookForNextRound` as a round starts.
+    var look = FlightLook.classic
+    /// Asked at the start of every round, so shuffled maps change from round to
+    /// round. nil keeps `look` (the iMessage game stays classic).
+    var lookForNextRound: (() -> FlightLook)?
+    private var trail: TrailNode?
+
+    /// The level a round is held at, asked each time a level is reached. nil
+    /// (the default, and always so in Attack, races and iMessage): no limit.
+    var levelLimit: (() -> Int?)?
+    /// Where a round stands with the level limit.
+    enum Hold: Equatable {
+        case none
+        /// The limit is reached; the round stops once the bird is clear of the pipes.
+        case approaching
+        /// Stopped in mid-air.
+        case held
+        /// Unlocked: the next tap flies on.
+        case ready
+    }
+    private(set) var hold: Hold = .none
+
     /// Set to true before startGame() to force iPhone-scale rendering (for iMessage extension on iPad)
     var forcePhoneScale: Bool = false
 
@@ -110,8 +132,12 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             return
         }
 
+        if let next = lookForNextRound { look = next() }
+        hold = .none
+        physicsWorld.speed = 1
+
         // Set background color to match the sky - prevents gray showing on rubber-band scroll
-        self.backgroundColor = SKColor(red: 0.31, green: 0.63, blue: 0.79, alpha: 1.0)
+        self.backgroundColor = MapInk.edge(look.map)
 
         // Override device scale if forced to phone scale (for iMessage on iPad)
         if forcePhoneScale && deviceScale != 1.0 {
@@ -141,6 +167,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         self.createScore();
         self.createObstacles();
         self.createBird();
+        self.createTrail();
 
         self.floor!.zPosition = self.bird!.zPosition + 1;
         if(self.sceneDelegate != nil) {
@@ -154,7 +181,13 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         let topPadding: CGFloat = 100
         let extendedSize = CGSize(width: self.frame.size.width, height: self.frame.size.height + topPadding)
 
-        self.back = SKScrollingNode.scrollingNode("back", containerSize: extendedSize);
+        if look.map == FlightLook.original {
+            self.back = SKScrollingNode.scrollingNode("back", containerSize: extendedSize);
+        } else {
+            let map = MapBackdrop.make(map: look.map, size: extendedSize)
+            map.worldSpeed = FLOOR_SCROLLING_SPEED
+            self.back = map
+        }
         self.back!.scrollingSpeed = BACK_SCROLLING_SPEED;
         self.back!.anchorPoint = CGPoint.zero;
         // Background positioned at origin - the extra height extends above the visible frame
@@ -180,6 +213,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         }
 
         self.scoreLabel.alpha = 0.2;
+        self.scoreLabel.fontColor = MapInk.score(look.map)
 
         // Remove from parent first if already added (prevents crash on restart)
         self.scoreLabel.removeFromParent()
@@ -187,7 +221,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
     
     func createFloor() {
-        self.floor = SKScrollingNode.scrollingNode("floor", containerWidth: self.frame.size.width) as SKScrollingNode;
+        self.floor = SKScrollingNode.scrollingNode(FlightLook.floor(look.map), containerWidth: self.frame.size.width) as SKScrollingNode;
         self.floor!.scrollingSpeed = FLOOR_SCROLLING_SPEED;
         self.floor!.anchorPoint = CGPoint.zero;
         self.floor!.name = "floor";
@@ -248,7 +282,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     }
 
     func createBird() {
-        self.bird = BirdNode.instance();
+        self.bird = BirdNode.instance(look: look.bird);
 
         // Scale bird size for iPad
         if deviceScale > 1.0 {
@@ -262,6 +296,21 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         self.bird!.name = "bird";
         self.addChild(bird!);
     }
+
+    private func createTrail() {
+        trail = TrailNode.make(look.trail, in: self, speed: FLOOR_SCROLLING_SPEED, scale: deviceScale)
+        if let trail, let bird {
+            trail.position = bird.position
+            addChild(trail)
+        }
+    }
+
+    /// A pipe from the chosen set. Every set is drawn to the same rectangle.
+    private func pipe(_ imageNamed: String) -> SKSpriteNode {
+        let node = SKSpriteNode(imageNamed: imageNamed)
+        if look.pipes != FlightLook.original { node.texture?.filteringMode = .nearest }
+        return node
+    }
     
     func createObstacles() {
         // Calculate optimal spacing based on bird physics and vertical offset range
@@ -272,7 +321,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         self.bottomPipes = [];
         self.topPipes = [];
         for i in 0 ..< self.nbObstacles {
-            let topPipe = SKSpriteNode(imageNamed: "pipe_top");
+            let topPipe = pipe(FlightLook.pipeTop(look.pipes));
             topPipe.anchorPoint = CGPoint.zero;
             // Scale pipes for iPad
             if deviceScale > 1.0 {
@@ -281,7 +330,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             self.addChild(topPipe);
             self.topPipes.append(topPipe);
 
-            let bottomPipe = SKSpriteNode(imageNamed: "pipe_bottom");
+            let bottomPipe = pipe(FlightLook.pipeBottom(look.pipes));
             bottomPipe.anchorPoint = CGPoint.zero;
             // Scale pipes for iPad
             if deviceScale > 1.0 {
@@ -303,6 +352,11 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         // A tap on the ATTACK / info buttons is not a flap and not a restart.
         if touchIsReservedForHUD(touches) { return }
+        switch hold {
+        case .none, .approaching: break
+        case .held: return
+        case .ready: flyOn(); return
+        }
         if(self.birdDeath) {
             self.startGame();
         } else {
@@ -321,13 +375,67 @@ class Scene : SKScene, SKPhysicsContactDelegate {
             return
         }
 
+        // Held in mid-air: the world stands still, the bird keeps flapping.
+        if hold == .held || hold == .ready { return }
+
         if(!self.birdDeath) {
             back.update(currentTime);
             floor.update(currentTime);
             bird.update(currentTime);
             self.updateObstacles(currentTime);
             self.updateScore(currentTime);
+            trail?.position = bird.position
+            if hold == .approaching && isClearOfPipes { holdAtLimit() }
         }
+    }
+
+    // MARK: - The level limit
+
+    /// Room on both sides of the bird, so a round that is carried on starts fair.
+    private var isClearOfPipes: Bool {
+        guard let bird else { return false }
+        let half = FlightLook.birdSize.width / 2 * deviceScale
+        return !topPipes.contains { $0.frame.maxX > bird.position.x - half && $0.frame.minX < bird.position.x + half }
+    }
+
+    private func holdAtLimit() {
+        hold = .held
+        physicsWorld.speed = 0
+        if let bird { bird.run(bird.flapForever, withKey: "flapForever") }
+        sceneDelegate?.eventLevelLimit(score: score)
+    }
+
+    /// The limit is gone (endless levels were just bought): the next tap flies on.
+    func armResume() {
+        guard hold == .held else { return }
+        hold = .ready
+    }
+
+    private func flyOn() {
+        hold = .none
+        physicsWorld.speed = 1
+        bird?.removeAction(forKey: "flapForever")
+        sceneDelegate?.eventPlay()
+        bird?.bounce()
+    }
+
+    /// Ends a held round here, as a finished flight and not as a crash.
+    func landAtLimit() {
+        guard hold == .held || hold == .ready, !birdDeath else { return }
+        hold = .none
+        birdDeath = true
+        FireworksNode.createFireworksCelebration(for: MedalTier.fromScore(score), in: self)
+        sceneDelegate?.eventBirdDeath()
+        sceneDelegate?.eventGameOver(score: score)
+    }
+
+    /// UI tests and screenshots: a round already held at `level`.
+    func stageAtLimit(_ level: Int) {
+        stageScreenshotGameplay()
+        score = level
+        scoreLabel.text = String(level)
+        bird?.startPlaying()
+        holdAtLimit()
     }
     
     func updateObstacles(_ currentTime: TimeInterval) {
@@ -472,6 +580,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
                 self.lastScoreTime = currentTime
                 run(SKAction.playSoundFileNamed("TechyOwlFlyerPassthough.mp3", waitForCompletion: false))
                 self.scoreLabel.text = NSString(format: "%lu", self.score) as String;
+                if hold == .none, let limit = levelLimit?(), score >= limit { hold = .approaching }
                 if(self.score>=10) {
                     let isLandscape = self.frame.width > self.frame.height
                     if isLandscape {

@@ -20,17 +20,14 @@ class BirdNode: SKSpriteNode {
     var flap: SKAction!
     var flapForever: SKAction!
     
-    class func instance() -> BirdNode {
-        let birdTexture1 = SKTexture(imageNamed: "bird_1");
-        let birdTexture2 = SKTexture(imageNamed: "bird_2");
-        let birdTexture3 = SKTexture(imageNamed: "bird_3");
-        birdTexture1.filteringMode = SKTextureFilteringMode.nearest;
-        birdTexture2.filteringMode = SKTextureFilteringMode.nearest;
-        birdTexture3.filteringMode = SKTextureFilteringMode.nearest;
+    /// - Parameter look: a bird from a pack. Every bird has the same three
+    ///   wing poses, the same size and the same physics body.
+    class func instance(look: String = FlightLook.original) -> BirdNode {
+        let frames = FlightLook.birdFrames(look).map(LookTexture.crisp)
 
-        let result = BirdNode(texture:SKTexture(imageNamed: "bird_1"));
+        let result = BirdNode(texture: frames[0]);
         
-        result.flap = SKAction.animate(with: [birdTexture1, birdTexture2, birdTexture3], timePerFrame: 0.2)
+        result.flap = SKAction.animate(with: frames, timePerFrame: 0.2)
         result.flapForever = SKAction.repeatForever(result.flap);
         
         result.run(result.flapForever, withKey: "flapForever");

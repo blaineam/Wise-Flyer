@@ -35,12 +35,17 @@ class FireworksNode: SKNode {
     let innerColor: UIColor
     let outerColor: UIColor
     let scale: CGFloat
+    private let style: FireworkStyle
+    private let silent: Bool
     private var audioPlayer: AVAudioPlayer?
 
-    init(innerColor: UIColor, outerColor: UIColor, scale: CGFloat = 1.0) {
+    init(innerColor: UIColor, outerColor: UIColor, scale: CGFloat = 1.0,
+         style: FireworkStyle = .classic, silent: Bool = false) {
         self.innerColor = innerColor
         self.outerColor = outerColor
         self.scale = scale
+        self.style = style
+        self.silent = silent
         super.init()
         setupFireworks()
     }
@@ -49,12 +54,14 @@ class FireworksNode: SKNode {
         self.innerColor = .white
         self.outerColor = .red
         self.scale = 1.0
+        self.style = .classic
+        self.silent = false
         super.init(coder: aDecoder)
         setupFireworks()
     }
 
     private func setupFireworks() {
-        let particleTexture = createParticleTexture()
+        let particleTexture = style.texture.map(LookTexture.crisp) ?? createParticleTexture()
 
         // Single emitter with radial burst
         let emitter = SKEmitterNode()
@@ -67,8 +74,12 @@ class FireworksNode: SKNode {
         emitter.particleLifetimeRange = 0.4
 
         // Particle size
-        emitter.particleScale = 0.8 * scale
+        emitter.particleScale = 0.8 * scale * style.size
         emitter.particleScaleRange = 0.3 * scale
+        if style.spin > 0 {
+            emitter.particleRotationRange = .pi * 2
+            emitter.particleRotationSpeed = style.spin
+        }
         emitter.particleScaleSpeed = -0.3
 
         // Two-tone color effect: start with inner (light), end with outer (dark)
@@ -97,7 +108,7 @@ class FireworksNode: SKNode {
         emitter.yAcceleration = -80
 
         // Blend mode for bright appearance
-        emitter.particleBlendMode = .add
+        emitter.particleBlendMode = style.texture == nil ? .add : .alpha
 
         // Ensure particles render at the correct z level (above text)
         emitter.zPosition = 0
@@ -106,7 +117,7 @@ class FireworksNode: SKNode {
         addChild(emitter)
 
         // Play random section of fireworks sound
-        playFireworksSound()
+        if !silent { playFireworksSound() }
 
         // Auto-remove after particles finish
         run(SKAction.sequence([
@@ -203,14 +214,7 @@ class FireworksNode: SKNode {
         }
 
         // For plain SKScene, create without tracking
-        let colorPalette: [FireworkColor] = [
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.9, blue: 0.5, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.7, blue: 0.1, alpha: 1.0)),
-            FireworkColor(inner: UIColor(red: 0.6, green: 0.8, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.4, blue: 0.9, alpha: 1.0)),
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.6, blue: 0.6, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.2, blue: 0.2, alpha: 1.0)),
-            FireworkColor(inner: UIColor(red: 0.7, green: 1.0, blue: 0.7, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.8, blue: 0.3, alpha: 1.0)),
-            FireworkColor(inner: UIColor(red: 0.9, green: 0.7, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.6, green: 0.3, blue: 0.9, alpha: 1.0)),
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.8, blue: 0.5, alpha: 1.0), outer: UIColor(red: 1.0, green: 0.5, blue: 0.1, alpha: 1.0)),
-        ]
+        let colorPalette = FireworkStyle.classic.colors
 
         let (sequences, baseScale): (Int, CGFloat) = {
             switch medal {
@@ -263,15 +267,9 @@ class FireworksNode: SKNode {
         print("🎆 Creating \(medal) tier fireworks celebration (tracked)")
         #endif
 
-        // Define color palette
-        let colorPalette: [FireworkColor] = [
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.9, blue: 0.5, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.7, blue: 0.1, alpha: 1.0)),  // Gold
-            FireworkColor(inner: UIColor(red: 0.6, green: 0.8, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.4, blue: 0.9, alpha: 1.0)),  // Blue
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.6, blue: 0.6, alpha: 1.0), outer: UIColor(red: 0.9, green: 0.2, blue: 0.2, alpha: 1.0)),  // Red
-            FireworkColor(inner: UIColor(red: 0.7, green: 1.0, blue: 0.7, alpha: 1.0), outer: UIColor(red: 0.2, green: 0.8, blue: 0.3, alpha: 1.0)),  // Green
-            FireworkColor(inner: UIColor(red: 0.9, green: 0.7, blue: 1.0, alpha: 1.0), outer: UIColor(red: 0.6, green: 0.3, blue: 0.9, alpha: 1.0)),  // Purple
-            FireworkColor(inner: UIColor(red: 1.0, green: 0.8, blue: 0.5, alpha: 1.0), outer: UIColor(red: 1.0, green: 0.5, blue: 0.1, alpha: 1.0)),  // Orange
-        ]
+        // The fireworks the player chose, or the classic six colors
+        let style = FireworkStyle.named(scene.look.fireworks)
+        let colorPalette = style.colors
 
         // Medal-specific settings
         let sequences: Int
@@ -321,7 +319,8 @@ class FireworksNode: SKNode {
                         let firework = FireworksNode(
                             innerColor: color.inner,
                             outerColor: color.outer,
-                            scale: config.scale
+                            scale: config.scale,
+                            style: style
                         )
                         firework.position = position
                         firework.zPosition = 1000

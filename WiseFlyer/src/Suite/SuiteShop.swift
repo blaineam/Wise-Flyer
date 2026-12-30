@@ -16,7 +16,7 @@ import StoreKit
 final class SuiteShop {
     static let shared = SuiteShop()
 
-    let paywall = SuitePaywallModel(bundleID: SuiteGate.bundleID, family: .utility)
+    let paywall = SuitePaywallModel(bundleID: SuiteGate.bundleID, family: SuiteGate.family)
     private(set) var owned = SuiteGate.Owned()
 
     @ObservationIgnored private var updates: Task<Void, Never>?
@@ -53,7 +53,8 @@ final class SuiteShop {
         await refreshOwned()
     }
 
-    private func refreshOwned() async {
+    func refreshOwned() async {
+        guard usesStore else { return }
         var bought: Set<String> = []
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result, transaction.revocationDate == nil {
@@ -62,6 +63,7 @@ final class SuiteShop {
         }
         let shared = await access?.refresh()
         owned = SuiteGate.owned(productIDs: bought, sharedProductID: shared?.productID)
+        Hangar.shared.update(member: SuiteGate.coversGame(owned))
     }
 
     /// nil only if the bundled certificate or app list is missing.

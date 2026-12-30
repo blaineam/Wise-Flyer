@@ -24,14 +24,15 @@ def shape(kind, s=14):
             for a in range(6):
                 x, y = math.cos(ANGLE(a * 60)), math.sin(ANGLE(a * 60)); c.drawLine(m, m, m + x * m * .92, m + y * m * .92, paint('#ffffff', stroke=1.3))
                 for t in (-40, 40): bx, by = m + x * m * .55, m + y * m * .55; c.drawLine(bx, by, bx + math.cos(ANGLE(a * 60 + t)) * m * .34, by + math.sin(ANGLE(a * 60 + t)) * m * .34, paint('#ffffff', stroke=1.1))
+        elif kind == 'feather':
+            p = skia.Path(); p.moveTo(s * .08, s * .92); p.cubicTo(s * .02, s * .45, s * .4, s * .05, s * .95, s * .05); p.cubicTo(s * .98, s * .5, s * .6, s * .88, s * .08, s * .92); c.drawPath(p, w)
+            c.drawLine(s * .02, s * .98, s * .8, s * .2, paint('#000000', stroke=s * .07, mode=skia.BlendMode.kDstOut)); c.drawLine(s * .02, s * .98, s * .3, s * .7, paint('#ffffff', stroke=s * .06))
+            for t in (.35, .55): c.drawLine(s * t, s * (1 - t) - s * .02, s * t + s * .02, s * (1 - t) - s * .3, paint('#000000', stroke=s * .035, mode=skia.BlendMode.kDstOut))
         elif kind == 'confetti': c.drawRoundRect(skia.Rect.MakeXYWH(s * .3, s * .05, s * .4, s * .9), 1, 1, w)
     return render(s, s, d, 10)
 
 
-def rainbow(): return render(5, 18, lambda c: [c.drawRect(skia.Rect.MakeXYWH(0, i * 3, 5, 3.1), paint(col)) for i, col in enumerate(('#ff5f7f', '#ffa06b', '#fff0b8', '#7ff0b0', '#6fc4ff', '#b18cff'))], 4)
-
-
-SHAPES = ('dot', 'glow', 'star', 'spark', 'heart', 'petal', 'ring', 'flake', 'confetti')
+SHAPES = ('dot', 'glow', 'star', 'spark', 'heart', 'petal', 'ring', 'flake', 'confetti', 'feather')
 
 
 def put(cv, im, x, y, scale=1, rot=0):
@@ -62,7 +63,6 @@ def main(preview=None):
         for n, f in d.items(): P[n] = pipes.pair(f); [save(im, 'pipe_%s_%s' % (n, s), 'Pipes') for s, im in zip(('top', 'bottom'), P[n])]
     for n in maps.MAPS: M[n] = maps.build(n); [save(im, 'map_%s_%s' % (n, k), 'Maps') for k, im in M[n].items()]
     for s in SHAPES: save(shape(s), 'fx_' + s, 'Effects')
-    save(rainbow(), 'fx_rainbow', 'Effects')
     owl = birds.owl(); B['classic'] = owl
     # cards: one still per map
     cast = dict(aurora='snowy', coral='puffin', neon='robo', mesa='phoenix', cloud='crane', space='galaxy')
@@ -92,7 +92,7 @@ def endless(M, P, B, w=440, h=250):
     cx, cy, a = w / 2 - 8, h / 2 + 18, 152
     pt = lambda t: (cx + a * math.cos(t) / (1 + math.sin(t) ** 2), cy + a * .82 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2) * 1.35)
     def d(c):
-        cols = ('#ff5f9f', '#c47bff', '#6f8cff', '#5fe6e8', '#8f9bff', '#ff5f9f'); N = 300
+        cols = ('#4f7dff', '#8fc4ff', '#e6f4ff', '#8fc4ff', '#5b6cf0', '#4f7dff'); N = 300  # starlight
         for pas, wd, al in ((0, 30, .16), (1, 17, 1), (2, 6, .85)):
             for i in range(N):
                 t0, t1 = 2 * math.pi * i / N, 2 * math.pi * (i + 1.4) / N; u = i / N * 5; col = mix(cols[int(u)], cols[int(u) + 1], u % 1); col = mix(col, '#ffffff', .65) if pas == 2 else col

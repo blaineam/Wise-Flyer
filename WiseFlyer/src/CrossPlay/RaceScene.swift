@@ -12,6 +12,11 @@ final class RaceScene: SKScene {
     private let poolSize = 8
 
     weak var model: RaceModel?
+    /// My own look. It is only ever shown here: friends see the bird in my color, and the sim knows no looks.
+    var lookForNextRace: (() -> FlightLook)?
+    private var look = FlightLook.classic
+    private var map: MapBackdrop?
+    private var trail: TrailNode?
     private var raceNumber = -1
 
     private let world = SKNode()
@@ -60,20 +65,28 @@ final class RaceScene: SKScene {
         world.removeAllChildren()
         back = []; floorTiles = []; topPipes = []; bottomPipes = []; oppBirds = [:]; oppTags = [:]
         tapsSeen = 0; acc = 0; lastTime = 0; pending = false
+        if let next = lookForNextRace { look = next() }
+        backgroundColor = MapInk.edge(look.map)
+        map = nil; trail = nil
 
         // Background (scrolls at 1/6 of pipe speed like classic: 0.5 vs 3 px/frame).
-        let bt = SKTexture(imageNamed: "back")
         let bh = Self.worldH + 100
-        backTileW = bh * bt.size().width / max(1, bt.size().height)
         let reach: CGFloat = 1600
         var x: CGFloat = -reach
-        while x < reach + Self.worldW {
-            let n = SKSpriteNode(texture: bt, size: CGSize(width: backTileW, height: bh))
-            n.anchorPoint = .zero; n.position = CGPoint(x: x, y: 0); n.zPosition = 0
-            world.addChild(n); back.append(n); x += backTileW
+        if look.map == FlightLook.original {
+            let bt = SKTexture(imageNamed: "back")
+            backTileW = bh * bt.size().width / max(1, bt.size().height)
+            while x < reach + Self.worldW {
+                let n = SKSpriteNode(texture: bt, size: CGSize(width: backTileW, height: bh))
+                n.anchorPoint = .zero; n.position = CGPoint(x: x, y: 0); n.zPosition = 0
+                world.addChild(n); back.append(n); x += backTileW
+            }
+        } else {
+            let m = MapBackdrop.make(map: look.map, size: CGSize(width: Self.worldW, height: bh), reach: reach)
+            world.addChild(m); map = m
         }
         // Below-floor fill for tall/narrow screens.
-        let under = SKSpriteNode(color: SKColor(red: 0.87, green: 0.84, blue: 0.58, alpha: 1), size: CGSize(width: 2 * reach + Self.worldW, height: 1600))
+        let under = SKSpriteNode(color: MapInk.ground(look.map), size: CGSize(width: 2 * reach + Self.worldW, height: 1600))
         under.anchorPoint = CGPoint(x: 0, y: 1); under.position = CGPoint(x: -reach, y: CGFloat(WFSim_FLOOR_H) / 2); under.zPosition = 4
         world.addChild(under)
 
@@ -84,13 +97,13 @@ final class RaceScene: SKScene {
         pipeCrop.removeAllChildren(); pipeCrop.removeFromParent()
         world.addChild(pipeCrop)
         for _ in 0..<poolSize {
-            let t = SKSpriteNode(imageNamed: "pipe_top"); t.anchorPoint = .zero; t.isHidden = true
-            let b = SKSpriteNode(imageNamed: "pipe_bottom"); b.anchorPoint = .zero; b.isHidden = true
+            let t = SKSpriteNode(texture: art(FlightLook.pipeTop(look.pipes), look.pipes)); t.anchorPoint = .zero; t.isHidden = true
+            let b = SKSpriteNode(texture: art(FlightLook.pipeBottom(look.pipes), look.pipes)); b.anchorPoint = .zero; b.isHidden = true
             pipeCrop.addChild(t); pipeCrop.addChild(b); topPipes.append(t); bottomPipes.append(b)
         }
 
         // Floor (sim floor top = 108).
-        let ft = SKTexture(imageNamed: "floor")
+        let ft = art(FlightLook.floor(look.map), look.map)
         let fh = CGFloat(WFSim_FLOOR_H)
         floorTileW = fh * ft.size().width / max(1, ft.size().height)
         x = -reach
@@ -101,6 +114,7 @@ final class RaceScene: SKScene {
         }
 
         // Score + countdown.
+        scoreLabel.fontColor = MapInk.score(look.map)
         scoreLabel.fontSize = 64; scoreLabel.alpha = 0.9; scoreLabel.zPosition = 20
         scoreLabel.position = CGPoint(x: Self.worldW / 2, y: Self.worldH - 190); scoreLabel.text = "0"
         scoreLabel.removeFromParent(); world.addChild(scoreLabel)
@@ -120,9 +134,17 @@ final class RaceScene: SKScene {
             tag.text = p.name; tag.fontColor = .white; tag.alpha = 0.85
             world.addChild(tag); oppTags[p.id] = tag
         }
-        let me = BirdNode.instance()
+        let me = BirdNode.instance(look: look.bird)
         me.zPosition = 12; me.position = CGPoint(x: CGFloat(WFSim_BIRD_X), y: Self.worldH / 2)
         world.addChild(me); myBird = me
+        if let t = TrailNode.make(look.trail, in: world, speed: 3, scale: 1) {
+            t.zPosition = 9; t.position = me.position; world.addChild(t); trail = t
+        }
+    }
+
+    /// Artwork from a pack is enlarged without smoothing; the classic art stays as it was.
+    private func art(_ name: String, _ id: String) -> SKTexture {
+        id == FlightLook.original ? SKTexture(imageNamed: name) : LookTexture.crisp(name)
     }
 
     // MARK: input
@@ -168,6 +190,7 @@ final class RaceScene: SKScene {
         // Parallax + floor scroll.
         let bOff = CGFloat(scroll / 6).truncatingRemainder(dividingBy: backTileW)
         shift(back, by: -bOff, tile: backTileW, base: -1600)
+        map?.place(scroll: CGFloat(scroll))
         let fOff = CGFloat(scroll).truncatingRemainder(dividingBy: floorTileW)
         shift(floorTiles, by: -fOff, tile: floorTileW, base: -1600)
 
@@ -185,6 +208,7 @@ final class RaceScene: SKScene {
                 b.run(b.flap)
             }
             b.alpha = g.dead ? 0.85 : 1
+            trail?.position = b.position
         }
         // Opponents.
         for (id, bird) in oppBirds {
