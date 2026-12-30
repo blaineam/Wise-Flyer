@@ -81,9 +81,10 @@ final class ShopUITests: WiseFlyerUITestCase {
         XCTAssertEqual(element("gameOver.medal").value as? String, "medal_silver")
     }
 
-    func testRestoreBringsEndlessLevelsBack() throws {
+    @MainActor
+    func testRestoreBringsEndlessLevelsBack() async throws {
         let session = try store()
-        try session.buyProduct(productIdentifier: prefix + "endless")
+        try await session.buyProduct(identifier: prefix + "endless")
         launchShop("levelLimit")
         // Owned already, so the round is free to go on without asking.
         waitForExistence(element("limit.flyOn"))
@@ -210,9 +211,10 @@ final class ShopUITests: WiseFlyerUITestCase {
         waitForExistence(element("SuiteShowcaseFree"))
     }
 
-    func testAPlayerWonMemberHasEverything() throws {
+    @MainActor
+    func testAPlayerWonMemberHasEverything() async throws {
         let session = try store()
-        try session.buyProduct(productIdentifier: prefix + "suite.playerwon.yearly")
+        try await session.buyProduct(identifier: prefix + "suite.playerwon.yearly")
         launchShop("looks")
         waitForValue(app.buttons["looks.item.map.space"], "Yours")
         XCTAssertFalse(app.buttons["looks.seeAll"].exists)
