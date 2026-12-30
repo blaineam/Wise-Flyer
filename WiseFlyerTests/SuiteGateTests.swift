@@ -5,6 +5,7 @@
 //  Player Won and Ultimate: what is sold, what counts as owned, and what covers this game.
 //
 
+import MillerSuite
 import XCTest
 @testable import WiseFlyer
 
@@ -68,5 +69,27 @@ final class SuiteGateTests: XCTestCase {
         let list = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: url))
         XCTAssertTrue(try XCTUnwrap(list["games"]).contains(SuiteGate.bundleID))
         XCTAssertFalse(try XCTUnwrap(list["utilities"]).contains(SuiteGate.bundleID))
+        // Revela is in both lists, so both walls show it and every plan opens it there.
+        XCTAssertTrue(try XCTUnwrap(list["games"]).contains("com.blaineam.revela"))
+        XCTAssertTrue(try XCTUnwrap(list["utilities"]).contains("com.blaineam.revela"))
+    }
+
+    /// The words on the buy button have to be readable over both ends of its color.
+    @MainActor
+    func testBuyButtonTextPassesContrast() throws {
+        func luminance(_ hex: String) throws -> Double {
+            let value = try XCTUnwrap(UInt32(hex.dropFirst(), radix: 16))
+            let channels = [16, 8, 0].map { shift -> Double in
+                let c = Double((value >> UInt32(shift)) & 255) / 255
+                return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+        }
+        let theme = FlyerPaywall.style.dark
+        let text = try luminance(theme.onAccent)
+        for accent in theme.accent {
+            let ground = try luminance(accent)
+            XCTAssertGreaterThanOrEqual((max(text, ground) + 0.05) / (min(text, ground) + 0.05), 4.5, accent)
+        }
     }
 }

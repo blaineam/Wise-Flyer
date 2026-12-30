@@ -38,7 +38,7 @@ struct FlyerPaywallView: View {
 enum FlyerPaywall {
     static let style = SuiteShowcaseStyle(always: .dark, SuiteTheme(
         background: ["#0A0530", "#140A45"], surface: "#1E1460", surfaceStroke: "#3A2C8C", accent: ["#FF5F8F", "#FF7A4D"],
-        textPrimary: "#FFFFFF", textSecondary: "#C2BBF0", onAccent: "#FFFFFF", cornerRadius: 20, titleDesign: .rounded))
+        textPrimary: "#FFFFFF", textSecondary: "#C2BBF0", onAccent: "#1A0633", cornerRadius: 20, titleDesign: .rounded))
 
     static func content() -> SuiteShowcaseContent {
         SuiteShowcaseContent(
