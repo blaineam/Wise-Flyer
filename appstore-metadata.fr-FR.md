@@ -24,6 +24,22 @@ Médailles :
 
 Bon vol !
 
+Gratuit :
+
+-Les niveaux 1 à 25, autant de fois que vous voulez
+-Les matchs Attack et les courses entre amis
+
+En option, dans le jeu :
+
+-Des niveaux infinis, au-delà de 25, vers l’or, le platine et plus loin encore
+-Six nouvelles cartes, d’un temple englouti à une base lunaire, chacune avec ses tuyaux
+-De nouveaux oiseaux, couleurs de chouette, tuyaux, traînées et feux d’artifice, avec les mêmes règles pour tous
+-Tout : un seul paiement pour l’ensemble et pour chaque pack à venir
+
+Vous avez acheté Wise Flyer avant qu’il ne devienne gratuit ? Tout est à vous, maintenant et plus tard.
+
+Les abonnements Player Won et Ultimate incluent aussi tout Wise Flyer. Ils se renouvellent automatiquement jusqu’à leur annulation dans les réglages de votre compte Apple.
+
 Conditions d’utilisation: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ hibou,voler,oiseau,labyrinthe,nuit,sombre,esquive,niveaux,arcade,jeu rapide,méd
 Un jeu de hibou volant, avec une musique géniale et un score à battre !
 
 ## whats_new
-L’écran À propos propose désormais une page Miller Suite avec des formules facultatives pour les autres apps du développeur. Wise Flyer n’a aucune fonctionnalité payante et le jeu ne change pas.
+Wise Flyer est désormais gratuit jusqu’au niveau 25, et il y a bien plus de ciel à découvrir. Continuez avec les niveaux infinis, choisissez parmi six nouvelles cartes ou laissez le jeu les mélanger à chaque partie. Le nouvel écran Styles propose des oiseaux, des couleurs de chouette, des tuyaux, des traînées et des feux d’artifice. Si vous avez acheté Wise Flyer avant cette version, tout est déjà à vous. Merci !
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

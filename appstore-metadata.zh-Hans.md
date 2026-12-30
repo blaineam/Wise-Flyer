@@ -24,6 +24,22 @@ Wise Flyer
 
 尽情享受吧！
 
+免费畅玩：
+
+-第 1 至 25 关，想玩多少次都行
+-与好友进行 Attack 对战和竞速
+
+游戏内可选内容：
+
+-无尽关卡：越过第 25 关，冲击金牌、白金牌，飞得更远
+-六张新地图，从沉没神殿到月球基地，每张都有专属管道
+-新的小鸟、猫头鹰配色、管道、尾迹和烟花，规则对所有人都一样
+-全部内容：一次付费获得全部，包括以后添加的每个内容包
+
+在 Wise Flyer 免费之前就已购买？全部内容都归你所有，现在和以后都是。
+
+Player Won 和 Ultimate 订阅也包含 Wise Flyer 的全部内容。订阅会自动续期，直到你在 Apple 账户设置中取消。
+
 使用条款: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ Wise Flyer
 一款猫头鹰飞行游戏，配上炫酷音乐，还有等你打破的排行榜纪录！
 
 ## whats_new
-“关于”页面新增 Miller Suite，为开发者的其他 App 提供可选方案。Wise Flyer 没有付费功能，游戏内容不变。
+Wise Flyer 现在可免费玩到第 25 关，天空也更加辽阔。用无尽关卡继续飞，从六张新地图中挑选，或让游戏每局随机切换。全新的“外观”页面有小鸟、猫头鹰配色、管道、尾迹和烟花。如果你在此版本之前购买过 Wise Flyer，全部内容已归你所有。谢谢！
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

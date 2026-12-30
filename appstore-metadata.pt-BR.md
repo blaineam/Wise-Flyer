@@ -24,6 +24,22 @@ Medalhas:
 
 Divirta-se!
 
+Grátis para jogar:
+
+-Níveis 1 a 25, quantas vezes quiser
+-Partidas Attack e corridas com amigos
+
+Opcional, dentro do jogo:
+
+-Níveis infinitos, além do 25, até o ouro, a platina e mais longe
+-Seis novos mapas, de um templo submerso a uma base lunar, cada um com seus canos
+-Novos pássaros, cores da coruja, canos, rastros e fogos de artifício, com as mesmas regras para todos
+-Tudo: um só pagamento por tudo e por cada pacote futuro
+
+Comprou o Wise Flyer antes de ele ficar grátis? Tudo é seu, agora e depois.
+
+As assinaturas Player Won e Ultimate também incluem todo o Wise Flyer. Elas são renovadas automaticamente até você cancelar nos ajustes da sua conta Apple.
+
 Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ coruja,pássaro,voar,labirinto,noite,escuro,desviar,fases,jogo casual,medalha,ar
 Um jogo de coruja voadora com música massa e um placar pra você superar!
 
 ## whats_new
-A tela Sobre agora tem uma página do Miller Suite com planos opcionais para os outros apps do desenvolvedor. O Wise Flyer não tem recursos pagos e nada muda no jogo.
+O Wise Flyer agora é grátis até o nível 25, e há muito mais céu para ver. Continue voando com os níveis infinitos, escolha entre seis novos mapas ou deixe o jogo embaralhar a cada rodada. A nova tela Visuais tem pássaros, cores da coruja, canos, rastros e fogos de artifício. Se você comprou o Wise Flyer antes desta versão, tudo já é seu. Obrigado!
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

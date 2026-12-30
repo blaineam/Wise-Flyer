@@ -24,6 +24,22 @@ Medallas:
 
 ¡A disfrutar!
 
+Gratis para jugar:
+
+-Niveles 1 a 25, cuantas veces quieras
+-Partidas Attack y carreras con amigos
+
+Opcional, dentro del juego:
+
+-Niveles sin fin, más allá del 25, hasta el oro, el platino y más
+-Seis mapas nuevos, de un templo hundido a una base lunar, cada uno con sus tuberías
+-Nuevas aves, colores de búho, tuberías, estelas y fuegos artificiales, con las mismas reglas para todos
+-Todo: un solo pago por todo y por cada pack futuro
+
+¿Compraste Wise Flyer antes de que fuera gratis? Todo es tuyo, ahora y después.
+
+Las suscripciones Player Won y Ultimate también incluyen todo Wise Flyer. Se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de Apple.
+
 Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ búho,volar,pájaro,aleteo,laberinto,esquivar,niveles,noche,juego rápido,arcade
 ¡Un juego de vuelo con búhos, música genial y un marcador que superar!
 
 ## whats_new
-La pantalla de información incluye ahora una página de Miller Suite con planes opcionales para las demás apps del desarrollador. Wise Flyer no tiene funciones de pago y el juego no cambia.
+Wise Flyer ahora es gratis hasta el nivel 25 y hay mucho más cielo por ver. Sigue volando con los niveles sin fin, elige entre seis mapas nuevos o deja que el juego los mezcle en cada ronda. En la nueva pantalla Estilos hay aves, colores de búho, tuberías, estelas y fuegos artificiales. Si compraste Wise Flyer antes de esta versión, todo ya es tuyo. ¡Gracias!
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

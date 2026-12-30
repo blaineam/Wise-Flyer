@@ -24,6 +24,22 @@ Medaillen:
 
 Viel Spaß!
 
+Kostenlos spielen:
+
+-Level 1 bis 25, so oft du willst
+-Attack-Matches und Rennen mit Freunden
+
+Optional im Spiel:
+
+-Endlose Level, über 25 hinaus zu Gold, Platin und weiter
+-Sechs neue Karten, vom versunkenen Tempel bis zur Mondbasis, jede mit eigenen Rohren
+-Neue Vögel, Eulenfarben, Rohre, Spuren und Feuerwerke, mit gleichen Regeln für alle
+-Alles: eine Zahlung für alles und für jedes spätere Paket
+
+Du hast Wise Flyer gekauft, bevor es kostenlos wurde? Dann gehört dir alles, jetzt und später.
+
+Auch die Abos Player Won und Ultimate enthalten ganz Wise Flyer. Sie verlängern sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst.
+
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ Eule,Vogel,fliegen,flattern,Labyrinth,Nacht,dunkel,ausweichen,Level,Zeitvertreib
 Ein Eulen-Flugspiel mit cooler Musik und einer Highscore-Liste, die es zu knacken gilt!
 
 ## whats_new
-Unter „Info“ gibt es jetzt eine Miller-Suite-Seite mit optionalen Abos für die anderen Apps des Entwicklers. Wise Flyer hat keine kostenpflichtigen Funktionen, und am Spiel ändert sich nichts.
+Wise Flyer ist jetzt bis Level 25 kostenlos, und es gibt viel mehr Himmel zu sehen. Flieg mit endlosen Leveln weiter, wähle aus sechs neuen Karten oder lass sie jede Runde mischen. Unter „Looks“ warten neue Vögel, Eulenfarben, Rohre, Spuren und Feuerwerke. Wenn du Wise Flyer vor dieser Version gekauft hast, gehört dir schon alles. Danke!
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/

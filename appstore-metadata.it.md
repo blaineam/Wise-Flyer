@@ -24,6 +24,22 @@ Medaglie:
 
 Buon divertimento!
 
+Gratis:
+
+-I livelli da 1 a 25, quante volte vuoi
+-Le partite Attack e le gare con gli amici
+
+Facoltativo, nel gioco:
+
+-Livelli infiniti, oltre il 25, verso l’oro, il platino e ancora più su
+-Sei nuove mappe, da un tempio sommerso a una base lunare, ognuna con i suoi tubi
+-Nuovi uccelli, colori del gufo, tubi, scie e fuochi d’artificio, con le stesse regole per tutti
+-Tutto: un solo pagamento per ogni cosa e per ogni pacchetto futuro
+
+Hai acquistato Wise Flyer prima che diventasse gratuito? È tutto tuo, ora e in futuro.
+
+Anche gli abbonamenti Player Won e Ultimate includono tutto Wise Flyer. Si rinnovano automaticamente finché non li annulli nelle impostazioni del tuo account Apple.
+
 Condizioni d’uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -33,7 +49,7 @@ gufo,volo,uccello,labirinto,notte,buio,schivare,livelli,medaglia,passatempo,arca
 Un gioco di volo con un gufo, musica trascinante e un punteggio record da battere!
 
 ## whats_new
-La schermata Informazioni ora include una pagina Miller Suite con piani facoltativi per le altre app dello sviluppatore. Wise Flyer non ha funzioni a pagamento e il gioco non cambia.
+Wise Flyer ora è gratuito fino al livello 25 e c’è molto più cielo da vedere. Continua a volare con i livelli infiniti, scegli tra sei nuove mappe o lascia che il gioco le mescoli a ogni partita. Nella nuova schermata Stili trovi uccelli, colori del gufo, tubi, scie e fuochi d’artificio. Se hai acquistato Wise Flyer prima di questa versione, è già tutto tuo. Grazie!
 
 ## marketing_url
 https://wemiller.com/apps/wise-flyer/
