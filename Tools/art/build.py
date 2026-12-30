@@ -68,7 +68,8 @@ def main(preview=None):
     cast = dict(aurora='snowy', coral='puffin', neon='robo', mesa='phoenix', cloud='crane', space='galaxy')
     for n in maps.MAPS:
         im = scene(M[n], P[n], B[cast[n]][2], 300, 560, 190, ((.60, .42),), .33); save(im.crop((0, 60, 300, 520)), 'card_%s' % n, 'Cards')
-    save(hero(M, P, B), 'art_everything', 'Cards'); save(endless(M, P, B), 'art_endless', 'Cards')
+    save(hero(M, P, B), 'art_everything', 'Cards'); save(endless(M, P, B), 'art_endless', 'Cards'); save(moonrise(), 'art_moonrise', 'Cards'); save(startrail(), 'art_startrail', 'Cards')
+    icon = Image.open(os.path.join(REPO, 'WiseFlyer', 'wise-flyer.icon', 'Assets', 'icon.png')).convert('RGBA').resize((180, 180), Image.Resampling.LANCZOS); save(icon, 'suiteicon_com.cenode.TechyOwlFlyer', 'SuiteIcons')
     if preview: previews(preview, B, P, M)
     n = sum(len(f) for _, _, f in os.walk(OUT)); size = sum(os.path.getsize(os.path.join(a, x)) for a, _, f in os.walk(OUT) for x in f); print(n, 'files', round(size / 1e6, 2), 'MB')
 
@@ -84,6 +85,35 @@ def hero(M, P, B, w=440, h=330):
     for n, f, x, y, k in flock:
         im = B[n][f]; sh = Image.new('RGBA', im.size, (20, 10, 60, 0)); sh.putalpha(im.getchannel('A').point(lambda v: int(v * .35))); put(cv, sh, x + 3, y + 5, k); put(cv, im, x, y, k)
     return cv
+
+
+def moonrise(w=460, h=560):
+    """The plans screen's scene: a big moon over the town. The owl, its trail and the fireworks move on top of it."""
+    def d(c):
+        c.drawPaint(linear(0, 0, 0, h, [(0, '#060321'), (.4, '#1a1360'), (.72, '#43278f'), (1, '#6d35a4')])); maps.stars(c, 5, 170, w=w, h=430, big=.14)
+        x, y, r = w * .5, 214, 122
+        c.drawCircle(x, y, r * 1.9, radial(x, y, r * 1.9, [(.42, ('#b9c4ff', .5)), (1, ('#7f8cff', 0))])); c.drawCircle(x, y, r, radial(x - 34, y - 40, r * 1.7, [(0, '#ffffff'), (.5, '#e3e8ff'), (1, '#a9b4f2')]))
+        for dx, dy, s, a in ((-52, -34, 21, .5), (28, -66, 13, .45), (58, 14, 26, .42), (-22, 44, 17, .42), (-78, 26, 10, .4), (16, 82, 12, .36), (4, -10, 8, .4)): c.drawCircle(x + dx, y + dy, s, paint('#9aa6ea', a)); c.drawCircle(x + dx + s * .14, y + dy + s * .14, s * .86, paint('#c4ccf8', a))
+        r2 = random.Random(8)
+        for lay, (col, base, lo, hi) in enumerate((('#33207a', 470, 40, 130), ('#1e1257', 520, 50, 150))):
+            xx = -10
+            while xx < w + 10:
+                bw = r2.uniform(24, 52); bh = r2.uniform(lo, hi); c.drawRect(skia.Rect.MakeLTRB(xx, base + 60 - bh, xx + bw + .5, h + 5), paint(col))
+                for wy in range(int(base + 68 - bh), h, 11):
+                    for wx in range(int(xx + 5), int(xx + bw - 5), 9):
+                        if r2.random() < (.22 if lay else .12): c.drawRect(skia.Rect.MakeXYWH(wx, wy, 3.6, 4.6), paint(r2.choice(['#ffb3d6', '#9fdcff', '#d9c8ff']), .85))
+                xx += bw
+    return render(w, h, d, 4)
+
+
+def startrail(w=120, h=64):
+    """The stardust the big owl leaves behind."""
+    def d(c):
+        r = random.Random(6)
+        for i in range(54):
+            t = i / 53; x = w * (1 - t) - 4 * t + r.uniform(-3, 3); y = h * .5 + math.sin(t * 3.4) * 9 + r.gauss(0, 6 + 9 * t); s = (7.4 - 5.4 * t) * r.uniform(.6, 1.1); col = r.choice(['#ffffff', '#cfe0ff', '#9fb8ff', '#ffc9ec']); a0 = r.uniform(0, 72)
+            c.drawPath(poly([(x + math.cos(ANGLE(a0 + a * 36)) * s * (1 if a % 2 == 0 else .44), y + math.sin(ANGLE(a0 + a * 36)) * s * (1 if a % 2 == 0 else .44)) for a in range(10)]), paint(col, 1 - .75 * t))
+    return render(w, h, d, 6)
 
 
 def endless(M, P, B, w=440, h=250):

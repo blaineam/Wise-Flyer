@@ -43,11 +43,15 @@ struct GameView: View {
         case attack(autoStartMatch: Bool)
         case about
         case race
+        case looks(LookKind)
+        case paywall
         var id: String {
             switch self {
             case .race: return "race"
             case .attack: return "attack"
             case .about: return "about"
+            case .looks: return "looks"
+            case .paywall: return "paywall"
             }
         }
     }
@@ -102,6 +106,9 @@ struct GameView: View {
                                 switch route {
                                 case "about": showAbout = true
                                 case "race": activeSheet = .race
+                                case "looks": activeSheet = .looks(.map)
+                                case "paywall": activeSheet = .paywall
+                                case "levelLimit": viewModel.stageLevelLimit()
                                 case "attack", "attackError", "matchEnd-win", "matchEnd-loss": showAttackMenu = true
                                 default: break
                                 }
@@ -174,6 +181,32 @@ struct GameView: View {
                     }
                     HStack {
                         Spacer()
+                        // Maps, birds, pipes, trails and fireworks.
+                        Button(action: { activeSheet = .looks(.map) }) {
+                            Label("LOOKS", systemImage: "paintbrush.fill")
+                                .font(.system(size: 12, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color(red: 0.93, green: 0.30, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.95)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .cornerRadius(8)
+                                .shadow(color: Color(red: 0.75, green: 0.32, blue: 0.80).opacity(0.5), radius: 4)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Looks: maps, birds, pipes, trails and fireworks"))
+                        .accessibilityIdentifier("hud.looksButton")
+                        .reportsHUDFrame()
+                        .padding(.trailing, 16)
+                        .padding(.top, 6)
+                    }
+                    HStack {
+                        Spacer()
                         Button(action: { showAbout = true }) {
                             Image(systemName: "info.circle.fill")
                                 .font(.system(size: 24))
@@ -226,6 +259,26 @@ struct GameView: View {
                     )
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
+
+                // The free levels are flown; the round waits behind this.
+                if let level = viewModel.heldLevel {
+                    LevelLimitView(level: level,
+                                   onLand: { viewModel.landAtLimit() },
+                                   onSeeAll: { activeSheet = .paywall })
+                        .transition(.opacity)
+                        .zIndex(20)
+                }
+
+                if viewModel.showFlyOn {
+                    Text("Tap to fly on!")
+                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.6), radius: 6)
+                        .padding(.top, geometry.size.height * 0.5)
+                        .allowsHitTesting(false)
+                        .accessibilityIdentifier("limit.flyOn")
+                        .transition(.opacity)
+                }
             }
             // SpriteKit sees every touch first (the SKView is a real UIView
             // beneath the SwiftUI overlay), so the scene has to be told which
@@ -236,6 +289,10 @@ struct GameView: View {
             }
             .onChange(of: hudFrames) { _, _ in syncHUDExclusions() }
             .onChange(of: hudVisible) { _, _ in syncHUDExclusions() }
+            // Endless levels just arrived, by purchase, Restore or another app: the held round goes on.
+            .onChange(of: Hangar.shared.access.hasEndless) { _, endless in
+                if endless { viewModel.liftLevelLimit() }
+            }
         }
         // ONE sheet, not two. SwiftUI honours a single sheet modifier per view
         // level — a second `.sheet(isPresented:)` here is silently ignored, which
@@ -244,6 +301,10 @@ struct GameView: View {
             switch sheet {
             case .attack(let autoStartMatch): AttackMenuView(autoStartMatch: autoStartMatch)
             case .race: RaceView()
+            case .looks(let kind):
+                LooksView(kind: kind, onSeeAll: { activeSheet = .paywall }, onClose: { activeSheet = nil })
+            case .paywall:
+                FlyerPaywallView(onClose: { activeSheet = nil })
             case .about:  AboutView(isPresented: Binding(
                 get: { activeSheet == .about },
                 set: { if !$0 { activeSheet = nil } }
@@ -295,9 +356,9 @@ struct AboutView: View {
     var body: some View {
         NavigationView {
             Form {
+                FlyerPlansSection()
                 SupportSection(app: .wiseFlyer)
                 LoveThisAppSection(app: .wiseFlyer)
-                SuiteEntrySection()
             }
             .task { await SuiteShop.shared.load() }
             .accessibilityIdentifier("about.form")
@@ -436,6 +497,8 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     /// crashed. Exposed as the play field's accessibility value.
     enum Phase: String {
         case ready, playing, gameOver
+        /// Held in mid-air at the last free level.
+        case held
     }
     @Published var phase: Phase = .ready
     @Published var showGetReady = false
@@ -443,6 +506,10 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
     @Published var currentScore = 0
     @Published var bestScore = 0
     @Published var medalImage: String? = nil
+    /// Set while a round waits at the level limit.
+    @Published var heldLevel: Int?
+    /// Endless levels were just unlocked: the next tap flies on.
+    @Published var showFlyOn = false
 
     var scene: Scene!
     private var musicPlayer: MusicPlayer?
@@ -454,6 +521,9 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         scene = Scene(size: CGSize(width: 100, height: 100))
         scene.scaleMode = .aspectFill
         scene.sceneDelegate = self
+        // Screenshots of the free game keep the classic look.
+        if !ScreenshotMode.isActive { scene.lookForNextRound = { Hangar.shared.nextLook() } }
+        scene.levelLimit = { Hangar.shared.access.levelLimit }
     }
 
     func updateSceneSize(_ size: CGSize) {
@@ -601,6 +671,8 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
 
     func eventStart() {
         phase = .ready
+        heldLevel = nil
+        showFlyOn = false
         withAnimation(.easeOut(duration: 0.2)) {
             showGameOver = false
             showGetReady = true
@@ -611,7 +683,41 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         phase = .playing
         withAnimation(.easeOut(duration: 0.5)) {
             showGetReady = false
+            showFlyOn = false
         }
+    }
+
+    // MARK: - The level limit
+
+    func eventLevelLimit(score: Int) {
+        phase = .held
+        // Kept right away, in case the app is closed here. No review request on top of an offer.
+        Score.keepBest(score)
+        withAnimation(.easeOut(duration: 0.3)) { heldLevel = score }
+    }
+
+    /// The limit is gone while a round waits: carry on from the same spot.
+    func liftLevelLimit() {
+        guard heldLevel != nil else { return }
+        scene.armResume()
+        withAnimation(.easeOut(duration: 0.3)) {
+            heldLevel = nil
+            showFlyOn = true
+        }
+    }
+
+    /// Ends the held round as a finished flight.
+    func landAtLimit() {
+        guard heldLevel != nil else { return }
+        withAnimation(.easeOut(duration: 0.3)) { heldLevel = nil }
+        scene.landAtLimit()
+    }
+
+    /// UI tests: a round already waiting at the limit.
+    func stageLevelLimit() {
+        withAnimation(nil) { showGetReady = false }
+        scene.stageAtLimit(FlyerAccess.freeLevels)
+        showGetReady = false
     }
 
     func eventBirdDeath() {

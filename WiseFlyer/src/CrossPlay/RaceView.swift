@@ -59,7 +59,9 @@ struct RaceFieldView: View {
     @ObservedObject var model: RaceModel
     var onExit: () -> Void
     @State private var scene: RaceScene = {
-        let s = RaceScene(size: CGSize(width: 390, height: 844)); return s
+        let s = RaceScene(size: CGSize(width: 390, height: 844))
+        s.lookForNextRace = { Hangar.shared.nextLook() }
+        return s
     }()
 
     var body: some View {

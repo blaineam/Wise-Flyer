@@ -47,6 +47,11 @@ struct Score {
 
     }
 
+    /// Records a new best without asking for an App Store review.
+    static func keepBest(_ score: Int) {
+        if score > bestScoreCache() { setBestScore(bestScore: score) }
+    }
+
     static func setBestScore(bestScore: Int) {
         if !UITestMode.isActive {
             GameCenter().reportScore(score: bestScore)

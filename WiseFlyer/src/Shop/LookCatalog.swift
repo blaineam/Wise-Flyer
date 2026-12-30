@@ -103,3 +103,17 @@ enum LookCatalog {
     /// The pack a look comes in; nil for the free ones.
     static func pack(of item: LookItem) -> LookPack? { packs.first { $0.items.contains(item) } }
 }
+
+/// Names and sentences that are looked up by key, because the catalog above is plain data.
+enum FlyerText {
+    static func of(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+
+    /// What a purchase is called on a button.
+    static func name(of productID: String) -> String {
+        switch productID {
+        case FlyerProduct.everything: of("Everything")
+        case FlyerProduct.endless: of("Endless levels")
+        default: of(LookCatalog.packs.first { $0.productID == productID }?.title ?? "")
+        }
+    }
+}

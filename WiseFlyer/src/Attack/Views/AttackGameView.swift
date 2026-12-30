@@ -166,6 +166,8 @@ class AttackGameViewModel: NSObject, ObservableObject, AttackSceneDelegate {
         scene.scaleMode = .aspectFill
         scene.sceneDelegate = self
         scene.attackDelegate = self
+        // Your own look, on your own screen. The pipes stand where the match's seed puts them for both players.
+        if !ScreenshotMode.isActive { scene.lookForNextRound = { Hangar.shared.nextLook() } }
 
         // Preload assets to avoid lag on first frame
         AttackScene.preloadAssets { }

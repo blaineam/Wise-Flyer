@@ -29,7 +29,7 @@ final class FlyerShop {
     private(set) var buying: String?
     private(set) var restoring = false
     private(set) var loading = false
-    /// One line for the screen that asked: a purchase that waits or did not go through. A key in the string catalog.
+    /// One line for the screen that asked: a purchase that waits or did not go through, in the player's language.
     private(set) var message: String?
 
     @ObservationIgnored private var products: [String: Product] = [:]
@@ -68,21 +68,27 @@ final class FlyerShop {
         }
     }
 
-    /// Prices for the shop. Asks again each time while something is missing.
+    /// Prices for the shop, and a fresh look at what is owned.
     func load() async {
         start()
-        guard usesStore, !loading, prices.count < FlyerProduct.all.count else { return }
+        guard usesStore, !loading else { return }
         loading = true
         defer { loading = false }
+        if prices.count < FlyerProduct.all.count { await loadPrices() }
+        await refresh()
+        await askWhoBoughtTheApp()
+    }
+
+    private func loadPrices() async {
         guard let found = try? await Product.products(for: FlyerProduct.all) else {
-            message = "Could not reach the App Store. Try again later."
+            message = FlyerText.of("Could not reach the App Store. Try again later.")
             return
         }
         for product in found {
             products[product.id] = product
             prices[product.id] = Price(display: product.displayPrice, amount: product.price)
         }
-        message = found.isEmpty ? "Purchases are not available right now." : nil
+        message = found.isEmpty ? FlyerText.of("Purchases are not available right now.") : nil
     }
 
     /// What all of it costs bought one by one, for "Everything"; nil while a price is missing.
@@ -96,8 +102,9 @@ final class FlyerShop {
         return total.formatted(product.priceFormatStyle)
     }
 
-    func buy(_ id: String) async {
-        guard !busy, let product = products[id] else { return }
+    @discardableResult
+    func buy(_ id: String) async -> SuiteShowcaseOutcome {
+        guard !busy, let product = products[id] else { return .failed }
         buying = id
         message = nil
         defer { buying = nil }
@@ -106,12 +113,20 @@ final class FlyerShop {
             case .success(.verified(let transaction)):
                 await transaction.finish()
                 await refresh()
-            case .success(.unverified): message = "The purchase could not be verified."
-            case .pending: message = "The purchase is waiting for approval."
-            case .userCancelled: break
-            @unknown default: break
+                return .bought
+            case .success(.unverified):
+                message = FlyerText.of("The purchase could not be verified.")
+                return .failed
+            case .pending:
+                message = FlyerText.of("The purchase is waiting for approval.")
+                return .pending
+            case .userCancelled: return .cancelled
+            @unknown default: return .failed
             }
-        } catch { message = "The purchase did not complete." }
+        } catch {
+            message = FlyerText.of("The purchase did not complete.")
+            return .failed
+        }
     }
 
     func restore() async {
@@ -125,8 +140,8 @@ final class FlyerShop {
             if case .verified? = try? await AppTransaction.shared {} else { _ = try? await AppTransaction.refresh() }
             await refresh()
             await askWhoBoughtTheApp()
-            message = "Purchases restored."
-        } catch { message = "Could not restore purchases." }
+            message = FlyerText.of("Purchases restored.")
+        } catch { message = FlyerText.of("Could not restore purchases.") }
     }
 
     func clearMessage() { message = nil }
@@ -152,5 +167,28 @@ final class FlyerShop {
         case .no: hangar.settleEarlierBuyer(.no)
         case .unknown: hangar.settleEarlierBuyer(.unknown)
         }
+    }
+}
+
+// MARK: - The plans screen
+
+extension FlyerShop: SuiteShowcaseStore {
+    /// Everything first, then endless levels and the packs, with the App Store's prices.
+    var offers: [SuiteShowcaseOffer] {
+        FlyerProduct.all.compactMap { id in
+            guard let price = prices[id] else { return nil }
+            let everything = id == FlyerProduct.everything
+            return SuiteShowcaseOffer(
+                id: id, name: FlyerText.name(of: id),
+                detail: everything ? String(localized: "Every pack, now and later") : nil,
+                displayPrice: price.display, price: price.amount, term: .once, owned: owns(id),
+                terms: everything ? String(localized: "One payment, no subscription. Packs added later are included.") : nil)
+        }
+    }
+
+    private func owns(_ id: String) -> Bool {
+        let access = hangar.access
+        if access.hasEverything { return true }
+        return access.owned.contains(id)
     }
 }
