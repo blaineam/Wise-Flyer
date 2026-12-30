@@ -7088,54 +7088,54 @@
         }
       }
     },
-    "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the free app stays free either way.": {
+    "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kostenpflichtige Funktionen sind völlig optional. Dies ist eine von mehr als 24 Apps, die eine einzelne Person als Hobbyprojekt entwickelt, nicht als Vollzeitjob. Deine Unterstützung finanziert neue Funktionen und die Korrekturen, die jedes neue Gerät und Software-Update erfordert. Wenn du die App nützlich findest, wird das geschätzt, und die kostenlose App bleibt so oder so kostenlos."
+            "value": "Kostenpflichtige Funktionen sind völlig optional. Dies ist eine von mehr als 24 Apps, die eine einzelne Person als Hobbyprojekt entwickelt, nicht als Vollzeitjob. Deine Unterstützung finanziert neue Funktionen und die Korrekturen, die jedes neue Gerät und Software-Update erfordert. Wenn du die App nützlich findest, wird das geschätzt, und die App funktioniert so oder so weiter."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las funciones de pago son totalmente opcionales. Esta es una de más de 24 apps que una sola persona crea como afición, no como trabajo a tiempo completo. Tu apoyo financia nuevas funciones y las correcciones que exige cada nuevo dispositivo y actualización de software. Si te resulta útil, se agradece, y la app gratuita sigue siendo gratuita en cualquier caso."
+            "value": "Las funciones de pago son totalmente opcionales. Esta es una de más de 24 apps que una sola persona crea como afición, no como trabajo a tiempo completo. Tu apoyo financia nuevas funciones y las correcciones que exige cada nuevo dispositivo y actualización de software. Si te resulta útil, se agradece, y la app sigue funcionando en cualquier caso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les fonctionnalités payantes sont entièrement facultatives. Ceci est l’une des plus de 24 apps qu’une seule personne développe comme loisir, et non comme emploi à plein temps. Votre soutien finance de nouvelles fonctionnalités et les corrections qu’exige chaque nouvel appareil et chaque mise à jour logicielle. Si elle vous est utile, c’est apprécié, et l’app gratuite reste gratuite dans tous les cas."
+            "value": "Les fonctionnalités payantes sont entièrement facultatives. Ceci est l’une des plus de 24 apps qu’une seule personne développe comme loisir, et non comme emploi à plein temps. Votre soutien finance de nouvelles fonctionnalités et les corrections qu’exige chaque nouvel appareil et chaque mise à jour logicielle. Si elle vous est utile, c’est apprécié, et l’app continue de fonctionner dans tous les cas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le funzioni a pagamento sono del tutto facoltative. Questa è una delle oltre 24 app che una sola persona realizza per hobby, non come lavoro a tempo pieno. Il tuo sostegno finanzia nuove funzioni e le correzioni richieste da ogni nuovo dispositivo e aggiornamento software. Se la trovi utile, è apprezzato, e l’app gratuita resta comunque gratuita."
+            "value": "Le funzioni a pagamento sono del tutto facoltative. Questa è una delle oltre 24 app che una sola persona realizza per hobby, non come lavoro a tempo pieno. Il tuo sostegno finanzia nuove funzioni e le correzioni richieste da ogni nuovo dispositivo e aggiornamento software. Se la trovi utile, è apprezzato, e l’app continua comunque a funzionare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "有料機能はまったくの任意です。このアプリは、一人の開発者がフルタイムの仕事ではなく趣味として作っている24以上のアプリの一つです。皆さまのサポートは、新機能と、新しいデバイスやソフトウェアアップデートのたびに必要になる修正の資金になります。役に立つと感じていただけたなら幸いです。いずれにしても、無料のアプリは無料のままです。"
+            "value": "有料機能はまったくの任意です。このアプリは、一人の開発者がフルタイムの仕事ではなく趣味として作っている24以上のアプリの一つです。皆さまのサポートは、新機能と、新しいデバイスやソフトウェアアップデートのたびに必要になる修正の資金になります。役に立つと感じていただけたなら幸いです。いずれにしても、アプリは引き続きお使いいただけます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "유료 기능은 전적으로 선택 사항입니다. 이 앱은 한 사람이 전업이 아닌 취미로 만드는 24개 이상의 앱 중 하나입니다. 여러분의 후원은 새로운 기능과, 새 기기 및 소프트웨어 업데이트마다 필요한 수정에 쓰입니다. 유용하다고 느끼신다면 감사하겠습니다. 어느 쪽이든 무료 앱은 계속 무료입니다."
+            "value": "유료 기능은 전적으로 선택 사항입니다. 이 앱은 한 사람이 전업이 아닌 취미로 만드는 24개 이상의 앱 중 하나입니다. 여러분의 후원은 새로운 기능과, 새 기기 및 소프트웨어 업데이트마다 필요한 수정에 쓰입니다. 유용하다고 느끼신다면 감사하겠습니다. 어느 쪽이든 앱은 계속 작동합니다."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os recursos pagos são totalmente opcionais. Este é um dos mais de 24 apps que uma única pessoa faz como hobby, não como trabalho em tempo integral. Seu apoio financia novos recursos e as correções que cada novo dispositivo e atualização de software exige. Se você o achar útil, isso é muito apreciado, e o app gratuito continua gratuito de qualquer forma."
+            "value": "Os recursos pagos são totalmente opcionais. Este é um dos mais de 24 apps que uma única pessoa faz como hobby, não como trabalho em tempo integral. Seu apoio financia novos recursos e as correções que cada novo dispositivo e atualização de software exige. Se você o achar útil, isso é muito apreciado, e o app continua funcionando de qualquer forma."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "付费功能完全可选。这是一个人作为业余爱好（而非全职工作）开发的 24 款以上 App 之一。你的支持用于开发新功能，以及适配每款新设备和每次软件更新所需的修复。如果你觉得它有用，我们深表感谢；无论如何，免费 App 都将继续免费。"
+            "value": "付费功能完全可选。这是一个人作为业余爱好（而非全职工作）开发的 24 款以上 App 之一。你的支持用于开发新功能，以及适配每款新设备和每次软件更新所需的修复。如果你觉得它有用，我们深表感谢；无论如何，App 都会照常使用。"
           }
         }
       }
