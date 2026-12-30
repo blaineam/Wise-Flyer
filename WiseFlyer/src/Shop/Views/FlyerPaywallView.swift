@@ -21,10 +21,8 @@ struct FlyerPaywallView: View {
 
     @State private var store = SuiteCombinedShowcaseStore(
         own: FlyerShop.shared,
-        bundles: SuiteModelShowcaseStore(model: SuiteShop.shared.paywall) { _, tier in
-            guard let tier, let mine = SuiteShop.shared.owned.tier.flatMap(SuiteTier.init(rawValue:)) else { return false }
-            // Someone with a monthly plan can still get the lifetime one.
-            return SuiteShop.shared.owned.lifetime || (tier < mine)
+        bundles: SuiteModelShowcaseStore(model: SuiteShop.shared.paywall) { id, _ in
+            SuiteGate.includes(planID: id, owned: SuiteShop.shared.owned)
         })
 
     var body: some View {

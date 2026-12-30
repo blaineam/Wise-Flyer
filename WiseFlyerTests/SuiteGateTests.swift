@@ -51,6 +51,21 @@ final class SuiteGateTests: XCTestCase {
         XCTAssertFalse(SuiteGate.offersPlans(to: owned))
     }
 
+    func testAPlanTheyHaveIsNotSoldToThemAgain() {
+        let member = SuiteGate.Owned(tier: "playerwon")
+        XCTAssertTrue(SuiteGate.includes(planID: base + "playerwon.monthly", owned: member))
+        XCTAssertTrue(SuiteGate.includes(planID: base + "playerwon.yearly", owned: member))
+        XCTAssertFalse(SuiteGate.includes(planID: base + "ultimate.yearly", owned: member))
+        XCTAssertFalse(SuiteGate.includes(planID: base + "ultimate.lifetime", owned: member))
+        let ultimate = SuiteGate.Owned(tier: "ultimate")
+        XCTAssertTrue(SuiteGate.includes(planID: base + "playerwon.yearly", owned: ultimate))
+        XCTAssertTrue(SuiteGate.includes(planID: base + "ultimate.monthly", owned: ultimate))
+        XCTAssertFalse(SuiteGate.includes(planID: base + "ultimate.lifetime", owned: ultimate))
+        XCTAssertTrue(SuiteGate.includes(planID: base + "ultimate.lifetime", owned: SuiteGate.Owned(tier: "ultimate", lifetime: true)))
+        XCTAssertFalse(SuiteGate.includes(planID: base + "playerwon.monthly", owned: SuiteGate.Owned(tier: "suite")))
+        XCTAssertFalse(SuiteGate.includes(planID: base + "playerwon.monthly", owned: SuiteGate.Owned()))
+    }
+
     func testMembershipFromAnotherAppCounts() {
         let owned = SuiteGate.owned(productIDs: [], sharedProductID: "com.blainemiller.zap.suite.playerwon.yearly")
         XCTAssertEqual(owned.tier, "playerwon")

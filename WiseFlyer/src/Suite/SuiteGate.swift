@@ -49,6 +49,14 @@ enum SuiteGate {
         planCount > 0 || owned.tier != nil
     }
 
+    /// Whether what they have already includes this plan, so it isn't sold to
+    /// them again. Someone with a running plan can still get the lifetime one.
+    static func includes(planID: String, owned: Owned) -> Bool {
+        guard let mine = owned.tier.flatMap(SuiteTier.init(rawValue:)), let plan = SuiteProductID.parse(planID) else { return false }
+        if owned.lifetime { return true }
+        return !plan.isLifetime && plan.tier <= mine
+    }
+
     /// Nothing more to sell to someone who has Ultimate Lifetime.
     static func offersPlans(to owned: Owned) -> Bool { !owned.lifetime }
 
