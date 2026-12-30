@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "suiteicon_com.cenode.Tri-Add.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

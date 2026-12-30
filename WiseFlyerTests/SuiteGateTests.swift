@@ -2,7 +2,7 @@
 //  SuiteGateTests.swift
 //  WiseFlyerTests
 //
-//  When the Miller Suite screen is offered, and what counts as owned.
+//  Player Won and Ultimate: what is sold, what counts as owned, and what covers this game.
 //
 
 import XCTest
@@ -13,7 +13,7 @@ final class SuiteGateTests: XCTestCase {
 
     func testSellsExactlyTheFiveProducts() {
         XCTAssertEqual(Set(SuiteGate.productIDs), Set([
-            "suite.monthly", "suite.yearly", "ultimate.monthly", "ultimate.yearly", "ultimate.lifetime",
+            "playerwon.monthly", "playerwon.yearly", "ultimate.monthly", "ultimate.yearly", "ultimate.lifetime",
         ].map { base + $0 }))
         XCTAssertEqual(SuiteGate.productIDs.count, 5)
     }
@@ -24,7 +24,14 @@ final class SuiteGateTests: XCTestCase {
 
     func testEntryShownWhenProductsLoadOrSomethingIsOwned() {
         XCTAssertTrue(SuiteGate.showsEntry(planCount: 5, owned: SuiteGate.Owned()))
-        XCTAssertTrue(SuiteGate.showsEntry(planCount: 0, owned: SuiteGate.Owned(tier: "suite")))
+        XCTAssertTrue(SuiteGate.showsEntry(planCount: 0, owned: SuiteGate.Owned(tier: "playerwon")))
+    }
+
+    func testPlayerWonAndUltimateCoverTheGameAndTheUtilitySuiteDoesNot() {
+        XCTAssertTrue(SuiteGate.coversGame(SuiteGate.Owned(tier: "playerwon")))
+        XCTAssertTrue(SuiteGate.coversGame(SuiteGate.Owned(tier: "ultimate", lifetime: true)))
+        XCTAssertFalse(SuiteGate.coversGame(SuiteGate.Owned(tier: "suite")))
+        XCTAssertFalse(SuiteGate.coversGame(SuiteGate.Owned()))
     }
 
     func testNothingOwned() {
@@ -32,7 +39,7 @@ final class SuiteGateTests: XCTestCase {
     }
 
     func testHighestTierOwnedWins() {
-        let owned = SuiteGate.owned(productIDs: [base + "suite.monthly", base + "ultimate.yearly"], sharedProductID: nil)
+        let owned = SuiteGate.owned(productIDs: [base + "playerwon.monthly", base + "ultimate.yearly"], sharedProductID: nil)
         XCTAssertEqual(owned, SuiteGate.Owned(tier: "ultimate", lifetime: false))
         XCTAssertTrue(SuiteGate.offersPlans(to: owned))
     }
@@ -54,11 +61,12 @@ final class SuiteGateTests: XCTestCase {
         XCTAssertTrue(SuiteGate.usesStore(uiTestMode: true, asked: true))
     }
 
-    /// The certificate and the app list ship in the bundle, and list this app as a utility.
+    /// The certificate and the app list ship in the bundle, and list this app as a game.
     func testBundledTrustAndRegistry() throws {
         XCTAssertNotNil(SuiteShop.makeAccess())
         let url = try XCTUnwrap(Bundle.main.url(forResource: "miller-suite-registry", withExtension: "json"))
         let list = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: url))
-        XCTAssertTrue(try XCTUnwrap(list["utilities"]).contains(SuiteGate.bundleID))
+        XCTAssertTrue(try XCTUnwrap(list["games"]).contains(SuiteGate.bundleID))
+        XCTAssertFalse(try XCTUnwrap(list["utilities"]).contains(SuiteGate.bundleID))
     }
 }

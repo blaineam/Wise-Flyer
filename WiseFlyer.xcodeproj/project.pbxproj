@@ -40,7 +40,6 @@
 		ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF1234567890ABCDEF20 /* UITestMode.swift */; };
 		BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 18AA52A3F5F80DCA58557DBB /* MillerKit */; };
 		5A1E000000000000000000A1 /* MillerSuite in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1E000000000000000000A3 /* MillerSuite */; };
-		5A1E000000000000000000B1 /* SuiteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E000000000000000000B2 /* SuiteView.swift */; };
 		5A1E000000000000000000C1 /* SuiteGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E000000000000000000C2 /* SuiteGateTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -126,7 +125,6 @@
 		B11E5F00000000000000000D /* AttackSceneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackSceneTests.swift; sourceTree = "<group>"; };
 		B11E5F00000000000000000E /* GameViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTests.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
-		5A1E000000000000000000B2 /* SuiteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiteView.swift; sourceTree = "<group>"; };
 		5A1E000000000000000000C2 /* SuiteGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiteGateTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -212,6 +210,16 @@
 			path = Suite;
 			sourceTree = "<group>";
 		};
+		5A1E000000000000000000D2 /* Shop */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shop;
+			sourceTree = "<group>";
+		};
+		5A1E000000000000000000D3 /* Shop */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shop;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -278,6 +286,7 @@
 			children = (
 				0DDC139B2F0272890066727E /* Attack */,
 				7A1C0DE0000000000000B001 /* CrossPlay */,
+				5A1E000000000000000000D2 /* Shop */,
 				5A1E000000000000000000D1 /* Suite */,
 				32EA22911DB6A0D500573C54 /* Controllers */,
 				32EA22971DB6A0D500573C54 /* Models */,
@@ -375,6 +384,7 @@
 				B11E5F00000000000000000D /* AttackSceneTests.swift */,
 				B11E5F00000000000000000E /* GameViewModelTests.swift */,
 				5A1E000000000000000000C2 /* SuiteGateTests.swift */,
+				5A1E000000000000000000D3 /* Shop */,
 				6D00497519424142008F317A /* Supporting Files */,
 			);
 			path = WiseFlyerTests;
@@ -393,7 +403,6 @@
 			children = (
 				ABCDEF1234567890ABCDEF13 /* GameView.swift */,
 				ABCDEF1234567890ABCDEF20 /* UITestMode.swift */,
-				5A1E000000000000000000B2 /* SuiteView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -485,6 +494,7 @@
 				0DDC139B2F0272890066727E /* Attack */,
 				7A1C0DE0000000000000B001 /* CrossPlay */,
 				5A1E000000000000000000D1 /* Suite */,
+				5A1E000000000000000000D2 /* Shop */,
 			);
 			name = WiseFlyer;
 			packageProductDependencies = (
@@ -511,6 +521,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				7A1C0DE0000000000000B002 /* CrossPlay */,
+				5A1E000000000000000000D3 /* Shop */,
 			);
 			name = WiseFlyerTests;
 			productName = SprityBirdInSwiftTests;
@@ -662,7 +673,6 @@
 				ABCDEF1234567890ABCDEF12 /* WiseFlyerApp.swift in Sources */,
 				ABCDEF1234567890ABCDEF14 /* GameView.swift in Sources */,
 				ABCDEF1234567890ABCDEF21 /* UITestMode.swift in Sources */,
-				5A1E000000000000000000B1 /* SuiteView.swift in Sources */,
 				32EA22A31DB6A0D500573C54 /* Score.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -813,7 +823,7 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50;
+				CURRENT_PROJECT_VERSION = 51;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -827,7 +837,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.10.7;
+				MARKETING_VERSION = 1.11.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer.WiseFlyerMessages;
@@ -855,7 +865,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 50;
+				CURRENT_PROJECT_VERSION = 51;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -869,7 +879,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.10.7;
+				MARKETING_VERSION = 1.11.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer.WiseFlyerMessages;
@@ -1007,7 +1017,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
-				CURRENT_PROJECT_VERSION = 50;
+				CURRENT_PROJECT_VERSION = 51;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
@@ -1017,7 +1027,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.10.7;
+				MARKETING_VERSION = 1.11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRIP_INSTALLED_PRODUCT = NO;
@@ -1034,7 +1044,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "wise-flyer";
 				CODE_SIGN_ENTITLEMENTS = WiseFlyer/WiseFlyer.entitlements;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 50;
+				CURRENT_PROJECT_VERSION = 51;
 				DEVELOPMENT_TEAM = 8ZVSPZYSVF;
 				INFOPLIST_FILE = "$(SRCROOT)/WiseFlyer/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wise Flyer";
@@ -1044,7 +1054,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.10.7;
+				MARKETING_VERSION = 1.11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cenode.TechyOwlFlyer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRIP_INSTALLED_PRODUCT = YES;

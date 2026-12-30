@@ -144,6 +144,10 @@ EXCLUDE = [
     # Vendored MillerSuite (tested in its own repo) and the StoreKit/keychain glue of the Suite screen.
     # The screen's rules (src/Suite/SuiteGate.swift) count.
     "*/Packages/MillerSuite/*", "*/WiseFlyer/src/Suite/SuiteShop.swift",
+    # The shop's screens and StoreKit calls (exercised by ShopUITests with a local store), and the
+    # looks' SpriteKit nodes. The rules (LookCatalog, FlyerAccess, Loadout, FlightLook) count.
+    "*/WiseFlyer/src/Shop/Views/*", "*/WiseFlyer/src/Shop/FlyerShop.swift",
+    "*/Shared/Looks/LookEffects.swift", "*/Shared/Looks/MapBackdrop.swift",
 ]
 files = {}
 for t in d["targets"]:

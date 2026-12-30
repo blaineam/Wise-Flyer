@@ -694,6 +694,8 @@ class GameViewModel: NSObject, ObservableObject, SceneDelegate, @unchecked Senda
         // Kept right away, in case the app is closed here. No review request on top of an offer.
         Score.keepBest(score)
         withAnimation(.easeOut(duration: 0.3)) { heldLevel = score }
+        // Unlocked in the moment between the last pipe and the stop.
+        if Hangar.shared.access.hasEndless { liftLevelLimit() }
     }
 
     /// The limit is gone while a round waits: carry on from the same spot.

@@ -3,6 +3,7 @@ Adding a pack: draw it in birds.py, maps.py or pipes.py, list it there, run this
 import math, os, shutil, sys
 import skia
 import birds, maps, pipes
+HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
 from common import *
 
 ANGLE = lambda k: math.radians(k)
@@ -69,7 +70,10 @@ def main(preview=None):
     for n in maps.MAPS:
         im = scene(M[n], P[n], B[cast[n]][2], 300, 560, 190, ((.60, .42),), .33); save(im.crop((0, 60, 300, 520)), 'card_%s' % n, 'Cards')
     save(hero(M, P, B), 'art_everything', 'Cards'); save(endless(M, P, B), 'art_endless', 'Cards'); save(moonrise(), 'art_moonrise', 'Cards'); save(startrail(), 'art_startrail', 'Cards')
-    icon = Image.open(os.path.join(REPO, 'WiseFlyer', 'wise-flyer.icon', 'Assets', 'icon.png')).convert('RGBA').resize((180, 180), Image.Resampling.LANCZOS); save(icon, 'suiteicon_com.cenode.TechyOwlFlyer', 'SuiteIcons')
+    icon = Image.open(os.path.join(REPO, 'WiseFlyer', 'wise-flyer.icon', 'Assets', 'icon.png')).convert('RGBA').resize((180, 180), Image.Resampling.LANCZOS); save(icon, 'suiteicon_com.cenode.TechyOwlFlyer', 'SuiteIcons', small=False)
+    # The other apps a Player Won or Ultimate plan covers. One picture per bundle id, so an icon can't show twice.
+    folder = os.path.join(HERE, 'suite-icons')
+    for f in sorted(os.listdir(folder)): save(Image.open(os.path.join(folder, f)).convert('RGBA'), 'suiteicon_' + f[:-4], 'SuiteIcons')
     if preview: previews(preview, B, P, M)
     n = sum(len(f) for _, _, f in os.walk(OUT)); size = sum(os.path.getsize(os.path.join(a, x)) for a, _, f in os.walk(OUT) for x in f); print(n, 'files', round(size / 1e6, 2), 'MB')
 
