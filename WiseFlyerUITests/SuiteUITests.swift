@@ -31,7 +31,7 @@ final class SuiteScreenUITests: WiseFlyerUITestCase {
         row.tap()
 
         let plans = [
-            ("suite.monthly", "9.99"), ("suite.yearly", "79.99"),
+            ("suite.monthly", "14.99"), ("suite.yearly", "119.99"),
             ("ultimate.monthly", "17.99"), ("ultimate.yearly", "149.99"),
             ("ultimate.lifetime", "499.99"),
         ]
