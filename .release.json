@@ -1,0 +1,13 @@
+{
+  "versions": [{"file": "WiseFlyer.xcodeproj/project.pbxproj", "match": "MARKETING_VERSION = (\\d+\\.\\d+\\.\\d+);"}],
+  "workflows": ["apple-release.yml"],
+  "stages": "pipeline",
+  "storeText": {"apple": ["appstore-metadata*.md"]},
+  "apple": {
+    "bundleId": "com.cenode.TechyOwlFlyer",
+    "platforms": ["IOS"],
+    "builder": "xcode-cloud",
+    "project": "WiseFlyer.xcodeproj",
+    "scheme": "WiseFlyer"
+  }
+}
