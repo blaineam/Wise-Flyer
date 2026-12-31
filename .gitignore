@@ -80,3 +80,7 @@ fastlane/test_output
 *.pem
 *.mobileprovision
 AuthKey_*
+
+# Local tool settings
+.claude/settings.local.json
+xcuserdata/
