@@ -9,6 +9,7 @@ import SwiftUI
 import SpriteKit
 import GameKit
 import MillerKit
+import MillerSuite
 
 /// Collects the window-space frames of the HUD buttons so the SpriteKit scene
 /// can be told not to treat taps on them as gameplay.
@@ -69,6 +70,12 @@ struct GameView: View {
     /// Window-space frames of the HUD buttons, handed to the SKScene so it can
     /// decline the touches they own.
     @State private var hudFrames: [CGRect] = []
+
+    /// A pack, a plan, or the game itself from when it cost money.
+    private var hasBoughtSomething: Bool {
+        let access = Hangar.shared.access
+        return access.earlierBuyer || access.member || !access.owned.isEmpty
+    }
 
     private var hudVisible: Bool { viewModel.showGetReady || viewModel.showGameOver }
 
@@ -225,6 +232,16 @@ struct GameView: View {
                         .padding(.top, 4)
                     }
                     Spacer()
+                }
+                // Packs and plans, in the free corner: bright until something is owned, then a quiet icon.
+                .overlay(alignment: .topLeading) {
+                    SuitePlansButton(owned: hasBoughtSomething,
+                                     colors: [Color(red: 1.0, green: 0.37, blue: 0.56), Color(red: 0.55, green: 0.33, blue: 0.95)]) {
+                        activeSheet = .paywall
+                    }
+                    .reportsHUDFrame()
+                    .padding(.leading, 16)
+                    .padding(.top, 50)
                 }
                 .opacity(hudVisible ? 1 : 0)
                 .allowsHitTesting(hudVisible)

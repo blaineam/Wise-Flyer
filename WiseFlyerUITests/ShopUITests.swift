@@ -268,6 +268,16 @@ final class ShopUITests: WiseFlyerUITestCase {
         XCTAssertFalse(app.buttons["looks.seeAll"].exists)
     }
 
+    func testTitleScreenLeadsToThePlans() {
+        launch(bestScore: 0, [])
+        let button = app.buttons["SuitePlansButton"]
+        waitForHittable(button)
+        XCTAssertEqual(button.label, "Packs and plans")
+        shot("title-plans-button")
+        button.tap()
+        waitForExistence(element("SuiteShowcaseHeadline"))
+    }
+
     func testAboutLeadsToThePlans() {
         launch(bestScore: 17, ["-UITestRoute", "about"])
         let row = app.buttons["about.plansRow"]
