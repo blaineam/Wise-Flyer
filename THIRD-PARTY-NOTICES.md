@@ -8,3 +8,4 @@ These parts of Wise Flyer keep their own licenses.
 | MillerKit and MillerSuite, by Blaine Miller | Swift packages | see each repository |
 | TetherKit, by Blaine Miller | Swift package | see the Tether repository |
 | Music and flap sounds from the original 2014 game | `Shared/Audio/TechyOwlFlyer*.mp3`, `Shared/Audio/flap.mp3` | not covered by the AGPL |
+| Fireworks sound, mixed from three recordings on Freesound: "Fireworks July 3, 2012" and "Fireworks July 4, 2012" by daveincamas, "Fireworks - explode and fizz" by soundmary | `Shared/Audio/fireworks.mp3` | CC0 (freesound.org sounds 160563, 160614 and 117615) |
