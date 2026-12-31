@@ -94,6 +94,9 @@ struct GameView: View {
                     // game phase (ready / playing / gameOver).
                     .accessibilityElement(children: .ignore)
                     .accessibilityAddTraits(.allowsDirectInteraction)
+                    // Behind the level limit card there is nothing to fly, and on iPad
+                    // the play field would otherwise be found in front of its buttons.
+                    .accessibilityHidden(viewModel.heldLevel != nil)
                     .accessibilityIdentifier("game.canvas")
                     .accessibilityValue(viewModel.phase.rawValue)
                     .onAppear {
