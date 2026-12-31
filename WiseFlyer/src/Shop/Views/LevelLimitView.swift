@@ -85,6 +85,8 @@ struct LevelLimitView: View {
                     }
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
+                    // Wraps rather than cutting the price off.
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 10)
