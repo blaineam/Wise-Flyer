@@ -217,6 +217,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
 
         // Remove from parent first if already added (prevents crash on restart)
         self.scoreLabel.removeFromParent()
+        self.scoreLabel.isHidden = false
         self.addChild(self.scoreLabel);
     }
     
@@ -401,6 +402,9 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     private func holdAtLimit() {
         hold = .held
         physicsWorld.speed = 0
+        // The level limit card says the level. The big number behind it would
+        // otherwise be found in front of the card's buttons on iPad.
+        scoreLabel.isHidden = true
         if let bird { bird.run(bird.flapForever, withKey: "flapForever") }
         sceneDelegate?.eventLevelLimit(score: score)
     }
@@ -409,6 +413,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
     func armResume() {
         guard hold == .held else { return }
         hold = .ready
+        scoreLabel.isHidden = false
     }
 
     private func flyOn() {
@@ -424,6 +429,7 @@ class Scene : SKScene, SKPhysicsContactDelegate {
         guard hold == .held || hold == .ready, !birdDeath else { return }
         hold = .none
         birdDeath = true
+        scoreLabel.isHidden = false
         FireworksNode.createFireworksCelebration(for: MedalTier.fromScore(score), in: self)
         sceneDelegate?.eventBirdDeath()
         sceneDelegate?.eventGameOver(score: score)

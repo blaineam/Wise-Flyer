@@ -76,8 +76,10 @@ final class LevelLimitTests: XCTestCase {
         passAPipe(scene); flyClear(scene)
         let bird = scene.bird?.position
         scene.levelLimit = { nil }
+        XCTAssertTrue(scene.scoreLabel.isHidden, "the card says the level while the round is held")
         scene.armResume()
         XCTAssertEqual(scene.hold, .ready)
+        XCTAssertFalse(scene.scoreLabel.isHidden)
         scene.update(300)
         XCTAssertEqual(scene.bird?.position, bird, "still waiting for the tap")
         scene.touchesBegan([], with: nil)
@@ -93,6 +95,7 @@ final class LevelLimitTests: XCTestCase {
         let (scene, delegate) = playing(at: 24, limit: 25)
         passAPipe(scene); flyClear(scene)
         scene.landAtLimit()
+        XCTAssertFalse(scene.scoreLabel.isHidden)
         XCTAssertEqual(delegate.events, ["limit(25)", "death", "gameOver(25)"])
         XCTAssertTrue(scene.birdDeath)
         scene.touchesBegan([], with: nil)

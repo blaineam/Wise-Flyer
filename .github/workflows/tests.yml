@@ -1,0 +1,66 @@
+# Every suite, on GitHub's Macs: unit tests with the coverage gate, the iMessage extension, the string catalog,
+# and the screen tests on iPhone and iPad. No secrets. Prices in Suite.storekit are for tests.
+name: tests
+
+on:
+  push: { branches: [showcase-paywall, freemium] }
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ADHOC: CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
+
+jobs:
+  test:
+    name: ${{ matrix.suite }}
+    runs-on: xcode-27
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, coverage, messages, strings, ui-iphone, ui-ipad]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tether beside the checkout
+        run: |
+          git clone -q --filter=blob:none https://github.com/blaineam/Tether "$RUNNER_TEMP/Tether"
+          git -C "$RUNNER_TEMP/Tether" checkout -q "$(sed -nE 's/^TETHER_REF="([0-9a-f]{40})"$/\1/p' ci_scripts/ci_post_clone.sh)"
+          ln -s "$RUNNER_TEMP/Tether" ../../Tether   # where the project looks for it
+
+      - name: Test
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -o pipefail
+          case "$SUITE" in
+            strings)  node scripts/check-xcstrings.mjs --self-test; exit ;;
+            coverage) WISEFLYER_COVERAGE_DD="$RUNNER_TEMP/dd" GATE_LOCAL=1 bash scripts/coverage-check.sh | tee coverage.log
+                      ! grep -qi skipping coverage.log; exit ;;
+            unit)     scheme=WiseFlyer;              type='iPhone 17 Pro' ;;
+            messages) scheme=WiseFlyerMessagesTests; type='iPhone 17 Pro' ;;
+            ui-iphone) scheme=WiseFlyerUITests;      type='iPhone 17 Pro' ;;
+            ui-ipad)  scheme=WiseFlyerUITests;       type='iPad Pro 13-inch (M5)' ;;
+          esac
+          id=$(xcrun simctl create "Tests $SUITE" "$type")   # the newest runtime
+          xcrun simctl bootstatus "$id" -b >/dev/null
+          xcodebuild test -project WiseFlyer.xcodeproj -scheme "$scheme" -destination "platform=iOS Simulator,id=$id" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/$SUITE.xcresult" \
+            -skipPackagePluginValidation -skipMacroValidation -parallel-testing-enabled NO -collect-test-diagnostics never \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 900 $ADHOC
+
+      - name: Keep the result bundle
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.suite }}
+          path: ${{ runner.temp }}/${{ matrix.suite }}.xcresult
+          retention-days: 5
