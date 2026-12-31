@@ -62,6 +62,13 @@ if [[ -z "${GATE_IN_GUEST:-}" && -z "${GATE_LOCAL:-}" && -x "$HOME/.local/bin/ga
   exec "$HOME/.local/bin/gate-in-guest" "$0" "$@"
 fi
 
+# In the QA guest the build output belongs on the data disk.
+if [[ -n "${GATE_IN_GUEST:-}" && -d /Volumes/QA/tmp ]]; then
+  export TMPDIR=/Volumes/QA/tmp/wiseflyer-gate/tmp/
+  mkdir -p "$TMPDIR"
+  export WISEFLYER_COVERAGE_DD="${WISEFLYER_COVERAGE_DD:-/Volumes/QA/tmp/wiseflyer-gate/cov-dd}"
+fi
+
 # ── The ratchet. Only raise, never lower. ──
 # Measured 74.1% app-logic on 2026-06-11 (after PortableAttackMatch +
 # MatchDataSigning tests lifted those files from 0%), then 92.6% on

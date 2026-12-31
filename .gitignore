@@ -80,3 +80,6 @@ fastlane/test_output
 *.pem
 *.mobileprovision
 AuthKey_*
+
+# Tools copied next to the repo for the run in the QA guest.
+.gate-tools/

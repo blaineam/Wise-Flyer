@@ -80,19 +80,8 @@ export default {
     //    unsigned; it will go red for a reason that has nothing to do with the
     //    code under test.
     ios: {
-      type: 'xcodebuild-test',
-      project: 'WiseFlyer.xcodeproj',
-      scheme: 'WiseFlyer',
-      // Pinned to the dedicated sim: cloning the shared 'iPhone 17 Pro' for parallel testing fails
-      // ("device remained in Creating state") whenever many sims are booted.
-      destination: 'platform=iOS Simulator,name=Wise Flyer UI iPhone 17 Pro',
-      signing: { team: '8ZVSPZYSVF' },
-      derivedDataPath: persistentDerivedData('ios'),
-      coverageFloor: 35, // Soren single-suite figure (measured 35.7% on 2026-10-13)
-      // No parallel-test device clones: cloning the shared, often-booted named
-      // iPhone fails ('Failed to clone device ... remained in Creating state').
-      extraArgs: ['-parallel-testing-enabled', 'NO'],
-      description: 'iOS unit tests (WiseFlyer scheme → WiseFlyerTests)',
+      type: 'cmd', cmd: './scripts/guest-suite.sh', args: ['ios'],
+      description: 'iOS unit tests (WiseFlyer scheme) (in the guest)',
       tags: ['regression'],
     },
 
@@ -127,17 +116,8 @@ export default {
     //    IDs, MatchDataSigning). In `migration` because it decodes persisted
     //    pending-attempt / saved-match / pending-result state from UserDefaults.
     messages: {
-      type: 'xcodebuild-test',
-      project: 'WiseFlyer.xcodeproj',
-      scheme: 'WiseFlyerMessagesTests',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
-      signing: { team: '8ZVSPZYSVF' },
-      derivedDataPath: persistentDerivedData('messages'),
-      coverageFloor: 39, // Soren single-suite figure (measured 39.4% on 2026-10-13)
-      // No parallel-test device clones: cloning the shared, often-booted named
-      // iPhone fails ('Failed to clone device ... remained in Creating state').
-      extraArgs: ['-parallel-testing-enabled', 'NO'],
-      description: 'iMessage appex unit tests (WiseFlyerMessagesTests)',
+      type: 'cmd', cmd: './scripts/guest-suite.sh', args: ['messages'],
+      description: 'iMessage appex unit tests (in the guest)',
       tags: ['regression'],
     },
 
@@ -165,26 +145,14 @@ export default {
     //    SimDeviceType.iPad-Pro-13-inch-M5-12GB) and update the id below.
     //    Opt-in (tag `ui`), NOT in requireGreen yet.
     'ui-iphone': {
-      type: 'xcodebuild-test',
-      project: 'WiseFlyer.xcodeproj',
-      scheme: 'WiseFlyerUITests',
-      destination: 'platform=iOS Simulator,name=Wise Flyer UI iPhone 17 Pro',
-      signing: { team: '8ZVSPZYSVF' },
-      shutdownSimulator: true,
-      derivedDataPath: persistentDerivedData('ui-iphone'),
-      coverageFloor: 43, // Soren single-suite figure (measured 44.5% on 2026-10-13)
-      description: 'iPhone XCUITest (WiseFlyerUITests, UI-test mode fixtures)',
+      type: 'cmd', cmd: './scripts/guest-suite.sh', args: ['ui-iphone'],
+      description: 'iPhone XCUITest (in the guest)',
       tags: ['ui'],
     },
+
     'ui-ipad': {
-      type: 'xcodebuild-test',
-      project: 'WiseFlyer.xcodeproj',
-      scheme: 'WiseFlyerUITests',
-      destination: 'platform=iOS Simulator,name=Wise Flyer UI iPad Pro 13-inch (M5)',
-      signing: { team: '8ZVSPZYSVF' },
-      shutdownSimulator: true,
-      derivedDataPath: persistentDerivedData('ui-ipad'),
-      description: 'iPad XCUITest (WiseFlyerUITests, regular-width 2x layouts)',
+      type: 'cmd', cmd: './scripts/guest-suite.sh', args: ['ui-ipad'],
+      description: 'iPad XCUITest (in the guest)',
       tags: ['ui'],
     },
 
@@ -192,10 +160,8 @@ export default {
     //    translated value for the 8 store locales, and format specifiers match
     //    the source by argument POSITION (swapped %@/%lld crash at runtime).
     l10n: {
-      type: 'cmd',
-      cmd: 'node',
-      args: ['scripts/check-xcstrings.mjs', '--self-test'],
-      description: 'xcstrings: 8 locales translated, placeholder parity',
+      type: 'cmd', cmd: './scripts/guest-suite.sh', args: ['l10n'],
+      description: 'xcstrings: 8 locales translated, placeholder parity (in the guest)',
       tags: ['regression'],
     },
   },
@@ -230,5 +196,5 @@ export default {
   // a version bump, including decoding older on-device match data.
   migration: ['ios', 'messages'],
 
-  release: { requireGreen: ['ios', 'coverage', 'messages', 'l10n'] },
+  release: { requireGreen: ['ios', 'coverage', 'messages', 'l10n', 'ui-iphone', 'ui-ipad'] },
 };
