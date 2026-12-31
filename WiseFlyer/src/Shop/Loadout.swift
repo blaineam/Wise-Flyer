@@ -164,6 +164,9 @@ final class Hangar: @unchecked Sendable {
         if answer != .unknown { defaults.set(result.paid, forKey: Key.earlierBuyer) }
     }
 
+    /// For UI tests: this player never had the game before it was free.
+    static func markNewPlayer(defaults: UserDefaults) { defaults.set(false, forKey: Key.hadGameBefore) }
+
     /// First thing at the first launch of a version that knows about packs: was
     /// the game already played here? Runs before anything counts this launch.
     static func noteFirstLaunch(defaults: UserDefaults) {

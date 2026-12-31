@@ -76,6 +76,9 @@ enum UITestMode {
         guard isActive else { return }
         // The isolated store is wiped as it is created (see AppDefaults).
         AppDefaults.store.set(bestScoreSeed, forKey: "bestScore")
+        // A test that brings its own store plays a new player. The seeded best score must not make them someone
+        // who was here before the game was free, which is what counts when the store can't say who bought the app.
+        if value(for: "-UITestSuiteStore") == "YES" { Hangar.markNewPlayer(defaults: AppDefaults.store) }
         AttackMatchManager.shared.submissionDefaults = AppDefaults.store
         // Game Center is never asked for a best score.
         Score.gameCenterBestScore = { completion in completion(0) }
