@@ -233,10 +233,11 @@ struct GameView: View {
                     }
                     Spacer()
                 }
-                // Packs and plans, in the free corner: bright until something is owned, then a quiet icon.
+                // Packs and plans, in the free corner, in the LOOKS button's colors: a gem until something is paid for.
                 .overlay(alignment: .topLeading) {
                     SuitePlansButton(owned: hasBoughtSomething,
-                                     colors: [Color(red: 1.0, green: 0.37, blue: 0.56), Color(red: 0.55, green: 0.33, blue: 0.95)]) {
+                                     colors: [Color(red: 0.93, green: 0.30, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.95)],
+                                     still: !hudVisible) {
                         activeSheet = .paywall
                     }
                     .reportsHUDFrame()
