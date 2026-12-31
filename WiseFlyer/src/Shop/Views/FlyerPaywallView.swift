@@ -58,13 +58,13 @@ enum FlyerPaywall {
             title: String(localized: "Endless levels"),
             detail: String(localized: "Keep going past 25, for gold, platinum and as far as you can stay up."),
             prices: [SuiteShowcaseContent.Price(FlyerProduct.endless)],
-            art: AnyViewBox(PixelFill("art_endless")))
+            art: AnyViewBox(PixelFill("art_endless", wide: "art_endless_wide")))
         let everything = SuiteShowcaseContent.Card(
             title: String(localized: "Everything"),
             detail: String(localized: "All of this in one payment, and every pack I add later."),
             prices: [SuiteShowcaseContent.Price(FlyerProduct.everything)],
             artHeight: 250,
-            art: AnyViewBox(PixelFill("art_everything")))
+            art: AnyViewBox(PixelFill("art_everything", wide: "art_everything_wide")))
         return [
             .card(endless),
             .shelf(title: String(localized: "Make it yours"),
@@ -109,9 +109,13 @@ enum FlyerPaywall {
 /// Fills its frame with the game's pixel art.
 struct PixelFill: View {
     let name: String
-    init(_ name: String) { self.name = name }
+    /// A second drawing for iPad widths. Both are wider than their card, so only scenery is trimmed.
+    let wide: String?
+    init(_ name: String, wide: String? = nil) { self.name = name; self.wide = wide }
     var body: some View {
-        Color.clear.overlay { PixelImage(name).scaledToFill() }.clipped()
+        GeometryReader { g in
+            Color.clear.overlay { PixelImage(g.size.width >= 520 ? wide ?? name : name).scaledToFill() }.clipped()
+        }
     }
 }
 

@@ -42,7 +42,7 @@ final class LooksArtTests: XCTestCase {
     }
 
     func testTheShopsPicturesAreThere() throws {
-        for name in ["art_everything", "art_endless", "art_moonrise", "art_startrail", "suiteicon_\(SuiteGate.bundleID)"] { _ = try size(name) }
+        for name in ["art_everything", "art_everything_wide", "art_endless", "art_endless_wide", "art_moonrise", "art_startrail", "suiteicon_\(SuiteGate.bundleID)"] { _ = try size(name) }
         for texture in TrailArt.texture.values { _ = try size(texture) }
     }
 

@@ -69,7 +69,7 @@ def main(preview=None):
     cast = dict(aurora='snowy', coral='puffin', neon='robo', mesa='phoenix', cloud='crane', space='galaxy')
     for n in maps.MAPS:
         im = scene(M[n], P[n], B[cast[n]][2], 300, 560, 190, ((.60, .42),), .33); save(im.crop((0, 60, 300, 520)), 'card_%s' % n, 'Cards')
-    save(hero(M, P, B), 'art_everything', 'Cards'); save(endless(M, P, B), 'art_endless', 'Cards'); save(moonrise(), 'art_moonrise', 'Cards'); save(startrail(), 'art_startrail', 'Cards')
+    save(hero(M, P, B), 'art_everything', 'Cards'); save(endless(M, P, B), 'art_endless', 'Cards'); save(hero(M, P, B, 800, 220, WIDE_FLOCK, dict(aurora=40, coral=150, neon=330, mesa=300, cloud=620, space=560), 380), 'art_everything_wide', 'Cards'); save(endless(M, P, B, 800, 176, 118, 32), 'art_endless_wide', 'Cards'); save(moonrise(), 'art_moonrise', 'Cards'); save(startrail(), 'art_startrail', 'Cards')
     icon = Image.open(os.path.join(REPO, 'WiseFlyer', 'wise-flyer.icon', 'Assets', 'icon.png')).convert('RGBA').resize((180, 180), Image.Resampling.LANCZOS); save(icon, 'suiteicon_com.cenode.TechyOwlFlyer', 'SuiteIcons', small=False)
     # The other apps a Player Won or Ultimate plan covers. One picture per bundle id, so an icon can't show twice.
     folder = os.path.join(HERE, 'suite-icons')
@@ -78,16 +78,20 @@ def main(preview=None):
     n = sum(len(f) for _, _, f in os.walk(OUT)); size = sum(os.path.getsize(os.path.join(a, x)) for a, _, f in os.walk(OUT) for x in f); print(n, 'files', round(size / 1e6, 2), 'MB')
 
 
-def hero(M, P, B, w=440, h=330):
-    """Six maps in slanted slices with the whole flock crossing them."""
-    cv = Image.new('RGBA', (w, h)); n = 6; sl = 46; bw = (w + sl) / n; shifts = dict(aurora=40, coral=150, neon=330, mesa=300, cloud=620, space=560)
+FLOCK = [('classic', 2, 214, 150, 2.5), ('phoenix', 0, 344, 92, 1.7), ('robo', 2, 92, 88, 1.6), ('macaw', 2, 372, 206, 1.7), ('dragon', 2, 98, 226, 1.8), ('galaxy', 1, 262, 262, 1.5), ('toucan', 2, 176, 52, 1.3), ('crane', 2, 288, 40, 1.2), ('snowy', 2, 38, 160, 1.2), ('bluejay', 0, 180, 292, 1.2), ('owl_candy', 2, 396, 148, 1.15), ('cardinal', 1, 42, 290, 1.15), ('bat', 2, 352, 290, 1.2), ('puffin', 1, 402, 38, 1.1)]
+WIDE_FLOCK = [('classic', 2, 220, 108, 2.1), ('phoenix', 0, 334, 62, 1.4), ('robo', 2, 104, 58, 1.35), ('macaw', 2, 352, 142, 1.4), ('dragon', 2, 98, 150, 1.5), ('galaxy', 1, 272, 178, 1.2), ('toucan', 2, 172, 34, 1.05), ('crane', 2, 268, 30, 1.0), ('snowy', 2, 32, 106, 1.05), ('bluejay', 0, 172, 190, 1.0), ('owl_candy', 2, 412, 102, 1.0), ('puffin', 1, 402, 36, .95), ('bat', 2, 398, 180, 1.0), ('cardinal', 1, 34, 180, .95)]
+
+
+def hero(M, P, B, w=690, h=330, flock=FLOCK, shifts=dict(aurora=40, coral=150, neon=330, mesa=300, cloud=620, space=560), top=300):
+    """Six maps in slanted slices with the whole flock crossing them. It is wider than any card, so a card only trims
+    scenery at the sides: the birds stay inside the middle 440 points."""
+    cv = Image.new('RGBA', (w, h)); n = 6; sl = 46; bw = (w + sl) / n
     for i, m in enumerate(('aurora', 'coral', 'mesa', 'cloud', 'neon', 'space')):
-        s = maps.compose(M[m], 300, 640, shifts[m]).crop((60, 300, 60 + int(bw + sl + 4), 300 + h)) if m not in ('space', 'aurora') else maps.compose(M[m], 430, 640, shifts[m]).crop((250, 40, 250 + int(bw + sl + 4), 40 + h))
+        s = maps.compose(M[m], 300, 640, shifts[m]).crop((60, top, 60 + int(bw + sl + 4), top + h)) if m not in ('space', 'aurora') else maps.compose(M[m], 430, 640, shifts[m]).crop((min(250, 430 - int(bw + sl + 4)), 40, min(250, 430 - int(bw + sl + 4)) + int(bw + sl + 4), 40 + h))
         x0 = i * bw - sl; mask = render(s.width, h, lambda c: c.drawPath(poly([(sl, 0), (sl + bw + 1, 0), (bw + 1, h), (0, h)]), paint('#ffffff')), 4).getchannel('A'); cv.paste(s, (int(x0), 0), mask)
         if i: ln = render(w, h, lambda c: c.drawLine(x0 + sl, -2, x0, h + 2, paint('#ffffff', .95, stroke=2.4)), 3); cv.alpha_composite(ln)
-    flock = [('classic', 2, 214, 150, 2.5), ('phoenix', 0, 344, 92, 1.7), ('robo', 2, 92, 88, 1.6), ('macaw', 2, 372, 206, 1.7), ('dragon', 2, 98, 226, 1.8), ('galaxy', 1, 262, 262, 1.5), ('toucan', 2, 176, 52, 1.3), ('crane', 2, 288, 40, 1.2), ('snowy', 2, 32, 160, 1.2), ('bluejay', 0, 180, 292, 1.2), ('owl_candy', 2, 404, 148, 1.15), ('cardinal', 1, 36, 290, 1.15), ('bat', 2, 352, 290, 1.2), ('puffin', 1, 412, 38, 1.1)]
     for n, f, x, y, k in flock:
-        im = B[n][f]; sh = Image.new('RGBA', im.size, (20, 10, 60, 0)); sh.putalpha(im.getchannel('A').point(lambda v: int(v * .35))); put(cv, sh, x + 3, y + 5, k); put(cv, im, x, y, k)
+        im = B[n][f]; sh = Image.new('RGBA', im.size, (20, 10, 60, 0)); sh.putalpha(im.getchannel('A').point(lambda v: int(v * .35))); x += (w - 440) / 2; put(cv, sh, x + 3, y + 5, k); put(cv, im, x, y, k)
     return cv
 
 
@@ -120,20 +124,20 @@ def startrail(w=120, h=64):
     return render(w, h, d, 6)
 
 
-def endless(M, P, B, w=440, h=250):
-    """The owl drawing an endless loop across the night."""
-    cv = M['aurora']['sky'].crop((250, 190, 250 + w, 190 + h)).copy()
-    cx, cy, a = w / 2 - 8, h / 2 + 18, 152
+def endless(M, P, B, w=650, h=250, a=152, down=22):
+    """The owl drawing an endless loop across the night. It is wider than any card, so a card only trims sky at the sides."""
+    x0 = (1040 - w) // 2; cv = M['aurora']['sky'].crop((x0, 250, x0 + w, 250 + h)).copy()
+    cx, cy = w / 2 - 6, h / 2 + down * .7
     pt = lambda t: (cx + a * math.cos(t) / (1 + math.sin(t) ** 2), cy + a * .82 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2) * 1.35)
     def d(c):
         cols = ('#4f7dff', '#8fc4ff', '#e6f4ff', '#8fc4ff', '#5b6cf0', '#4f7dff'); N = 300  # starlight
-        for pas, wd, al in ((0, 30, .16), (1, 17, 1), (2, 6, .85)):
+        for pas, wd, al in ((0, 30 * a / 152, .16), (1, 17 * a / 152, 1), (2, 6 * a / 152, .85)):
             for i in range(N):
                 t0, t1 = 2 * math.pi * i / N, 2 * math.pi * (i + 1.4) / N; u = i / N * 5; col = mix(cols[int(u)], cols[int(u) + 1], u % 1); col = mix(col, '#ffffff', .65) if pas == 2 else col
                 c.drawLine(*pt(t0), *pt(t1), paint(col, al, stroke=wd, blur=5 if pas == 0 else 0, cap=pas != 0))
         r = random.Random(3)
         for _ in range(70): x, y = pt(r.uniform(0, 6.28)); x += r.gauss(0, 13); y += r.gauss(0, 13); s = r.uniform(1, 3); c.drawLine(x - s, y, x + s, y, paint('#ffffff', .9, stroke=1)); c.drawLine(x, y - s, x, y + s, paint('#ffffff', .9, stroke=1))
-    cv.alpha_composite(render(w, h, d, 4)); x, y = pt(-.62); put(cv, B['classic'][2], x + 10, y - 12, 2.1)
+    cv.alpha_composite(render(w, h, d, 4)); x, y = pt(-.62); k = a / 152; put(cv, B['classic'][2], x + 10 * k, y - 12 * k, 2.1 * k)
     return cv
 
 
