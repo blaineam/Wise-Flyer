@@ -23,6 +23,7 @@ everything, now and later.
 - A plans screen on MillerSuite's shared design.
 - The app's privacy manifest now lists every system API it uses, for the app
   and its iMessage extension.
+- Purchases: a refunded plan is recognised as refunded, and purchases are checked more strictly and stay valid over time.
 
 ### Changed
 
