@@ -21,6 +21,8 @@ everything, now and later.
 - Purchases: endless levels, twelve packs, and "Everything", which includes
   packs added later. Miller Suite, Player Won and Ultimate include all of it.
 - A plans screen on MillerSuite's shared design.
+- The app's privacy manifest now lists every system API it uses, for the app
+  and its iMessage extension.
 
 ### Changed
 

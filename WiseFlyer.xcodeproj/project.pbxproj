@@ -41,6 +41,8 @@
 		BBFC5568377B53B6A09F03D7 /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 18AA52A3F5F80DCA58557DBB /* MillerKit */; };
 		5A1E000000000000000000A1 /* MillerSuite in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1E000000000000000000A3 /* MillerSuite */; };
 		5A1E000000000000000000C1 /* SuiteGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E000000000000000000C2 /* SuiteGateTests.swift */; };
+		B01EB2FBB2BCA9D86A4DE257 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D6D1FD7E52F08A51A4BC4181 /* PrivacyInfo.xcprivacy */; };
+		823BA584AD3DA2C0509338E1 /* PrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BECA730E781D348AE726234 /* PrivacyManifestTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -126,6 +128,8 @@
 		B11E5F00000000000000000E /* GameViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModelTests.swift; sourceTree = "<group>"; };
 		BC7A22422A1D96BF0006001B /* WiseFlyer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WiseFlyer.entitlements; sourceTree = "<group>"; };
 		5A1E000000000000000000C2 /* SuiteGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiteGateTests.swift; sourceTree = "<group>"; };
+		D6D1FD7E52F08A51A4BC4181 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6BECA730E781D348AE726234 /* PrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyManifestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -351,6 +355,7 @@
 				0DCF22B52EF36EF70084139B /* wise-flyer.icon */,
 				32EA228F1DB6A0D500573C54 /* src */,
 				6D00496219424141008F317A /* Supporting Files */,
+				D6D1FD7E52F08A51A4BC4181 /* PrivacyInfo.xcprivacy */,
 			);
 			path = WiseFlyer;
 			sourceTree = "<group>";
@@ -383,6 +388,7 @@
 				B11E5F00000000000000000C /* SceneMechanicsTests.swift */,
 				B11E5F00000000000000000D /* AttackSceneTests.swift */,
 				B11E5F00000000000000000E /* GameViewModelTests.swift */,
+				6BECA730E781D348AE726234 /* PrivacyManifestTests.swift */,
 				5A1E000000000000000000C2 /* SuiteGateTests.swift */,
 				5A1E000000000000000000D3 /* Shop */,
 				6D00497519424142008F317A /* Supporting Files */,
@@ -627,6 +633,7 @@
 			files = (
 				0DCF22B62EF36EF70084139B /* wise-flyer.icon in Resources */,
 				6D00496C19424141008F317A /* Assets.xcassets in Resources */,
+				B01EB2FBB2BCA9D86A4DE257 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -697,6 +704,7 @@
 				A11E57E5700000000000000C /* SceneMechanicsTests.swift in Sources */,
 				A11E57E5700000000000000D /* AttackSceneTests.swift in Sources */,
 				A11E57E5700000000000000E /* GameViewModelTests.swift in Sources */,
+				823BA584AD3DA2C0509338E1 /* PrivacyManifestTests.swift in Sources */,
 				5A1E000000000000000000C1 /* SuiteGateTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
