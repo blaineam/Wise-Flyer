@@ -1,0 +1,26 @@
+{
+  "app": "Wise Flyer",
+  "siblings": [
+    {"repo": "blaineam/Tether", "ref": "aed5599feb1ecf245f0068e6895514286bcea0d4", "path": "../Tether"}
+  ],
+  "lint": [
+    {"name": "strings", "suites": ["l10n"], "on": "linux", "timeout": 10}
+  ],
+  "unit": [
+    {"name": "iphone", "suites": ["ios"]},
+    {"name": "messages", "suites": ["messages"]}
+  ],
+  "qa": [
+    {"name": "coverage", "suites": ["coverage"]}
+  ],
+  "e2e": [
+    {"name": "iphone", "suites": ["ui-iphone"], "timeout": 150},
+    {"name": "ipad", "suites": ["ui-ipad"], "timeout": 150}
+  ],
+  "cross-device": "not yet: a match between two devices needs two signed-in players. Its rules are in the unit stage",
+  "changes": [
+    {"paths": ["*.md", "LICENSE", "docs/**", "appstore-creative/**", "AppStore/**", "screenshots/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", ".github/workflows/semgrep.yml", ".github/dependabot.yml"], "jobs": []},
+    {"paths": ["WiseFlyerUITests/**"], "jobs": ["e2e/*"]},
+    {"paths": ["WiseFlyerTests/**"], "jobs": ["unit/iphone", "qa/coverage"]}
+  ]
+}

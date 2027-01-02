@@ -46,6 +46,8 @@ const persistentDerivedData = (suite) =>
 
 export default {
   name: 'Wise Flyer',
+  // GitHub's Macs run the same suites (.github/pipeline.json); `soren pull` brings the results to the QA page.
+  github: { repo: 'blaineam/Wise-Flyer', workflow: 'pipeline.yml' },
   root: ROOT,
   suites: {
     // ── THE primary correctness gate. WiseFlyerTests is a hermetic unit bundle
