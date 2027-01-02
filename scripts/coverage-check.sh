@@ -105,6 +105,9 @@ echo "  simulator: $SIM_NAME"
 rm -rf "$XCRESULT"
 cd "$ROOT"
 LOG="/tmp/wiseflyer-coverage-$$.log"
+# Start the simulator first and wait until it is up: started cold by xcodebuild on a busy machine, the app missed its time to launch.
+xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$SIM_UDID" > /dev/null 2>&1 || true
 if ! xcodebuild test \
         -project "WiseFlyer.xcodeproj" \
         -scheme "$SCHEME" \
