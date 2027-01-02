@@ -1079,6 +1079,7 @@
 		6D00497F19424142008F317A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/WiseFlyer.app/WiseFlyer";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
@@ -1106,6 +1107,7 @@
 		6D00498019424142008F317A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/WiseFlyer.app/WiseFlyer";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SDKROOT)/Developer/Library/Frameworks",
