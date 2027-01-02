@@ -247,3 +247,68 @@ final class EveryPurchaseTests: XCTestCase {
         }
     }
 }
+
+// MARK: - A plan kept in only one of the two keychain groups, with iCloud off
+
+/// Another app saved the plan in one group only (an older build knows only the older one). The plan must still open this
+/// app. The stores are the ones the app really uses; simulators have no iCloud in them.
+@MainActor
+final class PlanInOneGroupTests: XCTestCase {
+    /// Stands in for Apple's certificate chain: trusts one test key.
+    private struct OneKeyTrust: SuiteTrust {
+        let key: P256.Signing.PublicKey
+        func leafKey(chain: [Data], at date: Date) throws -> P256.Signing.PublicKey { key }
+    }
+
+    private let signer = P256.Signing.PrivateKey()
+    private let suiteGroup = KeychainEntitlementStore(accessGroup: "8ZVSPZYSVF.com.blainemiller.suite",
+                                                      service: "com.blainemiller.suite.entitlement")
+    private let olderGroup = KeychainEntitlementStore(accessGroup: "8ZVSPZYSVF.com.blainemiller.suite.entitlement",
+                                                      service: "suite")
+
+    private func encode(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+
+    /// A plan bought in Blip.
+    private func bought(_ plan: String) throws -> String {
+        var payload: [String: Any] = ["bundleId": "com.blainemiller.Blip", "productId": "com.blainemiller.Blip.suite.\(plan)",
+                                      "originalTransactionId": "one-group-\(plan)", "environment": "Production"]
+        if !plan.hasSuffix("lifetime") { payload["expiresDate"] = Date().addingTimeInterval(86_400).timeIntervalSince1970 * 1000 }
+        let header = try JSONSerialization.data(withJSONObject: ["alg": "ES256", "x5c": ["AAAA", "BBBB"]])
+        let input = encode(header) + "." + encode(try JSONSerialization.data(withJSONObject: payload))
+        return input + "." + encode(try signer.signature(for: Data(input.utf8)).rawRepresentation)
+    }
+
+    private func empty() async throws {
+        for place in [suiteGroup, olderGroup] {
+            try await place.clear()
+            try await place.clear(family: .utility)
+            try await place.clear(family: .game)
+        }
+    }
+
+    private func check(onlyIn place: KeychainEntitlementStore) async throws {
+        let catalog = try XCTUnwrap(try? SuiteCatalog(registryJSON: Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "miller-suite-registry", withExtension: "json")))))
+        let verifier = SuiteVerifier(trust: OneKeyTrust(key: signer.publicKey), allowedBundleIDs: catalog.sellingBundleIDs)
+        for plan in ["suite.monthly", "suite.yearly", "playerwon.monthly", "playerwon.yearly",
+                     "ultimate.monthly", "ultimate.yearly", "ultimate.lifetime"] {
+            try await empty()
+            try await place.save(verifier.verify(transactionJWS: bought(plan), renewalJWS: nil))
+            let access = SuiteAccess(verifier: verifier, stores: SuiteShop.stores, catalog: catalog)
+            let shared = await access.refresh()
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: "PlanInOneGroupTests"))
+            defaults.removePersistentDomain(forName: "PlanInOneGroupTests")
+            let hangar = Hangar(defaults: defaults)
+            hangar.update(member: SuiteGate.coversGame(SuiteGate.owned(productIDs: [], sharedProductID: shared?.productID)))
+            let opened = hangar.access.hasEverything && hangar.access.hasEndless && LookCatalog.packs.allSatisfy(hangar.access.owns)
+            XCTAssertEqual(opened, true, "\(plan): \(await access.lastErrors)")
+        }
+        try await empty()
+    }
+
+    func testPlanOnlyInTheSuiteGroupOpens() async throws { try await check(onlyIn: suiteGroup) }
+
+    func testPlanOnlyInTheOlderGroupOpens() async throws { try await check(onlyIn: olderGroup) }
+}
