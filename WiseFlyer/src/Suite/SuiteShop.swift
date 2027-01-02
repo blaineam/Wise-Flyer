@@ -66,6 +66,10 @@ final class SuiteShop {
         Hangar.shared.update(member: SuiteGate.coversGame(owned))
     }
 
+    /// Where a shared plan is read and written: both keychain groups and iCloud. Which ones comes from
+    /// `MillerSuiteIdentifier` and `MillerSuiteCloudKit` in Info.plist, as in every app of the Suite.
+    nonisolated static var stores: [any SuiteEntitlementStore] { SuiteSharing.stores() }
+
     /// nil only if the bundled certificate or app list is missing.
     nonisolated static func makeAccess() -> SuiteAccess? {
         guard let root = resource("AppleRootCA-G3", "cer"),
@@ -73,14 +77,6 @@ final class SuiteShop {
               let catalog = try? SuiteCatalog(registryJSON: list) else { return nil }
         let verifier = SuiteVerifier.forThisBuild(trust: AppleChainTrust(rootCertificateDER: root),
                                                   allowedBundleIDs: catalog.sellingBundleIDs)
-        let keychain = KeychainEntitlementStore(accessGroup: SuiteGate.keychainGroup,
-                                                service: SuiteGate.keychainService)
-        // CKContainer traps without the iCloud entitlement, which simulator builds may lack.
-        #if targetEnvironment(simulator)
-        let stores: [any SuiteEntitlementStore] = [keychain]
-        #else
-        let stores: [any SuiteEntitlementStore] = [keychain, CloudKitEntitlementStore(containerID: SuiteGate.cloudContainer)]
-        #endif
         // A UI test starts with nothing owned: a membership one test bought must not stay in the keychain for the next.
         return SuiteAccess(verifier: verifier, stores: UITestMode.isActive ? [] : stores,
                            own: StoreKitSuiteSource(bundleID: SuiteGate.bundleID), catalog: catalog)

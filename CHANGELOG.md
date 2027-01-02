@@ -4,6 +4,11 @@ All notable changes to Wise Flyer are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- A plan bought in another app now shows here with iCloud off, and one bought here shows there: the shared
+  plan is read from and saved to both places it has been kept.
+- Someone who already has a plan is no longer shown a price error or a retry button on the plans screen.
+
 ## [1.11.0] - 2026-12-30
 
 Free to play, with optional purchases. Everyone who bought the app before keeps

@@ -11,6 +11,9 @@ public struct SuiteShowcaseView: View {
     private let style: SuiteShowcaseStyle
     private let focus: String?
     private let onBought: (@MainActor (String) -> Void)?
+    private let banner: AnyViewBox?
+    private let member: Bool
+    private let closeIdentifier: String
 
     @State private var choice = SuiteShowcaseSelection()
     @State private var scrolled = false
@@ -28,9 +31,13 @@ public struct SuiteShowcaseView: View {
     /// - Parameters:
     ///   - focus: the product behind the locked feature the person tapped, so that one is selected.
     ///   - onBought: called with the product id after a purchase. The default closes the screen.
+    ///   - banner: the app's own view under the headline, for example a thank-you for someone who already has a plan.
+    ///   - member: the person has a plan already. Missing prices are then no error to show them.
+    ///   - closeIdentifier: the accessibility identifier of the close button, for an app whose tests name it.
     public init(store: any SuiteShowcaseStore, content: SuiteShowcaseContent, style: SuiteShowcaseStyle, focus: String? = nil,
-                onBought: (@MainActor (String) -> Void)? = nil) {
+                onBought: (@MainActor (String) -> Void)? = nil, banner: AnyViewBox? = nil, closeIdentifier: String = "SuiteShowcaseClose", member: Bool = false) {
         _store = State(initialValue: store); self.content = content; self.style = style; self.focus = focus; self.onBought = onBought
+        self.banner = banner; self.closeIdentifier = closeIdentifier; self.member = member
     }
 
     private var theme: SuiteTheme { style.theme(scheme) }
@@ -67,9 +74,11 @@ public struct SuiteShowcaseView: View {
         return store.offers.isEmpty || packs.contains { !$0.included && offer($0.productID) == nil }
             || (!content.bundles.isEmpty && !store.offers.contains { $0.bundle != nil })
     }
-    /// The App Store has had its time and prices are still missing: say so and offer to ask again.
-    private var stuck: Bool { waited && unpriced }
-    private var waiting: Bool { acting || (store.busy && !stuck) }
+    /// The App Store has had its time and prices are still missing.
+    private var slow: Bool { waited && unpriced }
+    /// Then say so and offer to ask again, but never to someone with a plan: they have nothing they need a price for.
+    private var stuck: Bool { slow && !member }
+    private var waiting: Bool { acting || (store.busy && !slow) }
 
     private func reload() async {
         waited = false
@@ -84,7 +93,7 @@ public struct SuiteShowcaseView: View {
     public var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            if w >= 700 || (w > h && w >= 560) { wide(w, h, top: geo.safeAreaInsets.top) } else { tall(h, top: geo.safeAreaInsets.top) }
+            if w >= 700 || (w > h && w >= 560) { wide(w, h, top: geo.safeAreaInsets.top) } else { tall(w, h, top: geo.safeAreaInsets.top) }
         }
         .background { LinearGradient(colors: theme.background.map(Color.init(suiteHex:)), startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
         .foregroundStyle(ink)
@@ -104,11 +113,14 @@ public struct SuiteShowcaseView: View {
     private func settle() { choice.settle(offers: store.offers, featured: content.featured, preselected: content.preselected, focus: focus) }
 
     /// Phones, and narrow windows: the page scrolls behind the buy panel.
-    private func tall(_ h: CGFloat, top: CGFloat) -> some View {
+    private func tall(_ w: CGFloat, _ h: CGFloat, top: CGFloat) -> some View {
         // Large text, or fairly large text on a small phone: the panel would cover the page, so most of it moves into the page.
         let short = roomy || (h < 700 && typeSize >= .xxLarge)
-        let share: CGFloat = short ? 0.3 : h < 700 ? 0.42 : 0.5
-        return page(hero: min(470, max(short ? 200 : 260, h * share)) + top, top: top, side: 20, bundles: true, inline: short)
+        // An app's banner sits under the headline: the picture gives up height so the banner starts above the buy panel.
+        // On a phone it stays tall enough that the headline does not land on the middle of the picture.
+        let share: CGFloat = short || banner != nil ? 0.3 : h < 700 ? 0.42 : 0.5
+        let least: CGFloat = short ? 200 : banner == nil ? 260 : w < 520 ? 280 : 200
+        return page(hero: min(470, max(least, h * share)) + top, top: top, side: 20, bundles: true, inline: short)
             .safeAreaInset(edge: .bottom, spacing: 0) { panel(short: short) }
             .overlay(alignment: .topTrailing) { closeButton.padding(.trailing, 14).padding(.top, 8) }
     }
@@ -116,7 +128,7 @@ public struct SuiteShowcaseView: View {
     /// iPad, Mac, Apple TV and a phone on its side: the pictures on the left, everything about buying on the right.
     private func wide(_ w: CGFloat, _ h: CGFloat, top: CGFloat) -> some View {
         HStack(spacing: 0) {
-            page(hero: min(520, max(200, h * 0.58)) + top, top: top, side: w >= 900 ? 32 : 22, bundles: false, inline: false)
+            page(hero: min(520, max(200, h * (banner == nil ? 0.58 : 0.5))) + top, top: top, side: w >= 900 ? 32 : 22, bundles: false, inline: false)
             Rectangle().fill(line).frame(width: 1).ignoresSafeArea()
             sidebar.frame(width: min(404, w * 0.46)).background { Color(suiteHex: theme.background.last ?? "#000000").ignoresSafeArea() }
         }
@@ -128,6 +140,7 @@ public struct SuiteShowcaseView: View {
         ScrollView {
             VStack(spacing: 18) {
                 header(height)
+                if let banner { banner.make().padding(.horizontal, side) }
                 if inline { VStack(spacing: 10) { ForEach(tiles) { tile($0, row: true) }; message; termsLine }.padding(.horizontal, side) }
                 if let pick = content.freePick { freePickNote(pick).padding(.horizontal, side) }
                 ForEach(Array(content.sections.enumerated()), id: \.offset) { _, s in section(s, side: side).modifier(Reveal(on: moves)) }
@@ -504,7 +517,7 @@ public struct SuiteShowcaseView: View {
 
     private var buyTitle: String {
         if let current { return SuiteShowcaseCopy.button(current) }
-        return !store.offers.isEmpty && store.offers.allSatisfy(\.owned) ? SuiteShowcaseCopy.text("allYours") : " "
+        return member || (!store.offers.isEmpty && store.offers.allSatisfy(\.owned)) ? SuiteShowcaseCopy.text("allYours") : " "
     }
 
     @ViewBuilder private var termsLine: some View {
@@ -515,7 +528,8 @@ public struct SuiteShowcaseView: View {
     }
 
     @ViewBuilder private var message: some View {
-        if let m = stuck ? SuiteShowcaseCopy.text("slow") : store.message {
+        // With nothing on sale, a member is not told that the App Store could not be reached either.
+        if let m = stuck ? SuiteShowcaseCopy.text("slow") : member && store.offers.isEmpty ? nil : store.message {
             VStack(spacing: 4) {
                 Text(m).font(words(.footnote)).foregroundStyle(soft).multilineTextAlignment(.center).frame(maxWidth: .infinity).accessibilityIdentifier("SuiteShowcaseMessage")
                 // With nothing to buy the main button asks again; otherwise the question is asked from here.
@@ -575,7 +589,7 @@ public struct SuiteShowcaseView: View {
             Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(ink).frame(width: 34, height: 34)
                 .background(ground.opacity(0.55), in: Circle()).background(.ultraThinMaterial, in: Circle()).frame(width: 44, height: 44).contentShape(Circle())
         }
-        .buttonStyle(.plain).accessibilityLabel(SuiteShowcaseCopy.text("close")).accessibilityIdentifier("SuiteShowcaseClose")
+        .buttonStyle(.plain).accessibilityLabel(SuiteShowcaseCopy.text("close")).accessibilityIdentifier(closeIdentifier)
         #if !os(tvOS)
         .keyboardShortcut(.cancelAction)
         #endif

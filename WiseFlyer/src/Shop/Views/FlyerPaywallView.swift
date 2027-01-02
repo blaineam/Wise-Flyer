@@ -26,7 +26,8 @@ struct FlyerPaywallView: View {
         })
 
     var body: some View {
-        SuiteShowcaseView(store: store, content: FlyerPaywall.content(), style: FlyerPaywall.style, focus: focus) { _ in onClose() }
+        SuiteShowcaseView(store: store, content: FlyerPaywall.content(), style: FlyerPaywall.style, focus: focus,
+                          onBought: { _ in onClose() }, member: SuiteShop.shared.owned.tier != nil)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("paywall.screen")
     }

@@ -15,11 +15,6 @@ enum SuiteGate {
     /// As much a game as a utility: Miller Suite, Player Won and Ultimate each
     /// cover it, and it sells all three.
     static let family = AppFamily.both
-    /// `<team>.com.blainemiller.suite`: the keychain group every app of the Suite shares.
-    static let keychainGroup = "8ZVSPZYSVF.com.blainemiller.suite"
-    static let keychainService = "com.blainemiller.suite.entitlement"
-    static let cloudContainer = "iCloud.com.blainemiller.suite"
-
     /// The seven memberships this app sells: Miller Suite, Player Won and
     /// Ultimate, monthly and yearly, and Ultimate Lifetime.
     static var productIDs: [String] {

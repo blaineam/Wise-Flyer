@@ -9,6 +9,7 @@
 	<array>
 		<string>$(AppIdentifierPrefix)com.cenode.TechyOwlFlyer</string>
 		<string>$(AppIdentifierPrefix)com.blainemiller.suite</string>
+		<string>$(AppIdentifierPrefix)com.blainemiller.suite.entitlement</string>
 	</array>
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>

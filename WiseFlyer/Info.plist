@@ -61,5 +61,9 @@
 	</array>
 	<key>TetherRelayURL</key>
 	<string>https://tether-relay.wemiller.workers.dev</string>
+	<key>MillerSuiteIdentifier</key>
+	<string>com.blainemiller.suite</string>
+	<key>MillerSuiteCloudKit</key>
+	<true/>
 </dict>
 </plist>
